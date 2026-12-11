@@ -1,0 +1,21 @@
+node_modules
+.next
+.next-stripe-sandbox
+data/*.db
+data/*.db-*
+.env*
+!.env.example
+npm-debug.log*
+.DS_Store
+.npm-cache
+data/uploads
+data/kyc-uploads
+data/stripe-sandbox-uploads
+data/stripe-sandbox-kyc
+
+# Local data and generated outputs
+/data/
+.playwright-cli/
+*.tsbuildinfo
+coverage/
+out/

@@ -1,0 +1,33 @@
+{
+  "name": "morrow-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "sandbox:dev": "node scripts/start-stripe-sandbox.cjs",
+    "sandbox:listen": "node scripts/listen-stripe-sandbox.cjs",
+    "sandbox:seed": "node scripts/seed-stripe-sandbox.cjs",
+    "sandbox:prepare-custom": "node scripts/prepare-custom-stripe-sandbox.cjs",
+    "sandbox:prepare-commission": "node scripts/prepare-commission-stripe-sandbox.cjs",
+    "sandbox:test": "node scripts/test-stripe-sandbox.cjs && node scripts/test-stripe-sandbox-checkout.cjs && node scripts/test-stripe-sandbox-commission.cjs && node scripts/test-stripe-sandbox-onboarding.cjs && node scripts/test-platform-payments.cjs && node scripts/test-merchant-direct-payments.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stripe/connect-js": "3.5.1",
+    "next": "^14.2.31",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sql.js": "^1.13.0",
+    "stripe": "^18.5.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/sql.js": "^1.4.9",
+    "typescript": "^5.7.3"
+  }
+}
