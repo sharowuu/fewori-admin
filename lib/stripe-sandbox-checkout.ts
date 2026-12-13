@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { categorizeStripeRequirementFields } from './stripe-requirement-labels';
 import type Stripe from 'stripe';
 import { getDatabase, persistDatabase, queryOne, type Database } from './db';
 import { getAppUrl, getStripe } from './stripe';
@@ -190,20 +191,13 @@ export async function inspectSandboxPaymentReadiness(product: SandboxCheckoutPro
   const account = await getVerifiedSandboxMerchant(String(binding.stripe_account_id), product);
   const requirements = account.requirements;
   const fields = [...new Set([...(requirements?.currently_due ?? []), ...(requirements?.past_due ?? [])])];
-  const categories = new Set<string>();
-  for (const field of fields) {
-    if (field === 'external_account' || field.startsWith('external_account.')) categories.add('测试结算账户资料');
-    else if (field === 'tos_acceptance' || field.startsWith('tos_acceptance.')) categories.add('服务条款确认');
-    else if (field === 'business_type' || /^(business_profile|company)\./.test(field)) categories.add('测试商家业务资料');
-    else if (/^(individual|representative|person|owners|directors)([._]|$)/.test(field)) categories.add('测试身份或代表人资料');
-    else categories.add('其他账户资料');
-  }
+  const categories = categorizeStripeRequirementFields(fields);
   const cardStatus = account.capabilities?.card_payments;
   return {
     cardStatus: cardStatus === 'active' || cardStatus === 'inactive' || cardStatus === 'pending' ? cardStatus : 'unknown' as const,
     chargesEnabled: account.charges_enabled === true,
     detailsSubmitted: account.details_submitted === true,
-    requirementCategories: [...categories],
+    requirementCategories: categories,
     verificationPending: Boolean(requirements?.pending_verification?.length),
     ready: account.charges_enabled === true && cardStatus === 'active'
   };

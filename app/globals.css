@@ -131,7 +131,7 @@ h1, h2, p { margin-top: 0; }
 .field textarea { min-height: 130px; resize: vertical; line-height: 1.65; }
 .field input:hover, .field textarea:hover { border-color: var(--line-strong); }
 .field input:focus, .field textarea:focus { border-color: var(--accent); outline: 0; box-shadow: 0 0 0 3px rgba(54,74,53,.08); }
-.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .input-with-prefix, .input-with-suffix { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 4px; background: #fffefa; }
 .input-with-prefix:focus-within, .input-with-suffix:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(54,74,53,.08); }
 .input-with-prefix b, .input-with-suffix b { color: #8b9084; font-family: var(--mono); font-size: 10px; font-weight: 400; padding-left: 11px; }
@@ -602,7 +602,7 @@ h1, h2, p { margin-top: 0; }
 .account-empty p { margin: 0 0 6px; font-family: var(--serif); font-size: 24px; }
 .account-empty span { color: #989d92; font-size: 8px; }
 .account-order-list { display: flex; flex-direction: column; }
-.account-order-row { display: grid; grid-template-columns: minmax(180px, 1.4fr) .8fr .7fr .6fr; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #e7e6df; color: inherit; text-decoration: none; }
+.account-order-row { display: grid; grid-template-columns: minmax(180px, 1.4fr) .8fr .7fr .6fr; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #e7e6df; color: inherit; text-decoration: none; }
 .account-order-row:last-child { border-bottom: 0; }
 .account-order-row:hover { background: #faf9f4; }
 .account-order-product { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -787,7 +787,7 @@ h1, h2, p { margin-top: 0; }
 .ops-order-row > span { color: #7a8375; font-size: 7px; }
 .ops-order-row:hover { background: #faf9f4; }
 .ops-info-list { display: flex; flex-direction: column; padding: 5px 16px 0; }
-.ops-info-list > div { display: flex; justify-content: space-between; gap: 13px; padding: 12px 0; border-bottom: 1px solid #e7e6df; }
+.ops-info-list > div { display: flex; justify-content: space-between; gap: 13px; padding: 12px 0; border-bottom: 1px solid rgba(112, 115, 147, 0.1); }
 .ops-info-list span { color: #92978c; font-size: 8px; }
 .ops-info-list strong, .ops-info-list code { max-width: 190px; overflow: hidden; color: #454b41; font-size: 8px; font-weight: 500; text-align: right; text-overflow: ellipsis; }
 .ops-info-list code { font-family: var(--mono); font-size: 7px; }
@@ -852,7 +852,7 @@ h1, h2, p { margin-top: 0; }
 .stripe-status.pending i { background: #b39b61; }
 .stripe-status.ready { background: #e2ebdd; color: #5c7555; }
 .stripe-status.ready i { background: #75936b; }
-.stripe-settings-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: 12px; align-items: start; }
+.stripe-settings-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: 24px; align-items: start; }
 .stripe-connect-action { padding: 15px 16px 18px; }
 .stripe-connect-action .primary-button { min-height: 39px; }
 .stripe-connect-action details { margin: 12px 0; }
@@ -861,7 +861,7 @@ h1, h2, p { margin-top: 0; }
 .stripe-connect-action [role="alert"] { color: #9d2625; }
 .stripe-connect-action .stripe-onboarding-form { margin: 12px 0; }
 .stripe-connect-action .stripe-onboarding-form > div { min-width: 0; }
-.stripe-config-warning { padding: 11px; border: 1px solid #e0cfbf; border-radius: 4px; background: #fbf4ed; color: #916a51; font-size: 8px; line-height: 1.55; }
+.stripe-config-warning { padding: 11px; border: 1px solid #e0cfbf; border-radius: 4px; background: #fbf4ed; color: #916a51; font-size: 12px; line-height: 1.55; }
 .stripe-help-card { padding: 20px; border: 1px solid var(--line); border-radius: 6px; background: #202b21; color: #e8ece3; }
 .stripe-help-card .eyebrow { color: #b8c7b2; }
 .stripe-help-card h2 { margin: 0 0 18px; font-family: var(--serif); font-size: 27px; font-weight: 400; letter-spacing: -.03em; }
@@ -1001,12 +1001,12 @@ h1, h2, p { margin-top: 0; }
 .order-row,
 .finance-row {
   min-height: 88px;
-  padding: 14px 16px;
+  padding: 14px 20px;
 }
 
 .account-order-row,
 .ops-table-row {
-  padding: 14px 16px;
+  padding: 14px 20px;
 }
 
 .ops-table-row {
@@ -1015,13 +1015,13 @@ h1, h2, p { margin-top: 0; }
 
 .ops-merchant-row {
   min-height: 70px;
-  padding: 12px 16px;
+  padding: 12px 20px;
 }
 
 .ops-compact-row,
 .ops-order-row,
 .order-lookup-row {
-  padding: 13px 16px;
+  padding: 13px 20px;
 }
 
 .product-copy strong,
@@ -1594,10 +1594,10 @@ h1, h2, p { margin-top: 0; }
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(290px, .8fr);
   align-items: start;
-  gap: 18px;
+  gap: 24px;
 }
 
-.settings-main-column { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.settings-main-column { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 
 .settings-card,
 .settings-help-card {
@@ -1662,7 +1662,7 @@ h1, h2, p { margin-top: 0; }
 .new-template-card { margin-top: 14px; border-style: dashed; background: transparent; }
 .new-template-card > summary { background: transparent; }
 .new-template-card[open] > summary { border-bottom: 1px solid var(--line); }
-.settings-side { display: flex; flex-direction: column; gap: 18px; }
+.settings-side { display: flex; flex-direction: column; gap: 24px; }
 .refund-policy-form { display: flex; flex-direction: column; gap: 15px; }
 .refund-policy-form textarea { min-height: 185px; }
 .refund-policy-form .primary-button { align-self: flex-start; }
@@ -2996,7 +2996,22 @@ h1, h2, p { margin-top: 0; }
 }
 
 .notification-filter {
-  width: 176px;
+  width: auto;
+  min-width: 240px;
+  max-width: 320px;
+}
+
+.notification-filter .mui-field {
+  margin-bottom: 0;
+}
+
+/* The filter control is 40px tall, 4px taller than the 36px page title, so the
+   header grows and the gap under the title becomes 28px. Pull the next block
+   up by those 4px so the title-to-content gap stays 24px like sibling pages. */
+@media (min-width: 801px) {
+  .mui-page-header:has(.notification-filter) {
+    margin-bottom: 20px;
+  }
 }
 
 .notification-filter .form-select-trigger {
@@ -3289,6 +3304,55 @@ h1, h2, p { margin-top: 0; }
   flex: 1;
 }
 
+/* 商品审核筛选行：下拉外层 .mui-field 自带 16px 下边距，而筛选表单按底边对齐，
+   导致下拉比搜索框高 16px；「筛选」按钮默认 32px，比 40px 的控件矮。
+   手机纵向时勿用 flex-basis:240px（会变成高度空白）；输入型控件占满可用宽并对齐。 */
+.moderation-filter-form.ops-products-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.moderation-filter-form.ops-products-filter .mui-field {
+  margin-bottom: 0;
+}
+
+.moderation-filter-form.ops-products-filter .ops-products-filter__merchant {
+  /* Round4 #5: content-adaptive width; not full-pill corners */
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: min(360px, 100%);
+  min-width: 0;
+}
+
+.moderation-filter-form.ops-products-filter .ops-products-filter__merchant .mui-field,
+.moderation-filter-form.ops-products-filter .ops-products-filter__merchant .mui-select-wrap,
+.moderation-filter-form.ops-products-filter .ops-products-filter__merchant .mui-select,
+.moderation-filter-form.ops-products-filter .ops-products-filter__merchant .mui-select-trigger {
+  width: max-content;
+  max-width: min(360px, 100%);
+  min-width: 0;
+  border-radius: var(--radius-control, 8px);
+}
+/* Round6 #12: keep content width, but don't let border-box eat chevron padding */
+.moderation-filter-form.ops-products-filter .ops-products-filter__merchant .mui-select,
+.moderation-filter-form.ops-products-filter .ops-products-filter__merchant .mui-select-trigger {
+  box-sizing: content-box;
+  padding-right: 36px;
+}
+
+.moderation-filter-form.ops-products-filter .ops-products-filter__search {
+  flex: 1 1 240px;
+  min-width: 240px;
+}
+
+.moderation-filter-form.ops-products-filter > button {
+  height: var(--control-height, 40px);
+  min-height: var(--control-height, 40px);
+}
+
 .moderation-filter-form button {
   min-height: 38px;
   padding: 0 16px;
@@ -3441,7 +3505,7 @@ h1, h2, p { margin-top: 0; }
 .ops-review-detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(340px, 380px);
-  gap: 14px;
+  gap: 24px;
   align-items: start;
 }
 
@@ -3476,7 +3540,7 @@ h1, h2, p { margin-top: 0; }
 .ops-review-side-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 24px;
 }
 
 .ops-review-side-stack {
@@ -4268,6 +4332,17 @@ h1, h2, p { margin-top: 0; }
     width: 100%;
   }
 
+  .moderation-filter-form.ops-products-filter {
+    align-items: stretch;
+  }
+
+  .moderation-filter-form.ops-products-filter .ops-products-filter__merchant,
+  .moderation-filter-form.ops-products-filter .ops-products-filter__search {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
   .ops-review-table-head {
     display: none;
   }
@@ -4522,7 +4597,7 @@ a.payment-gate-card:hover {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(310px, .65fr);
   align-items: start;
-  gap: 18px;
+  gap: 24px;
 }
 
 .kyc-main-column,
@@ -4530,7 +4605,7 @@ a.payment-gate-card:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
 
 .kyc-business-form {
@@ -4541,7 +4616,7 @@ a.payment-gate-card:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -4594,11 +4669,11 @@ a.payment-gate-card:hover {
 }
 
 .kyc-address-grid {
-  margin-top: 13px;
+  margin-top: 16px;
 }
 
 .kyc-full-field {
-  margin-top: 13px;
+  margin-top: 16px;
 }
 
 .kyc-form-section .field > span,
@@ -4997,14 +5072,15 @@ a.payment-gate-card:hover {
   align-items: flex-start;
   gap: 12px;
   padding: 14px;
-  border: 1px solid #e5d4c3;
-  border-radius: 5px;
-  background: #fbf5ee;
+  border: none;
+  border-radius: var(--radius-card, 12px);
+  background: var(--warning-bg, rgba(196, 80, 0, 0.1));
 }
 
 .kyc-readiness.ready {
-  border-color: #d3dfcd;
-  background: #f2f7ee;
+  border: none;
+  border-radius: var(--radius-card, 12px);
+  background: var(--success-bg, rgba(24, 133, 84, 0.1));
 }
 
 .kyc-readiness-mark {
@@ -5270,18 +5346,18 @@ a.payment-gate-card:hover {
   height: 7px;
   margin-top: 6px;
   border-radius: 50%;
-  background: #9ca596;
+  background: #8b8d9a;
 }
 
 .kyc-event-list article > i.approved,
 .kyc-event-list article > i.restored {
-  background: #66825e;
+  background: #16a34a;
 }
 
 .kyc-event-list article > i.rejected,
 .kyc-event-list article > i.suspended,
 .kyc-event-list article > i.info_requested {
-  background: #b27155;
+  background: #d97706;
 }
 
 .kyc-event-list strong,
@@ -5296,13 +5372,13 @@ a.payment-gate-card:hover {
 .kyc-event-list time,
 .kyc-event-list small {
   margin-top: 3px;
-  color: #969b91;
+  color: #535461;
   font-size: 12px;
 }
 
 .kyc-event-list p {
   margin: 5px 0 2px;
-  color: #72796d;
+  color: #535461;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -5473,10 +5549,10 @@ a.payment-gate-card:hover {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding: 11px;
-  border: 1px solid #e2e2da;
-  border-radius: 5px;
-  background: #faf9f4;
+  padding: 12px;
+  border: 1px solid rgba(112, 115, 147, 0.1);
+  border-radius: 8px;
+  background: #f7f8fa;
 }
 
 .kyc-submit-summary span {
@@ -5496,9 +5572,10 @@ a.payment-gate-card:hover {
 
 .kyc-compliance-note {
   padding: 19px;
-  border: 1px solid #d6ddd0;
-  border-radius: 7px;
-  background: #f0f4eb;
+  border: 1px solid rgba(112, 115, 147, 0.1);
+  border-right: none;
+  border-radius: 12px;
+  background: #f7f8fa;
 }
 
 .kyc-compliance-note > .eyebrow {
@@ -5507,7 +5584,7 @@ a.payment-gate-card:hover {
 
 .kyc-compliance-note > p:not(.eyebrow) {
   margin: 11px 0 14px;
-  color: #667061;
+  color: #535461;
   font-size: 12px;
   line-height: 1.65;
 }
@@ -5517,16 +5594,16 @@ a.payment-gate-card:hover {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-top: 1px solid rgba(92, 112, 84, .14);
+  border-top: 1px solid rgba(112, 115, 147, 0.1);
   font-size: 12px;
 }
 
 .kyc-compliance-note > div span {
-  color: #7d8878;
+  color: #535461;
 }
 
 .kyc-compliance-note > div strong {
-  color: #4e6048;
+  color: #1f2430;
   text-align: right;
 }
 
@@ -5556,7 +5633,7 @@ a.payment-gate-card:hover {
   flex-direction: column;
   gap: 5px;
   padding: 12px 8px;
-  border-bottom: 1px solid #e9e8e0;
+  border-bottom: 1px solid rgba(112, 115, 147, 0.1);
 }
 
 .kyc-info-grid > div.wide {
@@ -5564,7 +5641,7 @@ a.payment-gate-card:hover {
 }
 
 .kyc-info-grid span {
-  color: #8c9187;
+  color: #535461;
   font-size: 12px;
 }
 
@@ -7485,12 +7562,19 @@ a.payment-gate-card:hover {
   .finance-description-list dt, .finance-form-summary span, .finance-balance-badge,
   .finance-rule-card p, .finance-timeline p, .finance-state-note, .finance-no-action,
   .finance-info-banner p, .finance-empty p, .finance-metric-strip span,
-  .kyc-info-grid span, .kyc-review-notes span, .kyc-document-note,
+  .kyc-document-note,
   .kyc-status-copy > p:not(.eyebrow), .kyc-step-copy p,
   .payment-gate-card > span, .payment-gate-card > small, .stripe-connect-hero div > p:last-child,
   .stripe-config-warning
 ) {
   color: var(--workspace-secondary-ink);
+  font-size: var(--workspace-description-size);
+  line-height: 1.5;
+}
+
+/* Round2: KYC field labels use cold secondary text, not old green ink */
+:is(.ops-page, .app-shell) :is(.kyc-info-grid span, .kyc-review-notes span) {
+  color: #535461;
   font-size: var(--workspace-description-size);
   line-height: 1.5;
 }
@@ -7612,7 +7696,7 @@ a.payment-gate-card:hover {
 }
 
 /* Platform USD ledger: body 14 / description 12 / auxiliary 10. */
-.platform-finance { margin: 24px 0; padding: 24px; background: #fffefa; border: 1px solid #deded4; border-radius: 10px; min-width: 0; color: #343b31; font-size: 14px; }
+.platform-finance { margin: 24px 0; padding: 24px; background: #fff; border: 1px solid rgba(112, 115, 147, 0.1); border-radius: 12px; min-width: 0; color: #1f2430; font-size: 14px; }
 .platform-finance h2 { margin: 0 0 12px; font-size: 20px; }
 .platform-description, .platform-finance p { font-size: 12px; line-height: 1.65; color: #596251; }
 .platform-finance small { font-size: 10px; line-height: 1.6; color: #596251; }
@@ -7637,3 +7721,111 @@ a.payment-gate-card:hover {
 .platform-ledger summary, .platform-row-actions summary { cursor:pointer; font-size:14px; }
 .platform-finance .finance-event-row p { overflow-wrap:anywhere; }
 @media(max-width:760px) { .platform-finance {padding:16px;} .platform-values {grid-template-columns:repeat(2,minmax(0,1fr));} .platform-config label {width:100%;} }
+
+
+/* Round4 shipping-new-panel--header: trigger in panel head, form wraps full width */
+.shipping-settings-card > .mui-panel__head {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.shipping-settings-card > .mui-panel__head .shipping-new-panel--header {
+  display: contents;
+}
+.shipping-settings-card > .mui-panel__head .shipping-new-panel--header > .mui-btn {
+  margin-left: auto;
+}
+.shipping-settings-card > .mui-panel__head .shipping-new-panel--header > .shipping-new-panel__body {
+  flex-basis: 100%;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Round4 #16: current-submit metric value — smaller, no wrap */
+.ops-product-submit-metric .mui-metric__value {
+  font-size: var(--font-size-tiny, 12px);
+  white-space: nowrap;
+}
+
+/* Round6 #10: merchant detail links beside panel title */
+.ops-merchant-info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-12, 12px);
+  margin-left: auto;
+}
+.ops-merchant-info-actions .ops-inline-link {
+  white-space: nowrap;
+}
+
+/* Round4 #17 / Round5 #6: merchant info left-aligned values, wider gap */
+.ops-merchant-info-row {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  column-gap: var(--space-16, 16px);
+  align-items: baseline;
+}
+.ops-merchant-info-row > span:first-child {
+  color: var(--text-secondary, #535461);
+}
+.ops-merchant-info-row > strong,
+.ops-merchant-info-row > code,
+.ops-merchant-info-row > .kyc-status-pill {
+  min-width: 0;
+  justify-self: start;
+  text-align: left;
+}
+
+/* Round5 #5: review history status + datetime on one line */
+.ops-review-history-headline {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: var(--space-8, 8px);
+  white-space: nowrap;
+}
+.ops-review-history-headline > span {
+  min-width: 0;
+}
+
+/* Round5 #7: operation log action + actor spacing */
+.ops-event-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-8, 8px);
+}
+
+
+/* Round6 #11: merchant detail recent orders — keep order number on one line */
+.ops-recent-orders .ops-recent-orders__row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: var(--space-8, 8px);
+}
+.ops-recent-orders__number,
+.ops-recent-orders__number a {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ops-recent-orders__status,
+.ops-recent-orders__amount {
+  white-space: nowrap;
+}
+.ops-recent-orders__hint {
+  line-height: 1.4;
+}
+
+/* Round6 #4: product form preview facts match public page stacking */
+.product-page-preview .preview-product-facts {
+  width: 100%;
+  margin: 16px 0;
+}
+.product-page-preview .preview-product-facts .mui-panel {
+  width: 100%;
+}
+.product-page-preview .mui-panel {
+  width: 100%;
+}

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { EmptyState, MetricCard, PageHeader, Select, StatusBadge, DataTableRow, EphemeralToast } from '@/components/morrow-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import { listMerchantSummaries } from '@/lib/ops';
 import {
@@ -10,6 +11,7 @@ import {
   getProductLifecycleStatus,
   type ProductLifecycleStatus
 } from '@/lib/products';
+import { getProductStatusTone } from '@/lib/ui-status';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +31,7 @@ const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
 const filters = [
   { value: 'all', label: '全部' },
   { value: 'pending', label: '待审核' },
-  { value: 'rejected', label: '审核驳回' },
+  { value: 'rejected', label: '已驳回' },
   { value: 'published', label: '已发布' },
   { value: 'offline', label: '已下架' },
   { value: 'blocked', label: '平台封禁' },
@@ -37,10 +39,6 @@ const filters = [
 ] as const;
 
 type Filter = (typeof filters)[number]['value'];
-
-function lifecycleClass(status: ProductLifecycleStatus) {
-  return status;
-}
 
 export default async function OpsProductsPage({
   searchParams
@@ -68,6 +66,17 @@ export default async function OpsProductsPage({
           : '';
   const error = typeof searchParams?.error === 'string' ? decodeURIComponent(searchParams.error) : '';
 
+  // 与支付资质审核页一致：tab 计数统计管理员可见的全部商品，不随商家筛选或搜索变化。
+  const tabCounts: Record<Filter, number> = {
+    all: counts.total,
+    pending: counts.pending,
+    rejected: counts.rejected,
+    published: counts.published,
+    offline: counts.offline,
+    blocked: counts.blocked,
+    not_submitted: counts.notSubmitted
+  };
+
   const buildHref = (nextStatus: Filter) => {
     const params = new URLSearchParams();
     if (nextStatus !== 'all') params.set('status', nextStatus);
@@ -78,90 +87,107 @@ export default async function OpsProductsPage({
   };
 
   return (
-    <main className="ops-page">
-      <header className="ops-header">
-        <div>
-          <p className="eyebrow">Product moderation</p>
-          <h1>商品审核</h1>
-          <p>商品发布前必须同时通过平台人工审核和商家支付资质审核。支付资质无效时，管理员仍可驳回，但不能通过并发布。</p>
-        </div>
-        <Link className="quiet-button back-navigation-button" href="/ops">返回概览</Link>
-      </header>
+    <>
+      <PageHeader title="商品审核" />
 
-      {notice ? <div className="notice-banner"><span>✓</span><p>{notice}</p></div> : null}
-      {error ? <div className="notice-banner error"><span>!</span><p>{error}</p></div> : null}
+      {notice ? <EphemeralToast message={notice} tone="success" /> : null}
+      {error ? <EphemeralToast message={error} tone="error" /> : null}
 
-      <section className="ops-stats moderation-stats" aria-label="商品审核统计">
-        <Link href="/ops/products?status=pending"><span>待审核</span><strong>{counts.pending}</strong><small>需要管理员处理</small></Link>
-        <Link href="/ops/products?status=rejected"><span>已驳回</span><strong>{counts.rejected}</strong><small>等待商家修改后重提</small></Link>
-        <Link href="/ops/products?status=blocked"><span>平台封禁</span><strong>{counts.blocked}</strong><small>商家不能自行恢复</small></Link>
-        <Link href="/ops/products"><span>当前结果</span><strong>{products.length}</strong><small>按当前筛选条件</small></Link>
+      <section className="mui-metrics" aria-label="商品审核统计">
+        <MetricCard title="待审核" value={counts.pending} />
+        <MetricCard title="已驳回" value={counts.rejected} />
+        <MetricCard title="平台封禁" value={counts.blocked} />
+        <MetricCard title="当前结果" value={products.length} />
       </section>
 
-      <section className="ops-card moderation-card">
-        <div className="moderation-toolbar">
-          <nav className="moderation-tabs" aria-label="商品状态筛选">
+      <section className="mui-panel mui-panel--tabs">
+        <div className="mui-panel__head">
+          <div className="mui-tabs mui-tabs-scroll" role="tablist" aria-label="商品状态筛选">
             {filters.map(filter => (
-              <Link className={filter.value === status ? 'active' : ''} href={buildHref(filter.value)} key={filter.value}>
+              <Link
+                key={filter.value}
+                className={['mui-tabs__tab', filter.value === status ? 'mui-tabs__tab--active' : null].filter(Boolean).join(' ')}
+                href={buildHref(filter.value)}
+                role="tab"
+                aria-selected={filter.value === status}
+              >
                 {filter.label}
+                <span className="mui-tabs__count">{tabCounts[filter.value]}</span>
               </Link>
             ))}
-          </nav>
-          <form className="moderation-filter-form" action="/ops/products">
+          </div>
+        </div>
+        <div className="mui-panel__body">
+          <form className="moderation-filter-form ops-products-filter" action="/ops/products">
             {status !== 'all' ? <input type="hidden" name="status" value={status} /> : null}
-            <label>
-              <span>商家</span>
-              <select name="merchantId" defaultValue={merchantId}>
-                <option value="">全部商家</option>
-                {merchants.map(merchant => <option value={merchant.id} key={merchant.id}>{merchant.name}</option>)}
-              </select>
-            </label>
-            <label className="moderation-search">
-              <span>搜索</span>
-              <input name="q" type="search" defaultValue={q} placeholder="商品名称、slug、商家或邮箱" />
-            </label>
-            <button type="submit">筛选</button>
+            <div className="ops-products-filter__merchant">
+              <Select
+                name="merchantId"
+                aria-label="商家"
+                defaultValue={merchantId}
+                options={[{ value: '', label: '全部商家' }, ...merchants.map(merchant => ({ value: merchant.id, label: merchant.name }))]}
+              />
+            </div>
+            <input className="mui-input ops-products-filter__search" name="q" type="search" defaultValue={q} placeholder="商品名称、slug、商家或邮箱" />
+            <button type="submit" className="mui-btn mui-btn--secondary">筛选</button>
           </form>
         </div>
-
-        <div className="ops-review-table-head" aria-hidden="true">
-          <span>商品</span>
-          <span>商家</span>
-          <span>状态</span>
-          <span>售价</span>
-          <span>库存</span>
-          <span>提交 / 更新时间</span>
-          <span>审核记录</span>
-          <span />
-        </div>
-
-        <div className="ops-review-table">
-          {products.map(product => {
-            const lifecycle = getProductLifecycleStatus(product);
-            const timestamp = product.submittedAt || product.updatedAt;
-            return (
-              <Link className="ops-review-row" href={`/ops/products/${encodeURIComponent(product.id)}`} key={product.id}>
-                <div className="ops-review-product">
-                  {product.imageUrl
-                    ? <img src={product.imageUrl} alt="" />
-                    : <span>{product.title.slice(0, 1).toUpperCase()}</span>}
-                  <div><strong>{product.title}</strong><small>/p/{product.slug}</small></div>
-                </div>
-                <div className="ops-review-merchant"><strong>{product.merchantName}</strong><span>{product.merchantEmail || '—'}</span></div>
-                <span className={`status ${lifecycleClass(lifecycle)}`}><i />{getProductLifecycleLabel(lifecycle)}</span>
-                <span className="ops-review-amount">{money.format(product.priceCents / 100)}</span>
-                <span className="ops-review-stock">{product.stock} 件</span>
-                <time dateTime={timestamp}>{dateFormatter.format(new Date(timestamp))}</time>
-                <span className="ops-review-count"><b>{product.reviewCount}</b> 次 · 驳回 {product.rejectionCount} 次</span>
-                <span className="ops-chevron">→</span>
-              </Link>
-            );
-          })}
-          {products.length === 0 ? (
-            <div className="ops-empty">没有符合当前条件的商品。</div>
-          ) : null}
-        </div>
+        {products.length === 0 ? (
+          <EmptyState title="没有符合当前条件的商品。" />
+        ) : (
+          <div className="mui-data-table-wrap">
+            <table className="mui-data-table">
+              <thead>
+                <tr>
+                  <th>商品</th>
+                  <th>商家</th>
+                  <th>状态</th>
+                  <th className="mui-money">售价</th>
+                  <th>库存</th>
+                  <th>提交 / 更新</th>
+                  <th>审核记录</th>
+                </tr>
+              </thead>
+              <tbody>
+                {products.map(product => {
+                  const lifecycle = getProductLifecycleStatus(product);
+                  const timestamp = product.submittedAt || product.updatedAt;
+                  return (
+                    <DataTableRow key={product.id} href={`/ops/products/${encodeURIComponent(product.id)}`}>
+                      <td>
+                        <Link className="mui-link-plain" href={`/ops/products/${encodeURIComponent(product.id)}`}>
+                          <div className="mui-identity">
+                            <div className="mui-identity__media">
+                              {product.imageUrl ? <img src={product.imageUrl} alt="" /> : product.title.slice(0, 1).toUpperCase()}
+                            </div>
+                            <div>
+                              <p className="mui-identity__title">{product.title}</p>
+                              <p className="mui-identity__sub">/p/{product.slug}</p>
+                            </div>
+                          </div>
+                        </Link>
+                      </td>
+                      <td>
+                        <p className="mui-identity__title">{product.merchantName}</p>
+                        <p className="mui-identity__sub">{product.merchantEmail || '—'}</p>
+                      </td>
+                      <td>
+                        <StatusBadge tone={getProductStatusTone(lifecycle)}>
+                          {getProductLifecycleLabel(lifecycle)}
+                        </StatusBadge>
+                      </td>
+                      <td className="mui-money">{money.format(product.priceCents / 100)}</td>
+                      <td>{product.stock}</td>
+                      <td className="mui-tiny">{dateFormatter.format(new Date(timestamp))}</td>
+                      <td className="mui-tiny">{product.reviewCount} 次 · 驳回 {product.rejectionCount}</td>
+                    </DataTableRow>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
-    </main>
+    </>
   );
 }

@@ -46,7 +46,7 @@ export function getProductLifecycleStatus(product: Pick<Product, 'status' | 'rev
 export function getProductLifecycleLabel(status: ProductLifecycleStatus) {
   if (status === 'draft') return '草稿';
   if (status === 'pending_review') return '待审核';
-  if (status === 'rejected') return '审核驳回';
+  if (status === 'rejected') return '已驳回';
   if (status === 'published') return '已发布';
   if (status === 'offline') return '已下架';
   return '平台封禁';
@@ -184,6 +184,13 @@ export async function createProduct(input: {
   ]);
 
   return id;
+}
+
+export async function getMerchantTradingStatus(merchantId: string): Promise<'active' | 'suspended' | null> {
+  const database = await getDatabase();
+  const row = queryOne(database, `SELECT status FROM merchants WHERE id = ? LIMIT 1`, [merchantId]);
+  if (!row) return null;
+  return String(row.status) as 'active' | 'suspended';
 }
 
 export async function getPublishedProductBySlug(slug: string) {

@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { getDatabase, persistDatabase, queryAll, queryOne, writeDatabase } from './db';
-import { normalizeChinaPhone } from './phone';
-import { DEMO_MERCHANT_ID, getPublishedProductBySlug } from './products';
+import { normalizeContactPhone, normalizeLookupEmail } from './phone';
+import { DEMO_MERCHANT_ID, getPublishedProductBySlug, getMerchantTradingStatus } from './products';
 import { getApprovedProductOfferDetails } from './product-moderation';
 import { calculateOrderSplit, insertOrderPaymentEvents } from './finance';
 import { preparePlatformOrder, insertPlatformOrder, platformPaymentsEnabled } from './platform-payments';
@@ -150,8 +150,10 @@ export async function createOrderFromProduct(input: {
   const product = await getPublishedProductBySlug(input.productSlug);
   if (!product) throw new Error('商品页不可用');
   if (product.stock <= 0) throw new Error('商品暂时缺货');
-  const customerPhoneE164 = normalizeChinaPhone(input.customerPhoneE164 || input.customerPhone);
-  if (!customerPhoneE164) throw new Error('请填写有效的中国大陆手机号');
+  const tradingStatus = await getMerchantTradingStatus(product.merchantId);
+  if (tradingStatus !== 'active') throw new Error('该商家已被暂停，暂时不能购买');
+  const customerPhoneE164 = normalizeContactPhone(input.customerPhoneE164 || input.customerPhone);
+  if (!customerPhoneE164) throw new Error('请填写有效手机号：中国大陆 11 位，或带国家区号的海外号码（以 + 开头）');
 
   const merchantId = product.merchantId;
   const database = await getDatabase();
@@ -247,6 +249,14 @@ export async function createOrderFromProduct(input: {
 
   const order = await getOrderByToken(token);
   if (!order) throw new Error('订单创建失败');
+  if (direct) {
+    try {
+      const { notifyMerchantNewOrder } = await import('./merchant-direct-after-sales');
+      await notifyMerchantNewOrder(order.id);
+    } catch {
+      // Notification failure must not roll back order creation.
+    }
+  }
   return order;
 }
 
@@ -375,6 +385,16 @@ export async function shipOrder(input: {
     WHERE id = ? AND merchant_id = ?
   `, [input.carrier, input.trackingNumber, now, now, input.orderId, merchantId]);
 
+  try {
+    const direct = await getMerchantDirectOrder(input.orderId, merchantId);
+    if (direct) {
+      const { notifyMerchantShipped } = await import('./merchant-direct-after-sales');
+      await notifyMerchantShipped(input.orderId);
+    }
+  } catch {
+    // keep ship success even if notice fails
+  }
+
   return { ok: true, alreadyShipped: false };
 }
 
@@ -389,7 +409,7 @@ export async function listOrdersForBuyer(buyerId: string) {
 }
 
 export async function listOrdersByPhone(phoneE164: string) {
-  const normalized = normalizeChinaPhone(phoneE164);
+  const normalized = normalizeContactPhone(phoneE164);
   if (!normalized) return [];
 
   const database = await getDatabase();
@@ -406,7 +426,7 @@ export async function listOrdersByPhone(phoneE164: string) {
 }
 
 export async function listUnclaimedOrdersByPhone(phoneE164: string) {
-  const normalized = normalizeChinaPhone(phoneE164);
+  const normalized = normalizeContactPhone(phoneE164);
   if (!normalized) return [];
 
   const database = await getDatabase();
@@ -427,8 +447,8 @@ export type ClaimOrdersResult =
   | { ok: false; error: string };
 
 export async function claimOrdersByPhone(buyerId: string, phoneE164: string): Promise<ClaimOrdersResult> {
-  const normalized = normalizeChinaPhone(phoneE164);
-  if (!normalized) return { ok: false, error: '请填写有效的中国大陆手机号' };
+  const normalized = normalizeContactPhone(phoneE164);
+  if (!normalized) return { ok: false, error: '请填写有效手机号：中国大陆 11 位，或带国家区号的海外号码（以 + 开头）' };
 
   const database = await getDatabase();
   const buyer = queryOne(database, `
@@ -473,6 +493,117 @@ export async function claimOrdersByPhone(buyerId: string, phoneE164: string): Pr
   }
 
   return { ok: true, claimedCount };
+}
+
+
+export async function listOrdersByEmail(email: string) {
+  const normalized = normalizeLookupEmail(email);
+  if (!normalized) return [];
+
+  const database = await getDatabase();
+  const rows = queryAll(database, `
+    SELECT order_number, public_token, product_title, product_image_url, quantity,
+           total_cents, currency, status, fulfillment_status, carrier, tracking_number,
+           shipped_at, created_at
+    FROM orders
+    WHERE lower(customer_email) = ?
+    ORDER BY created_at DESC
+  `, [normalized]);
+
+  return rows.map(mapOrderSummary);
+}
+
+export async function listUnclaimedOrdersByEmail(email: string) {
+  const normalized = normalizeLookupEmail(email);
+  if (!normalized) return [];
+
+  const database = await getDatabase();
+  const rows = queryAll(database, `
+    SELECT order_number, public_token, product_title, product_image_url, quantity,
+           total_cents, currency, status, fulfillment_status, carrier, tracking_number,
+           shipped_at, created_at
+    FROM orders
+    WHERE lower(customer_email) = ? AND buyer_id IS NULL
+    ORDER BY created_at DESC
+  `, [normalized]);
+
+  return rows.map(mapOrderSummary);
+}
+
+export async function claimOrdersByEmail(buyerId: string, email: string): Promise<ClaimOrdersResult> {
+  const normalized = normalizeLookupEmail(email);
+  if (!normalized) return { ok: false, error: '请填写有效邮箱' };
+
+  const database = await getDatabase();
+  const buyer = queryOne(database, `
+    SELECT id, email FROM buyer_users WHERE id = ? LIMIT 1
+  `, [buyerId]);
+
+  if (!buyer) return { ok: false, error: '买家账号不存在，请重新登录' };
+  const buyerEmail = normalizeLookupEmail(String(buyer.email || ''));
+  if (!buyerEmail || buyerEmail !== normalized) {
+    return { ok: false, error: '只能用与当前买家账号一致的邮箱关联订单' };
+  }
+
+  const pending = queryOne(database, `
+    SELECT COUNT(*) AS count FROM orders
+    WHERE lower(customer_email) = ? AND buyer_id IS NULL
+  `, [normalized]);
+  const claimedCount = Number(pending?.count || 0);
+  const now = new Date().toISOString();
+
+  if (claimedCount === 0) return { ok: true, claimedCount: 0 };
+
+  database.run('BEGIN');
+  try {
+    database.run(`
+      UPDATE orders
+      SET buyer_id = ?, claimed_at = ?, updated_at = ?
+      WHERE lower(customer_email) = ? AND buyer_id IS NULL
+    `, [buyerId, now, now, normalized]);
+    database.run('COMMIT');
+    persistDatabase(database);
+  } catch (error) {
+    database.run('ROLLBACK');
+    throw error;
+  }
+
+  return { ok: true, claimedCount };
+}
+
+export type CancelOrderResult =
+  | { ok: true; alreadyCancelled: boolean }
+  | { ok: false; error: string; needsReview?: boolean };
+
+/**
+ * Cancel an unpaid order. Caller must already hold the public token, or be the order buyer.
+ * USD merchant-direct stock release goes through Stripe confirmation in merchant-direct-payments.
+ */
+export async function cancelAwaitingPaymentOrder(input: {
+  token: string;
+  buyerId?: string | null;
+}): Promise<CancelOrderResult> {
+  const database = await getDatabase();
+  const row = queryOne(database, `
+    SELECT * FROM orders WHERE public_token = ? LIMIT 1
+  `, [input.token]);
+
+  if (!row) return { ok: false, error: '没有找到这个订单' };
+  // public_token itself is the access credential; buyerId is optional context only.
+  void input.buyerId;
+
+  if (String(row.status) === 'cancelled') return { ok: true, alreadyCancelled: true };
+  if (String(row.status) === 'paid') return { ok: false, error: '已付款订单不能取消' };
+  if (String(row.status) !== 'awaiting_payment') {
+    return { ok: false, error: '当前订单状态不能取消' };
+  }
+
+  const direct = await getMerchantDirectOrder(String(row.id));
+  if (!direct) {
+    return { ok: false, error: '仅 Stripe 沙箱的 USD 商家直收订单支持买家取消' };
+  }
+  const { cancelMerchantDirectAwaitingOrder } = await import('./merchant-direct-payments');
+  return cancelMerchantDirectAwaitingOrder(input.token);
 }
 
 export async function getBuyerCheckoutDefaults(buyerId: string) {

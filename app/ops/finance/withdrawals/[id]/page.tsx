@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Notice, EmptyState, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
@@ -9,7 +10,6 @@ import {
 import {
   formatFinanceDate,
   formatFinanceMoney,
-  WITHDRAWAL_STATUS_CLASS,
   withdrawalTimelineStatusLabel
 } from '@/lib/finance-ui';
 import { WithdrawalActionBar } from './withdrawal-actions';
@@ -33,6 +33,12 @@ function safeDecode(value: string | undefined) {
   try { return decodeURIComponent(value); } catch { return value; }
 }
 
+function withdrawalTone(status: string) {
+  if (status === 'paid' || status === 'approved') return 'success' as const;
+  if (status === 'rejected' || status === 'failed' || status === 'cancelled') return 'error' as const;
+  return 'warning' as const;
+}
+
 export default async function OpsWithdrawalDetailPage({
   params,
   searchParams
@@ -52,128 +58,132 @@ export default async function OpsWithdrawalDetailPage({
   const reason = withdrawal.rejectionReason || withdrawal.failureReason;
 
   return (
-    <main className="ops-page finance-ops-page finance-withdrawal-detail-ops">
-      <header className="ops-header detail">
-        <div>
-          <Link className="back-link" href="/ops/finance/withdrawals">← 返回提现队列</Link>
-          <p className="eyebrow">Withdrawal review</p>
-          <h1>{withdrawal.withdrawalNumber}</h1>
-          <p>商家 {withdrawal.merchantName} · 申请于 {formatFinanceDate(withdrawal.requestedAt, true)}</p>
-        </div>
-        <div className="ops-withdrawal-detail-actions">
-          <span className={`finance-status-pill large ${WITHDRAWAL_STATUS_CLASS[withdrawal.status]}`}>
-            <i />{WITHDRAWAL_STATUS_LABELS[withdrawal.status]}
-          </span>
-          <WithdrawalActionBar
-            key={withdrawal.updatedAt}
-            withdrawalId={withdrawal.id}
-            withdrawalNumber={withdrawal.withdrawalNumber}
-            status={withdrawal.status}
-          />
-        </div>
-      </header>
+    <>
+      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+        <Link href="/ops/finance/withdrawals">提现审核</Link>
+        <span>/</span>
+        <span>{withdrawal.withdrawalNumber}</span>
+      </div>
+      <PageHeader
+        title={withdrawal.withdrawalNumber}
+        actions={
+          <>
+            <StatusBadge tone={withdrawalTone(withdrawal.status)}>
+              {WITHDRAWAL_STATUS_LABELS[withdrawal.status]}
+            </StatusBadge>
+            <WithdrawalActionBar
+              key={withdrawal.updatedAt}
+              withdrawalId={withdrawal.id}
+              withdrawalNumber={withdrawal.withdrawalNumber}
+              status={withdrawal.status}
+            />
+          </>
+        }
+      />
+      <p className="mui-muted" style={{ marginTop: 0, marginBottom: 16 }}>
+        商家 {withdrawal.merchantName} · 申请于 {formatFinanceDate(withdrawal.requestedAt, true)}
+      </p>
 
-      {updated ? <div className="notice-banner"><span>✓</span><p>提现状态已更新，并已写入处理记录和审计日志。</p></div> : null}
-      {error ? <div className="notice-banner error"><span>!</span><p>{error}</p></div> : null}
-      {reason ? <div className="notice-banner warning"><span>!</span><p>{withdrawal.rejectionReason ? '驳回原因' : '失败原因'}：{reason}</p></div> : null}
+      {updated ? <Notice tone="success"><p>提现状态已更新，并已写入处理记录和审计日志。</p></Notice> : null}
+      {error ? <Notice tone="error"><p>{error}</p></Notice> : null}
+      {reason ? <Notice tone="warning"><p>{withdrawal.rejectionReason ? '驳回原因' : '失败原因'}：{reason}</p></Notice> : null}
 
-      <section className="finance-detail-summary">
-        <div><span>提现金额</span><strong>{formatFinanceMoney(withdrawal.amountCents, withdrawal.currency)}</strong></div>
-        <div><span>手续费</span><strong>{formatFinanceMoney(withdrawal.feeCents, withdrawal.currency)}</strong></div>
-        <div><span>到账金额</span><strong>{formatFinanceMoney(withdrawal.netAmountCents, withdrawal.currency)}</strong></div>
-        <div><span>当前状态</span><strong>{WITHDRAWAL_STATUS_LABELS[withdrawal.status]}</strong></div>
+      <section className="mui-metrics" aria-label="提现摘要">
+        <MetricCard title="提现金额" value={formatFinanceMoney(withdrawal.amountCents, withdrawal.currency)} />
+        <MetricCard title="手续费" value={formatFinanceMoney(withdrawal.feeCents, withdrawal.currency)} />
+        <MetricCard title="到账金额" value={formatFinanceMoney(withdrawal.netAmountCents, withdrawal.currency)} />
+        <MetricCard title="当前状态" value={WITHDRAWAL_STATUS_LABELS[withdrawal.status]} />
       </section>
 
-      <div className="finance-detail-grid">
-        <div className="finance-detail-main">
-          <section className="settings-card">
-            <div className="settings-card-head">
-              <div><p className="eyebrow">Merchant</p><h2>商家信息</h2><p>提现申请归属于当前商家，不能跨商家处理。</p></div>
+      <div className="ops-review-detail-grid" style={{ marginTop: 16 }}>
+        <div className="ops-review-main-stack mui-stack">
+          <section className="mui-panel">
+            <div className="mui-panel__head"><h2 className="mui-identity__title">商家信息</h2></div>
+            <div className="mui-panel__body mui-stack">
+              <div><span className="mui-tiny">商家名称</span><p className="mui-identity__title">{withdrawal.merchantName}</p></div>
+              <div><span className="mui-tiny">商家邮箱</span><p className="mui-identity__title">{withdrawal.merchantEmail || '—'}</p></div>
+              <div><span className="mui-tiny">商家 ID</span><p className="mui-identity__title"><code>{withdrawal.merchantId}</code></p></div>
+              <div><span className="mui-tiny">提现编号</span><p className="mui-identity__title"><code>{withdrawal.withdrawalNumber}</code></p></div>
             </div>
-            <dl className="finance-description-list">
-              <div><dt>商家名称</dt><dd>{withdrawal.merchantName}</dd></div>
-              <div><dt>商家邮箱</dt><dd>{withdrawal.merchantEmail || '—'}</dd></div>
-              <div><dt>商家 ID</dt><dd><code>{withdrawal.merchantId}</code></dd></div>
-              <div><dt>提现编号</dt><dd><code>{withdrawal.withdrawalNumber}</code></dd></div>
-            </dl>
           </section>
 
-          <section className="settings-card">
-            <div className="settings-card-head">
-              <div><p className="eyebrow">Payout account</p><h2>收款账户</h2><p>仅保存账户摘要，不展示完整卡号。</p></div>
+          <section className="mui-panel">
+            <div className="mui-panel__head"><h2 className="mui-identity__title">收款账户</h2></div>
+            <div className="mui-panel__body mui-stack">
+              <div><span className="mui-tiny">银行名称</span><p className="mui-identity__title">{withdrawal.bankName}</p></div>
+              <div><span className="mui-tiny">户名</span><p className="mui-identity__title">{withdrawal.bankAccountHolder}</p></div>
+              <div><span className="mui-tiny">账户标签</span><p className="mui-identity__title">{withdrawal.bankAccountLabel}</p></div>
+              <div><span className="mui-tiny">卡号后四位</span><p className="mui-identity__title">•••• {withdrawal.bankAccountLast4}</p></div>
+              <div><span className="mui-tiny">商家备注</span><p className="mui-muted">{withdrawal.merchantNote || '—'}</p></div>
+              <div><span className="mui-tiny">平台备注</span><p className="mui-muted">{withdrawal.reviewNote || '—'}</p></div>
             </div>
-            <dl className="finance-description-list">
-              <div><dt>银行名称</dt><dd>{withdrawal.bankName}</dd></div>
-              <div><dt>户名</dt><dd>{withdrawal.bankAccountHolder}</dd></div>
-              <div><dt>账户标签</dt><dd>{withdrawal.bankAccountLabel}</dd></div>
-              <div><dt>卡号后四位</dt><dd>•••• {withdrawal.bankAccountLast4}</dd></div>
-              <div><dt>商家备注</dt><dd>{withdrawal.merchantNote || '—'}</dd></div>
-              <div><dt>平台备注</dt><dd>{withdrawal.reviewNote || '—'}</dd></div>
-            </dl>
           </section>
 
-          <section className="settings-card">
-            <div className="settings-card-head">
-              <div><p className="eyebrow">Timeline</p><h2>处理进度</h2></div>
-              <span className="finance-state-note">所有状态变化都会追加记录</span>
+          <section className="mui-panel">
+            <div className="mui-panel__head">
+              <h2 className="mui-identity__title">处理进度</h2>
+              <span className="mui-tiny">状态变化只追加</span>
             </div>
-            <ol className="finance-timeline">
+            <div className="mui-panel__body mui-stack mui-scroll-list--md">
               {withdrawal.events.map(event => (
-                <li key={event.id} className={event.status === withdrawal.status ? 'current' : ''}>
-                  <span className="finance-timeline-dot" aria-hidden="true" />
-                  <div>
+                <div key={event.id} className="mui-stack" style={{ borderBottom: '1px solid var(--border-default)', paddingBottom: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                     <strong>{withdrawalTimelineStatusLabel(event.status)}</strong>
-                    <time>{formatFinanceDate(event.createdAt, true)}</time>
-                    {event.note ? <p>{event.note}</p> : null}
+                    <time className="mui-tiny">{formatFinanceDate(event.createdAt, true)}</time>
                   </div>
-                </li>
+                  {event.note ? <p className="mui-muted">{event.note}</p> : null}
+                </div>
               ))}
-            </ol>
+              {withdrawal.events.length === 0 ? <EmptyState title="暂无处理进度" description="状态变更后会在这里留下记录。" /> : null}
+            </div>
           </section>
 
-          <section className="settings-card">
-            <div className="settings-card-head">
-              <div><p className="eyebrow">Audit trail</p><h2>财务审计记录</h2></div>
-              <span className="finance-state-note">{auditLogs.length} 条</span>
+          <section className="mui-panel">
+            <div className="mui-panel__head">
+              <h2 className="mui-identity__title">财务审计记录</h2>
+              <span className="mui-tiny">{auditLogs.length} 条</span>
             </div>
-            <div className="finance-detail-audit-list">
+            <div className="mui-panel__body mui-stack mui-scroll-list--md">
               {auditLogs.map(log => (
-                <article className="finance-detail-audit-row" key={log.id}>
-                  <div>
+                <article key={log.id} className="mui-stack" style={{ borderBottom: '1px solid var(--border-default)', paddingBottom: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                     <strong>{auditActionLabels[log.action] || log.action}</strong>
-                    <span>{log.adminName} · {log.previousStatus ? WITHDRAWAL_STATUS_LABELS[log.previousStatus as keyof typeof WITHDRAWAL_STATUS_LABELS] : '—'} → {log.nextStatus ? WITHDRAWAL_STATUS_LABELS[log.nextStatus as keyof typeof WITHDRAWAL_STATUS_LABELS] : '—'}</span>
-                    {log.note ? <p>{log.note}</p> : null}
+                    <time className="mui-tiny">{formatFinanceDate(log.createdAt, true)}</time>
                   </div>
-                  <time>{formatFinanceDate(log.createdAt, true)}</time>
+                  <p className="mui-tiny">
+                    {log.adminName} · {log.previousStatus ? WITHDRAWAL_STATUS_LABELS[log.previousStatus as keyof typeof WITHDRAWAL_STATUS_LABELS] : '—'}
+                    {' → '}
+                    {log.nextStatus ? WITHDRAWAL_STATUS_LABELS[log.nextStatus as keyof typeof WITHDRAWAL_STATUS_LABELS] : '—'}
+                  </p>
+                  {log.note ? <p className="mui-muted">{log.note}</p> : null}
                 </article>
               ))}
-              {auditLogs.length === 0 ? <div className="finance-empty compact"><strong>暂无审计记录</strong><p>管理员操作提现后会在这里留痕。</p></div> : null}
+              {auditLogs.length === 0 ? <EmptyState title="暂无审计记录" description="管理员操作提现后会在这里留痕。" /> : null}
             </div>
           </section>
         </div>
 
-        <aside className="finance-detail-side">
-          <section className="finance-rule-card">
-            <p className="eyebrow">Status</p>
-            <h2>{WITHDRAWAL_STATUS_LABELS[withdrawal.status]}</h2>
-            <div><span>申请时间</span><strong>{formatFinanceDate(withdrawal.requestedAt, true)}</strong></div>
-            <div><span>审核时间</span><strong>{formatFinanceDate(withdrawal.reviewedAt, true)}</strong></div>
-            <div><span>处理开始</span><strong>{formatFinanceDate(withdrawal.processingAt, true)}</strong></div>
-            <div><span>完成时间</span><strong>{formatFinanceDate(withdrawal.completedAt, true)}</strong></div>
-            <p>状态按“待审核 → 已通过 → 处理中 → 已到账”流转；驳回或处理失败会释放冻结金额。</p>
+        <aside className="ops-review-side-stack mui-side-sticky--ops">
+          <section className="mui-panel">
+            <div className="mui-panel__head">
+              <h2 className="mui-identity__title">{WITHDRAWAL_STATUS_LABELS[withdrawal.status]}</h2>
+            </div>
+            <div className="mui-panel__body mui-stack">
+              <div><span className="mui-tiny">申请时间</span><p className="mui-identity__title">{formatFinanceDate(withdrawal.requestedAt, true)}</p></div>
+              <div><span className="mui-tiny">审核时间</span><p className="mui-identity__title">{formatFinanceDate(withdrawal.reviewedAt, true)}</p></div>
+              <div><span className="mui-tiny">处理开始</span><p className="mui-identity__title">{formatFinanceDate(withdrawal.processingAt, true)}</p></div>
+              <div><span className="mui-tiny">完成时间</span><p className="mui-identity__title">{formatFinanceDate(withdrawal.completedAt, true)}</p></div>
+              <p className="mui-tiny">状态按“待审核 → 已通过 → 处理中 → 已到账”流转；驳回或失败会释放冻结金额。</p>
+            </div>
           </section>
-          <section className="finance-rule-card muted">
-            <p className="eyebrow">Simulation notice</p>
-            <h2>模拟资金</h2>
-            <p>当前操作不会调用 Stripe Payout 或银行接口，只用于验证审核和资金状态流转。</p>
-          </section>
-          <section className="finance-rule-card muted">
-            <p className="eyebrow">Reconciliation</p>
-            <h2>对账提示</h2>
-            <p>每次操作都会生成提现事件、商家通知、财务流水和审计日志，便于追溯这笔资金。</p>
+          <section className="mui-panel">
+            <div className="mui-panel__head"><h2 className="mui-identity__title">模拟资金</h2></div>
+            <div className="mui-panel__body">
+              <p className="mui-muted">当前操作不会调用 Stripe Payout 或银行接口，只验证审核与资金状态流转。</p>
+            </div>
           </section>
         </aside>
       </div>
-    </main>
+    </>
   );
 }

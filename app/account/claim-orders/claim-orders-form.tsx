@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useState, useTransition } from 'react';
 import { claimOrdersAction, prepareClaimOrdersAction } from '@/app/actions/orders';
 import type { OrderSummary } from '@/lib/orders';
+import { Button, Input } from '@/components/morrow-ui';
 
 const money = new Intl.NumberFormat('zh-CN', {
   style: 'currency',
@@ -41,7 +42,7 @@ export function ClaimOrdersForm({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [orders, setOrders] = useState<OrderSummary[]>([]);
-  const [maskedPhone, setMaskedPhone] = useState('');
+  const [maskedContact, setMaskedContact] = useState('');
   const [hasPreviewed, setHasPreviewed] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [isClaiming, startClaiming] = useTransition();
@@ -51,7 +52,7 @@ export function ClaimOrdersForm({
     setError('');
     setSuccess('');
     setOrders([]);
-    setMaskedPhone('');
+    setMaskedContact('');
     setHasPreviewed(false);
     const formData = new FormData(event.currentTarget);
 
@@ -63,7 +64,7 @@ export function ClaimOrdersForm({
       }
 
       setOrders(result.orders);
-      setMaskedPhone(result.maskedPhone);
+      setMaskedContact(result.maskedContact);
       setHasPreviewed(true);
     });
   }
@@ -84,7 +85,7 @@ export function ClaimOrdersForm({
 
       setOrders([]);
       setHasPreviewed(false);
-      setSuccess(`已将 ${result.claimedCount} 笔订单关联到 ${result.maskedPhone}。`);
+      setSuccess(`已将 ${result.claimedCount} 笔订单关联到 ${result.maskedContact}。`);
       router.refresh();
     });
   }
@@ -96,22 +97,21 @@ export function ClaimOrdersForm({
         {success ? <div className="form-success" role="status">{success}</div> : null}
 
         <div className="order-access-fields">
-          <label className="field">
-            <span>下单手机号</span>
-            <input
-              name="customerPhone"
-              type="tel"
+          <label className="mui-field">
+            <span>下单手机号或邮箱</span>
+            <input className="mui-input"
+              name="contact"
+              type="text"
               required
-              maxLength={30}
+              maxLength={254}
               defaultValue={initialPhone}
-              placeholder="例如：13800138000"
-              autoComplete="tel"
-              inputMode="tel"
+              placeholder="大陆手机号、+ 开头海外号，或与账号一致的邮箱"
+              autoComplete="username"
             />
           </label>
-          <label className="field">
+          <label className="mui-field">
             <span>测试验证码</span>
-            <input
+            <input className="mui-input"
               name="verificationCode"
               type="text"
               required
@@ -124,9 +124,9 @@ export function ClaimOrdersForm({
         </div>
 
         <div className="order-access-submit">
-          <button className="primary-button" type="submit" disabled={isPending || isClaiming}>
-            {isPending ? '正在验证…' : '查询可关联订单'} <span>→</span>
-          </button>
+          <Button variant="primary" type="submit" loading={isPending} disabled={isPending || isClaiming}>
+            {isPending ? '正在验证…' : '查询可关联订单'}
+          </Button>
           {showTestCode ? <p>本地测试验证码：<code>{testCode}</code></p> : <p>验证码由平台配置提供。</p>}
         </div>
       </form>
@@ -138,13 +138,13 @@ export function ClaimOrdersForm({
               <span>可关联订单</span>
               <h3>{orders.length > 0 ? `${orders.length} 笔待关联` : '没有待关联订单'}</h3>
             </div>
-            <p>{maskedPhone}</p>
+            <p>{maskedContact}</p>
           </div>
 
           {orders.length === 0 ? (
             <div className="order-lookup-empty">
               <p>没有找到可关联的游客订单。</p>
-              <span>订单可能已经关联过，或下单时使用的手机号不同。</span>
+              <span>订单可能已经关联过，或下单时使用的手机号/邮箱不同。</span>
             </div>
           ) : (
             <>
@@ -172,9 +172,9 @@ export function ClaimOrdersForm({
               </div>
               <div className="claim-orders-actions">
                 <p>确认后，以上订单会立即归入当前买家账号。</p>
-                <button className="primary-button" type="button" onClick={handleClaim} disabled={isClaiming}>
-                  {isClaiming ? '正在关联…' : `关联这 ${orders.length} 笔订单`} <span>→</span>
-                </button>
+                <Button variant="primary" type="button" onClick={handleClaim} loading={isClaiming} disabled={isClaiming}>
+                  {isClaiming ? '正在关联…' : `关联这 ${orders.length} 笔订单`}
+                </Button>
               </div>
             </>
           )}

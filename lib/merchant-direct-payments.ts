@@ -233,23 +233,41 @@ export async function reconcileMerchantDirectPayment(token: string): Promise<'pa
   const orderId = String(initial.order_id);
   return locked(orderId, async () => {
     const row = orderById(db, orderId);
-    if (!row || row.public_token !== token) return 'not_applicable';
-    if (row.status === 'paid') return 'paid';
-    if (row.status === 'cancelled' && row.inventory_state === 'released') return 'expired';
+    if (!row || row.public_token !== token) return { outcome: 'not_applicable' as const, newlyPaid: false };
+    if (row.status === 'paid') return { outcome: 'paid' as const, newlyPaid: false };
+    if (row.status === 'cancelled' && row.inventory_state === 'released') {
+      return { outcome: 'expired' as const, newlyPaid: false };
+    }
     if (row.status !== 'awaiting_payment' || row.inventory_state !== 'reserved' || typeof row.session_id !== 'string'
-      || !/^cs_test_[A-Za-z0-9_]+$/.test(row.session_id)) return 'waiting';
+      || !/^cs_test_[A-Za-z0-9_]+$/.test(row.session_id)) {
+      return { outcome: 'waiting' as const, newlyPaid: false };
+    }
     const stripe = await stripeForDirect();
     const opts = { stripeAccount: String(row.stripe_account_id) };
     const session = await stripe.checkout.sessions.retrieve(row.session_id, opts);
     if (!validSession(session, row)) fail('无法核验原 Stripe 测试会话。');
     if (session.status === 'expired' && session.payment_status === 'unpaid') {
       finish(db, row, session, null);
-      return 'expired';
+      return { outcome: 'expired' as const, newlyPaid: false };
     }
-    if (session.status !== 'complete' || session.payment_status !== 'paid') return 'waiting';
+    if (session.status !== 'complete' || session.payment_status !== 'paid') {
+      return { outcome: 'waiting' as const, newlyPaid: false };
+    }
     const intent = await verifiedPaidIntent(stripe, session, row, opts);
     finish(db, row, session, intent);
-    return 'paid';
+    return { outcome: 'paid' as const, newlyPaid: true };
+  }).then(async (info) => {
+    if (info.newlyPaid) {
+      try {
+        const { notifyMerchantPaid } = await import('./merchant-direct-after-sales');
+        await notifyMerchantPaid(orderId);
+      } catch (error) { logStripeSandboxError('direct_paid_notify', error); }
+      try {
+        const { reconcileMerchantDirectFees } = await import('./merchant-direct-after-sales');
+        await reconcileMerchantDirectFees(orderId);
+      } catch (error) { logStripeSandboxError('direct_fee_reconcile', error); }
+    }
+    return info.outcome;
   });
 }
 
@@ -264,20 +282,330 @@ export async function applyMerchantDirectEvent(event: Stripe.Event) {
   return locked(orderId, async () => {
     const row = orderById(db, orderId);
     if (!event.account || !row || event.account !== row.stripe_account_id || !validSession(snapshot, row)) fail('付款回调的商家或订单不匹配。');
-    if (queryOne(db, 'SELECT event_id FROM sandbox_merchant_direct_events WHERE event_id=?', [event.id])) return 'duplicate';
+    if (queryOne(db, 'SELECT event_id FROM sandbox_merchant_direct_events WHERE event_id=?', [event.id])) {
+      return { result: 'duplicate' as const, newlyPaid: false };
+    }
+    const awaitingPayment = row.status === 'awaiting_payment';
     const stripe = await stripeForDirect();
     const opts = { stripeAccount: event.account };
     const session = await stripe.checkout.sessions.retrieve(snapshot.id, opts);
     if (session.id !== snapshot.id || !validSession(session, row)) fail('无法核验 Stripe 测试会话。');
     let intent: Stripe.PaymentIntent | null = null;
     if (event.type === 'checkout.session.expired') {
-      if (session.status !== 'expired' || session.payment_status !== 'unpaid') return 'ignored';
+      if (session.status !== 'expired' || session.payment_status !== 'unpaid') {
+        return { result: 'ignored' as const, newlyPaid: false };
+      }
     } else {
-      if (session.status !== 'complete' || session.payment_status !== 'paid') return 'ignored';
+      if (session.status !== 'complete' || session.payment_status !== 'paid') {
+        return { result: 'ignored' as const, newlyPaid: false };
+      }
       intent = await verifiedPaidIntent(stripe, session, row, opts);
     }
     persistSession(db, row, session);
     finish(db, orderById(db, orderId)!, session, intent, event);
-    return 'processed';
+    const newlyPaid = Boolean(intent && awaitingPayment && orderById(db, orderId)?.status === 'paid');
+    return { result: 'processed' as const, newlyPaid };
+  }).then(async (info) => {
+    if (info.newlyPaid) {
+      try {
+        const { notifyMerchantPaid } = await import('./merchant-direct-after-sales');
+        await notifyMerchantPaid(orderId);
+      } catch (error) { logStripeSandboxError('direct_paid_notify_event', error); }
+      try {
+        const { reconcileMerchantDirectFees } = await import('./merchant-direct-after-sales');
+        await reconcileMerchantDirectFees(orderId);
+      } catch (error) { logStripeSandboxError('direct_fee_reconcile_event', error); }
+    }
+    return info.result;
+  });
+}
+
+
+/** Buyer cancel of an unpaid merchant-direct order. Releases stock only after Stripe confirms unpaid. */
+export async function cancelMerchantDirectAwaitingOrder(token: string): Promise<
+  { ok: true; alreadyCancelled: boolean } | { ok: false; error: string; needsReview?: boolean }
+> {
+  if (!merchantDirectEnabled() || !/^[a-f0-9]{32}$/.test(token)) {
+    return { ok: false, error: '当前订单不支持此取消方式' };
+  }
+  const db = await getDatabase();
+  const initial = queryOne(db, `${base} WHERE o.public_token=?`, [token]);
+  if (!initial) return { ok: false, error: '当前订单不支持商家直收取消' };
+  const orderId = String(initial.order_id);
+  return locked(orderId, async () => {
+    const row = orderById(db, orderId);
+    if (!row || row.public_token !== token) return { ok: false, error: '没有找到这个订单' };
+    if (row.status === 'cancelled') return { ok: true, alreadyCancelled: true };
+    if (row.status === 'paid') return { ok: false, error: '已付款订单不能取消' };
+    if (row.status !== 'awaiting_payment') return { ok: false, error: '当前订单状态不能取消' };
+
+    if (row.inventory_state === 'none') {
+      const now = new Date().toISOString();
+      atomic(db, () => {
+        db.run("UPDATE orders SET status='cancelled',updated_at=? WHERE id=? AND status='awaiting_payment'", [now, orderId]);
+        if (db.getRowsModified() !== 1) fail('订单状态已变化。');
+      });
+      return { ok: true, alreadyCancelled: false };
+    }
+
+    if (row.inventory_state !== 'reserved') {
+      return { ok: false, error: '订单库存状态异常，请联系平台核对', needsReview: true };
+    }
+
+    if (typeof row.session_id !== 'string' || !/^cs_test_[A-Za-z0-9_]+$/.test(row.session_id)) {
+      return {
+        ok: false,
+        error: '原收银台状态待核对，暂不能取消或释放库存。请等待平台核对，不要重复下单。',
+        needsReview: true
+      };
+    }
+
+    let stripe: Stripe;
+    try {
+      stripe = await stripeForDirect();
+    } catch {
+      return {
+        ok: false,
+        error: '暂时无法向 Stripe 核实付款状态，订单保留为待核对，库存未释放。',
+        needsReview: true
+      };
+    }
+    const opts = { stripeAccount: String(row.stripe_account_id) };
+    let session = await stripe.checkout.sessions.retrieve(row.session_id, opts);
+    if (!validSession(session, row)) {
+      return { ok: false, error: '无法核验原 Stripe 测试会话，订单保留为待核对。', needsReview: true };
+    }
+    if (session.status === 'complete' || session.payment_status === 'paid') {
+      return { ok: false, error: '付款可能已提交，不能取消。请刷新支付核验状态。' };
+    }
+    if (session.status === 'open') {
+      try {
+        session = await stripe.checkout.sessions.expire(row.session_id, opts);
+      } catch (error) {
+        logStripeSandboxError('buyer_direct_cancel_expire', error);
+        return {
+          ok: false,
+          error: '无法关闭原收银台会话，订单保留为待核对，库存未释放。',
+          needsReview: true
+        };
+      }
+      if (!validSession(session, row)) {
+        return { ok: false, error: '关闭收银台后会话核验失败，订单保留为待核对。', needsReview: true };
+      }
+    }
+    if (session.status === 'expired' && session.payment_status === 'unpaid') {
+      finish(db, row, session, null);
+      return { ok: true, alreadyCancelled: false };
+    }
+    return {
+      ok: false,
+      error: '收银台创建结果不明，订单保留为待核对，库存未释放。',
+      needsReview: true
+    };
+  });
+}
+
+/** Merchant may only reconcile their own order; uses the order's bound session only. */
+export async function reconcileMerchantDirectPaymentForMerchant(orderId: string, merchantId: string) {
+  const row = await getMerchantDirectOrder(orderId, merchantId);
+  if (!row) return 'not_applicable' as const;
+  return reconcileMerchantDirectPayment(String(row.public_token));
+}
+
+/** Platform may reconcile any merchant-direct order by id; still uses only the bound session. */
+export async function reconcileMerchantDirectPaymentForAdmin(orderId: string) {
+  const row = await getMerchantDirectOrder(orderId);
+  if (!row) return 'not_applicable' as const;
+  return reconcileMerchantDirectPayment(String(row.public_token));
+}
+
+type AdminReviewResult =
+  | { ok: true; result: 'paid' | 'expired' | 'waiting' | 'not_applicable'; message: string }
+  | { ok: false; error: string };
+
+function sessionMatchesOrder(session: Stripe.Checkout.Session, row: Row) {
+  return /^cs_test_[A-Za-z0-9_]+$/.test(session.id) && session.livemode === false && session.mode === 'payment'
+    && session.currency === 'usd' && session.client_reference_id === String(row.order_id) && sameMetadata(session.metadata, row)
+    && session.amount_total === row.amount_cents && session.expires_at === row.expires_at;
+}
+
+/**
+ * Platform-only review for stuck merchant-direct checkouts.
+ * Bound session_id reuses reconcile; unbound reserved orders ask Stripe in the merchant account scope.
+ * An empty Stripe list is NOT treated as proof that no session was created.
+ */
+export async function reviewMerchantDirectOrderForAdmin(orderId: string): Promise<AdminReviewResult> {
+  if (process.env.MORROW_STRIPE_SANDBOX !== '1') {
+    return { ok: false, error: '当前未启用商家直收沙箱，无法向 Stripe 核实' };
+  }
+  const db = await getDatabase();
+  const initial = queryOne(db, `${base} WHERE d.order_id=?`, [orderId]);
+  if (!initial) return { ok: true, result: 'not_applicable', message: '当前订单不是商家直收付款，或无法补查' };
+
+  // Bound session: existing reconcile path (also releases stock when Stripe confirms expired unpaid).
+  if (typeof initial.session_id === 'string' && /^cs_test_[A-Za-z0-9_]+$/.test(String(initial.session_id))) {
+    try {
+      const result = await reconcileMerchantDirectPayment(String(initial.public_token));
+      if (result === 'paid') return { ok: true, result, message: '已核验到付款完成' };
+      if (result === 'expired') return { ok: true, result, message: '已核验到收银台过期，订单已关闭并释放库存' };
+      if (result === 'waiting') return { ok: true, result, message: '尚未核验到最终付款结果，订单仍待核对' };
+      return { ok: true, result: 'not_applicable', message: '当前订单不是商家直收付款，或无法补查' };
+    } catch (error) {
+      logStripeSandboxError('admin_direct_reconcile', error);
+      return { ok: false, error: error instanceof Error ? error.message : '补查失败，请稍后再试' };
+    }
+  }
+
+  return locked(String(initial.order_id), async () => {
+    const row = orderById(db, orderId);
+    if (!row) return { ok: true, result: 'not_applicable', message: '当前订单不是商家直收付款，或无法补查' };
+    if (row.status === 'paid') return { ok: true, result: 'paid', message: '已核验到付款完成' };
+    if (row.status === 'cancelled' && row.inventory_state === 'released') {
+      return { ok: true, result: 'expired', message: '订单已关闭，库存已释放' };
+    }
+    if (row.status !== 'awaiting_payment') {
+      return { ok: true, result: 'waiting', message: '当前订单状态不是待付款，未改动' };
+    }
+    if (row.inventory_state !== 'reserved') {
+      return {
+        ok: true,
+        result: 'waiting',
+        message: '订单尚未进入库存预留或状态异常，保留待核对，未释放库存'
+      };
+    }
+    if (typeof row.session_id === 'string' && /^cs_test_[A-Za-z0-9_]+$/.test(row.session_id)) {
+      // Race: session bound after we entered; use reconcile.
+      const result = await reconcileMerchantDirectPayment(String(row.public_token));
+      if (result === 'paid') return { ok: true, result, message: '已核验到付款完成' };
+      if (result === 'expired') return { ok: true, result, message: '已核验到收银台过期，订单已关闭并释放库存' };
+      return { ok: true, result: 'waiting', message: '尚未核验到最终付款结果，订单仍待核对' };
+    }
+
+    let stripe: Stripe;
+    try {
+      stripe = await stripeForDirect();
+    } catch (error) {
+      logStripeSandboxError('admin_stuck_review_stripe', error);
+      return {
+        ok: false,
+        error: '暂时无法连接 Stripe 核实，订单保留为待核对，库存未释放。'
+      };
+    }
+    const opts = { stripeAccount: String(row.stripe_account_id) };
+    let listed: Stripe.Checkout.Session[];
+    try {
+      const page = await stripe.checkout.sessions.list({ limit: 100 }, opts);
+      listed = page.data || [];
+    } catch (error) {
+      logStripeSandboxError('admin_stuck_review_list', error);
+      return {
+        ok: false,
+        error: '向 Stripe 查询 Checkout Session 失败，订单保留为待核对，库存未释放。'
+      };
+    }
+
+    const matches = listed.filter(session => sessionMatchesOrder(session, row));
+    if (matches.length === 0) {
+      return {
+        ok: true,
+        result: 'waiting',
+        message: 'Stripe 当前列表未找到与本订单匹配的 Checkout Session。列表为空不足以确认从未创建过会话，订单保留为待核对，库存未释放。'
+      };
+    }
+    if (matches.length > 1) {
+      return {
+        ok: true,
+        result: 'waiting',
+        message: 'Stripe 返回多笔与本订单标识匹配的会话，状态不明，保留待核对，库存未释放。'
+      };
+    }
+
+    let session = matches[0]!;
+    try {
+      session = await stripe.checkout.sessions.retrieve(session.id, opts);
+    } catch (error) {
+      logStripeSandboxError('admin_stuck_review_retrieve', error);
+      return {
+        ok: false,
+        error: '找到候选会话后重新读取失败，订单保留为待核对，库存未释放。'
+      };
+    }
+    if (!sessionMatchesOrder(session, row)) {
+      return {
+        ok: true,
+        result: 'waiting',
+        message: '重新读取后的会话与订单不匹配，保留待核对，库存未释放。'
+      };
+    }
+
+    // Bind the recovered session before applying terminal state.
+    try {
+      persistSession(db, row, session);
+    } catch (error) {
+      logStripeSandboxError('admin_stuck_review_bind', error);
+      return {
+        ok: false,
+        error: '无法绑定找回的 Stripe 会话，订单保留为待核对，库存未释放。'
+      };
+    }
+    const bound = orderById(db, orderId);
+    if (!bound || bound.session_id !== session.id) {
+      return {
+        ok: true,
+        result: 'waiting',
+        message: '会话绑定未完成，保留待核对，库存未释放。'
+      };
+    }
+
+    if (session.status === 'complete' || session.payment_status === 'paid') {
+      if (session.status === 'complete' && session.payment_status === 'paid') {
+        try {
+          const intent = await verifiedPaidIntent(stripe, session, bound, opts);
+          finish(db, bound, session, intent);
+          return { ok: true, result: 'paid', message: '已核验到付款完成' };
+        } catch (error) {
+          logStripeSandboxError('admin_stuck_review_paid', error);
+          return {
+            ok: false,
+            error: '付款可能已提交但本地核验未完成，订单保留为待核对，库存未释放。'
+          };
+        }
+      }
+      return {
+        ok: true,
+        result: 'waiting',
+        message: '付款可能已提交，状态不明，保留待核对，库存未释放。'
+      };
+    }
+
+    if (session.status === 'open' && session.payment_status === 'unpaid') {
+      try {
+        session = await stripe.checkout.sessions.expire(session.id, opts);
+      } catch (error) {
+        logStripeSandboxError('admin_stuck_review_expire', error);
+        return {
+          ok: false,
+          error: '无法关闭找回的收银台会话，订单保留为待核对，库存未释放。'
+        };
+      }
+      if (!sessionMatchesOrder(session, bound)) {
+        return {
+          ok: true,
+          result: 'waiting',
+          message: '关闭会话后核验失败，保留待核对，库存未释放。'
+        };
+      }
+    }
+
+    if (session.status === 'expired' && session.payment_status === 'unpaid') {
+      finish(db, bound, session, null);
+      return { ok: true, result: 'expired', message: '已核验到收银台过期且未支付，订单已关闭并释放库存' };
+    }
+
+    return {
+      ok: true,
+      result: 'waiting',
+      message: '找回的会话状态不明，保留待核对，库存未释放。'
+    };
   });
 }

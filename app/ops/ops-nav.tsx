@@ -22,7 +22,7 @@ export function OpsNav({
   return (
     <nav className="ops-nav" aria-label="平台管理导航">
       <Link className={isOverview ? 'active' : ''} href="/ops">平台概览</Link>
-      <Link className={isMerchants ? 'active' : ''} href="/ops/merchants">卖家管理</Link>
+      <Link className={isMerchants ? 'active' : ''} href="/ops/merchants">商家管理</Link>
       <Link className={isProducts ? 'active' : ''} href="/ops/products">
         商品审核
         {pendingCount > 0 ? <small className="ops-nav-count">{pendingCount}</small> : null}

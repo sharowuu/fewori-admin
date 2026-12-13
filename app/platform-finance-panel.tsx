@@ -49,11 +49,10 @@ export async function PlatformFinancePanel({ merchantId, admin=false, queue=fals
   return <section className="platform-finance" aria-label="USD 沙箱平台代收账本">
     <header className="platform-header">
       <div>
-        <p className="eyebrow">USD · Stripe sandbox</p>
         <h2>{admin ? '平台代收与商家结算' : 'USD 沙箱资金'}</h2>
         <p className="platform-description">{merchantDirectEnabled() ? '平台代收已暂停。新订单走 Stripe 商家直收，不计入此处。' : `${rate==null ? '按每笔订单的费率快照计费' : `当前新订单服务费 ${rate/100}%`} · 实际支付费另扣 · 确认收货后 20 个自然日 · 与 CNY 模拟账分开`}</p>
       </div>
-      {admin && !queue ? <Link className="quiet-button" href="/ops/finance/settlements">结算队列 →</Link> : null}
+      {admin && !queue ? <Link className="mui-btn mui-btn--secondary" href="/ops/finance/settlements">结算队列</Link> : null}
     </header>
     <div className="finance-kpis">
       <div className="finance-kpi"><span>平台收款总额</span><strong>{usd(sum('amount_cents'))}</strong><small>{paid.length} 笔已核验付款</small></div>
@@ -83,20 +82,20 @@ export async function PlatformFinancePanel({ merchantId, admin=false, queue=fals
               </td>
               <td>{admin ? <div className="platform-row-actions">
                 <form action={platformReconcileAction}>
-                  <input type="hidden" name="orderId" value={orderId}/><button className="quiet-button" disabled={!row.charge_id}>核对费用/风险</button>
+                  <input type="hidden" name="orderId" value={orderId}/><button className="mui-btn mui-btn--secondary" disabled={!row.charge_id}>核对费用/风险</button>
                 </form>
                 <form action={platformSettleAction}>
                   <input type="hidden" name="orderId" value={orderId}/>
                   <input type="hidden" name="mode" value={row.transfer_status || merchantDirectEnabled() ? 'verify' : 'create'}/>
                   {!row.transfer_status && status==='可结算' ? <input type="hidden" name="confirmedAmount" value={String(row.net_cents)}/> : null}
-                  {row.transfer_status ? <button className="quiet-button" disabled={row.transfer_status==='mismatch'}>核对转账结果</button>
+                  {row.transfer_status ? <button className="mui-btn mui-btn--secondary" disabled={row.transfer_status==='mismatch'}>核对转账结果</button>
                     : status==='可结算' && !merchantDirectEnabled() ? <ConfirmSubmitButton title="结算到商家子账户？" description={`订单 ${row.order_number} · 净额 ${usd(Number(row.net_cents))}。只发起沙箱 Transfer，不执行银行提现。`} confirmLabel="确认结算">结算到子账户</ConfirmSubmitButton>
-                    : <button className="quiet-button" disabled>暂不可结算</button>}
+                    : <button className="mui-btn mui-btn--secondary" disabled>暂不可结算</button>}
                 </form>
                 {!row.transfer_status && isPaid ? <details><summary>冻结 / 解除</summary><form action={platformHoldAction}>
                   <input type="hidden" name="orderId" value={orderId}/><input type="hidden" name="hold" value={row.manual_hold?'0':'1'}/>
                   <label>原因<input name="reason" required minLength={2} maxLength={300}/></label>
-                  <button className="quiet-button">{row.manual_hold?'解除平台冻结':'冻结待结算款'}</button>
+                  <button className="mui-btn mui-btn--secondary">{row.manual_hold?'解除平台冻结':'冻结待结算款'}</button>
                 </form></details> : null}
               </div> : <Link href={`/merchant/orders/${orderId}`}>查看订单 →</Link>}</td>
             </tr>;

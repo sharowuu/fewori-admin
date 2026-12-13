@@ -1,0 +1,2836 @@
+/**
+ * Visual bridge: old page class names inside .morrow-ui adopt redesign tokens.
+ * Prefer mui-* components for new markup; this keeps behavior while swapping chrome.
+ */
+.morrow-ui .page-header,
+.morrow-ui .ops-header,
+.morrow-ui .account-heading,
+.morrow-ui .form-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin: 0 0 var(--space-24);
+}
+.morrow-ui .page-header h1,
+.morrow-ui .ops-header h1,
+.morrow-ui .account-heading h2,
+.morrow-ui .auth-form-wrap h2,
+.morrow-ui .auth-brand-copy h1 {
+  margin: 0 0 var(--space-8);
+  color: var(--text-title);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
+  letter-spacing: 0;
+}
+.morrow-ui .page-subtitle,
+.morrow-ui .ops-header p,
+.morrow-ui .account-heading p,
+.morrow-ui .auth-subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+.morrow-ui .eyebrow {
+  display: none !important;
+}
+.morrow-ui .primary-button,
+.morrow-ui .quiet-button,
+.morrow-ui .auth-submit,
+.morrow-ui button.success,
+.morrow-ui button.danger,
+.morrow-ui .ops-search button,
+.morrow-ui .row-action,
+.morrow-ui .row-action.publish,
+.morrow-ui .merchant-logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 32px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.morrow-ui .primary-button,
+.morrow-ui .auth-submit,
+.morrow-ui .row-action.publish,
+.morrow-ui button.success {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.morrow-ui .primary-button:hover,
+.morrow-ui .auth-submit:hover,
+.morrow-ui .row-action.publish:hover {
+  background: var(--primary-hover);
+}
+.morrow-ui .quiet-button,
+.morrow-ui .ops-search button,
+.morrow-ui .row-action {
+  background: var(--bg-selected);
+  color: var(--text-default);
+}
+.morrow-ui .quiet-button:hover,
+.morrow-ui .row-action:hover {
+  background: var(--bg-selected-hover);
+  color: var(--text-title);
+}
+.morrow-ui .row-action.danger,
+.morrow-ui button.danger {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+.morrow-ui .primary-button:disabled,
+.morrow-ui .auth-submit:disabled,
+.morrow-ui .quiet-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.morrow-ui .notice-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  margin: 0 0 var(--space-16);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  color: var(--text-default);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+.morrow-ui .notice-banner.error {
+  border-color: var(--border-error);
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+.morrow-ui .notice-banner.warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.morrow-ui .stats,
+.morrow-ui .ops-stats,
+.morrow-ui .account-stats,
+.morrow-ui .finance-kpis,
+.morrow-ui .finance-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-12);
+  margin: 0 0 var(--space-24);
+}
+.morrow-ui .stats .stat,
+.morrow-ui .ops-stats > div,
+.morrow-ui .account-stats > div,
+.morrow-ui .finance-kpi,
+.morrow-ui .finance-metric-strip > div,
+.morrow-ui .ops-side-metric {
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+.morrow-ui .stats .stat span,
+.morrow-ui .ops-stats > div > span,
+.morrow-ui .account-stats > div > span,
+.morrow-ui .finance-kpi > span,
+.morrow-ui .finance-metric-strip span,
+.morrow-ui .ops-side-metric span {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-tiny);
+  line-height: var(--line-height-tiny);
+}
+.morrow-ui .stats .stat strong,
+.morrow-ui .ops-stats > div > strong,
+.morrow-ui .account-stats > div > strong,
+.morrow-ui .finance-kpi > strong,
+.morrow-ui .finance-metric-strip strong,
+.morrow-ui .ops-side-metric strong {
+  display: block;
+  margin-top: var(--space-4);
+  color: var(--text-title);
+  font-size: 28px;
+  font-weight: var(--font-weight-title);
+  line-height: 36px;
+}
+.morrow-ui .stats .stat small,
+.morrow-ui .ops-stats > div > small,
+.morrow-ui .finance-kpi > small {
+  display: block;
+  margin-top: var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--font-size-tiny);
+  line-height: var(--line-height-tiny);
+}
+.morrow-ui .product-panel,
+.morrow-ui .ops-card,
+.morrow-ui .account-panel,
+.morrow-ui .finance-panel,
+.morrow-ui .ops-side-card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  overflow: hidden;
+  max-width: 100%;
+}
+.morrow-ui .panel-head,
+.morrow-ui .ops-card-head,
+.morrow-ui .account-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-20);
+  border-bottom: 1px solid var(--border-default);
+}
+.morrow-ui .tabs,
+.morrow-ui .ops-tabs {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-default);
+  margin: 0;
+  padding: 0 var(--space-8);
+}
+.morrow-ui .tab,
+.morrow-ui .ops-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 40px;
+  padding: 0 var(--space-12);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.morrow-ui .tab.active,
+.morrow-ui .tab[aria-current="page"],
+.morrow-ui .ops-tabs a.active {
+  color: var(--text-title);
+  border-bottom-color: var(--primary);
+}
+.morrow-ui .tab b,
+.morrow-ui .ops-nav-count {
+  color: var(--text-tertiary);
+  font-size: var(--font-size-tiny);
+  font-weight: var(--font-weight-emphasis);
+}
+.morrow-ui .empty-state,
+.morrow-ui .ops-empty,
+.morrow-ui .account-empty,
+.morrow-ui .finance-empty {
+  padding: var(--space-48) var(--space-24);
+  text-align: center;
+}
+.morrow-ui .empty-state h2,
+.morrow-ui .finance-empty strong,
+.morrow-ui .account-empty p:first-child {
+  margin: 0 0 var(--space-8);
+  color: var(--text-title);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
+  line-height: var(--line-height-section);
+}
+.morrow-ui .empty-state p,
+.morrow-ui .ops-empty,
+.morrow-ui .account-empty span,
+.morrow-ui .finance-empty p {
+  margin: 0 0 var(--space-16);
+  color: var(--text-secondary);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+.morrow-ui .empty-art { display: none; }
+.morrow-ui .status,
+.morrow-ui .order-status,
+.morrow-ui .ops-status,
+.morrow-ui .account-order-status,
+.morrow-ui .finance-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-badge);
+  background: var(--bg-selected);
+  color: var(--text-default);
+  font-size: var(--font-size-tiny);
+  font-weight: var(--font-weight-emphasis);
+  line-height: var(--line-height-tiny);
+  white-space: nowrap;
+}
+.morrow-ui .status i,
+.morrow-ui .order-status i,
+.morrow-ui .ops-status i,
+.morrow-ui .account-order-status i { display: none; }
+.morrow-ui .status.published,
+.morrow-ui .ops-status.active,
+.morrow-ui .order-status.completed,
+.morrow-ui .account-order-status:has(+ *) { background: var(--success-bg); color: var(--success-text); }
+.morrow-ui .status.pending_review,
+.morrow-ui .order-status.paid,
+.morrow-ui .finance-status.pending { background: var(--warning-bg); color: var(--warning-text); }
+.morrow-ui .status.rejected,
+.morrow-ui .status.blocked,
+.morrow-ui .ops-status.suspended { background: var(--error-bg); color: var(--error-text); }
+.morrow-ui .table-head,
+.morrow-ui .ops-table-head,
+.morrow-ui .finance-table-head {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-16);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-tiny);
+  font-weight: var(--font-weight-emphasis);
+  line-height: var(--line-height-tiny);
+  border-bottom: 1px solid var(--border-default);
+}
+.morrow-ui .product-row,
+.morrow-ui .order-row,
+.morrow-ui .ops-merchant-row,
+.morrow-ui .account-order-row,
+.morrow-ui .finance-row {
+  display: grid;
+  gap: var(--space-12);
+  align-items: center;
+  padding: var(--space-12) var(--space-20);
+  border-bottom: 1px solid var(--border-default);
+  color: inherit;
+  text-decoration: none;
+}
+.morrow-ui .product-row:hover,
+.morrow-ui .order-row:hover,
+.morrow-ui .ops-merchant-row:hover,
+.morrow-ui .account-order-row:hover {
+  background: var(--bg-hover);
+}
+.morrow-ui .product-cover,
+.morrow-ui .order-row img,
+.morrow-ui .account-order-product img {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+  border: 1px solid var(--border-default);
+}
+.morrow-ui .product-placeholder,
+.morrow-ui .order-thumb-placeholder,
+.morrow-ui .account-order-placeholder,
+.morrow-ui .ops-merchant-avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--bg-selected);
+  color: var(--text-title);
+}
+.morrow-ui .field,
+.morrow-ui .auth-form .field,
+.morrow-ui label.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0 0 var(--space-16);
+  color: var(--text-default);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+.morrow-ui .field input,
+.morrow-ui .field textarea,
+.morrow-ui .field select,
+.morrow-ui .ops-search input,
+.morrow-ui input[type="text"],
+.morrow-ui input[type="email"],
+.morrow-ui input[type="password"],
+.morrow-ui input[type="search"],
+.morrow-ui input[type="number"],
+.morrow-ui textarea,
+.morrow-ui select {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--control-padding-y) 12px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-control);
+  background: var(--bg-input);
+  color: var(--text-default);
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+.morrow-ui .field input:focus,
+.morrow-ui .field textarea:focus,
+.morrow-ui .field select:focus,
+.morrow-ui input:focus,
+.morrow-ui textarea:focus,
+.morrow-ui select:focus {
+  outline: none;
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--border-focus);
+  background: var(--bg-page);
+}
+.morrow-ui .field small,
+.morrow-ui .form-error {
+  color: var(--text-tertiary);
+  font-size: var(--font-size-tiny);
+  line-height: var(--line-height-tiny);
+}
+.morrow-ui .form-error { color: var(--error-text); }
+.morrow-ui .auth-page,
+.morrow-ui .account-page,
+.morrow-ui .public-page,
+.morrow-ui .storefront-page,
+.morrow-ui .public-product-page,
+.morrow-ui .checkout-page,
+.morrow-ui .order-page,
+.morrow-ui .order-public-page,
+.morrow-ui .order-lookup-page,
+.morrow-ui .lookup-page,
+.morrow-ui .form-page,
+.morrow-ui .settings-page {
+  min-height: 100vh;
+  background: var(--bg-page);
+  color: var(--text-default);
+}
+.morrow-ui .auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+}
+.morrow-ui .auth-brand-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-32);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-default);
+}
+.morrow-ui .auth-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-32);
+  min-width: 0;
+}
+.morrow-ui .auth-form-wrap,
+.morrow-ui .auth-form-panel > .auth-form-wrap,
+.morrow-ui .auth-form-panel > .mui-auth-card {
+  flex: 0 1 400px;
+  width: 100%;
+  max-width: 400px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.morrow-ui .auth-feature-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.morrow-ui .auth-feature-list span {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-selected);
+  color: var(--text-secondary);
+  font-size: var(--font-size-tiny);
+}
+.morrow-ui .brand,
+.morrow-ui .public-logo,
+.morrow-ui .auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-title);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-emphasis);
+  text-decoration: none;
+}
+.morrow-ui .brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-selected);
+  color: var(--text-title);
+}
+.morrow-ui .demo-account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-16);
+  padding: var(--space-12);
+  border-radius: var(--radius-control);
+  background: var(--bg-input);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-tiny);
+}
+.morrow-ui .demo-account code { color: var(--text-default); font-family: inherit; }
+.morrow-ui .account-nav,
+.morrow-ui .public-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-24);
+  border-bottom: 1px solid var(--border-default);
+}
+.morrow-ui .account-layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: calc(100vh - 65px);
+}
+.morrow-ui .account-sidebar {
+  padding: var(--space-24) var(--space-16);
+  border-right: 1px solid var(--border-default);
+  background: var(--bg-sidebar);
+}
+.morrow-ui .account-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-24);
+}
+.morrow-ui .account-sidebar nav a,
+.morrow-ui .account-sidebar nav span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 30px;
+  padding: 2px 8px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  text-decoration: none;
+}
+.morrow-ui .account-sidebar nav a:hover { background: var(--bg-hover); }
+.morrow-ui .account-sidebar nav .active,
+.morrow-ui .account-sidebar nav a.active {
+  background: var(--bg-selected);
+  color: var(--text-title);
+}
+.morrow-ui .account-content,
+.morrow-ui .ops-page,
+.morrow-ui .ops-main,
+.morrow-ui .main,
+.morrow-ui .finance-page {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+.morrow-ui .ops-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-24);
+}
+.morrow-ui .ops-search {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+}
+.morrow-ui .back-link,
+.morrow-ui .breadcrumbs a {
+  color: var(--text-link);
+  text-decoration: none;
+  font-size: var(--font-size-body);
+}
+/* Do not paint button-styled anchors with link blue (contrast bug on primary). */
+.morrow-ui a:not(.mui-btn):not(.primary-button):not(.quiet-button):not(.public-buy-button):not(.preview-buy-button):not(.row-action):not(.payment-gate-card):not(.auth-submit) {
+  color: var(--text-link);
+}
+.morrow-ui a.primary-button,
+.morrow-ui a.primary-button:hover,
+.morrow-ui a.primary-button:visited {
+  color: var(--on-primary);
+}
+.morrow-ui a.primary-button > span[aria-hidden="true"] {
+  color: inherit;
+  opacity: 0.85;
+}
+.morrow-ui a.quiet-button,
+.morrow-ui a.quiet-button:hover,
+.morrow-ui a.quiet-button:visited {
+  color: var(--text-default);
+}
+.morrow-ui a.public-buy-button,
+.morrow-ui a.public-buy-button:hover,
+.morrow-ui a.public-buy-button:visited,
+.morrow-ui a.preview-buy-button,
+.morrow-ui a.preview-buy-button:hover,
+.morrow-ui a.preview-buy-button:visited {
+  color: var(--on-primary);
+}
+.morrow-ui .row-actions,
+.morrow-ui .review-row-actions,
+.morrow-ui .finance-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  align-items: center;
+}
+.morrow-ui .settings-subnav,
+.morrow-ui .merchant-settings-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0 0 var(--space-24);
+}
+@media (max-width: 800px) {
+  .morrow-ui .auth-layout,
+  .morrow-ui .account-layout,
+  .morrow-ui .ops-grid {
+    grid-template-columns: 1fr;
+  }
+  .morrow-ui .auth-brand-panel { display: none; }
+  .morrow-ui .page-header,
+  .morrow-ui .ops-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .morrow-ui .product-row,
+  .morrow-ui .order-row,
+  .morrow-ui .ops-merchant-row,
+  .morrow-ui .account-order-row,
+  .morrow-ui .table-head,
+  .morrow-ui .ops-table-head {
+    min-width: 720px;
+  }
+  .morrow-ui .product-panel,
+  .morrow-ui .ops-card,
+  .morrow-ui .account-panel,
+  .morrow-ui .finance-panel {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .morrow-ui body, .morrow-ui {
+    overflow-x: clip;
+  }
+}
+
+/* ========== Residual palette cleanup (green / warm / ivory → tokens) ========== */
+
+/* U11: keep search/filter as secondary, not solid primary */
+.morrow-ui .moderation-filter-form button,
+.morrow-ui .ops-search button,
+.morrow-ui form.ops-search button[type="submit"] {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--bg-selected);
+  color: var(--text-default);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  min-height: 32px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+.morrow-ui .moderation-filter-form button:hover,
+.morrow-ui .ops-search button:hover {
+  background: var(--bg-selected-hover);
+  color: var(--text-title);
+}
+
+/* Public / preview buy CTAs */
+.morrow-ui .public-buy-button,
+.morrow-ui .preview-buy-button {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  text-decoration: none;
+}
+.morrow-ui .public-buy-button:hover:not(:disabled),
+.morrow-ui .preview-buy-button:hover:not(.disabled) {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+.morrow-ui .public-buy-button span,
+.morrow-ui .preview-buy-button span {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* Moderation tabs + settings tabs */
+.morrow-ui .moderation-tabs a,
+.morrow-ui .settings-tabs a,
+.morrow-ui .finance-filter-tabs a {
+  color: var(--text-secondary);
+  background: transparent;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+.morrow-ui .moderation-tabs a:hover,
+.morrow-ui .settings-tabs a:hover,
+.morrow-ui .finance-filter-tabs a:hover {
+  background: var(--bg-hover);
+  color: var(--text-title);
+}
+.morrow-ui .moderation-tabs a.active,
+.morrow-ui .settings-tabs a.active,
+.morrow-ui .finance-filter-tabs a.active {
+  background: var(--bg-selected);
+  color: var(--text-title);
+}
+
+/* Cards / panels that still use ivory #fffefa or warm wash */
+.morrow-ui .checkout-section,
+.morrow-ui .order-card,
+.morrow-ui .shipping-card,
+.morrow-ui .settings-card,
+.morrow-ui .ops-card,
+.morrow-ui .account-panel,
+.morrow-ui .account-stats > div,
+.morrow-ui .ops-stats > div,
+.morrow-ui .ops-detail-stats > div,
+.morrow-ui .finance-kpi,
+.morrow-ui .finance-rule-card,
+.morrow-ui .finance-metric-strip,
+.morrow-ui .payment-gate-card,
+.morrow-ui a.payment-gate-card,
+.morrow-ui .order-lookup-list,
+.morrow-ui .field input,
+.morrow-ui .field textarea,
+.morrow-ui .moderation-filter-form select,
+.morrow-ui .moderation-filter-form input,
+.morrow-ui .ops-search input {
+  background: var(--bg-surface);
+  color: var(--text-default);
+  border-color: var(--border-default);
+}
+.morrow-ui .field input,
+.morrow-ui .field textarea,
+.morrow-ui .moderation-filter-form select,
+.morrow-ui .moderation-filter-form input,
+.morrow-ui .ops-search input {
+  background: var(--bg-input);
+}
+
+/* Light-green / mint status & hero cards → cold success tint or surface */
+.morrow-ui .finance-kpi.primary,
+.morrow-ui .finance-hero > div.finance-hero-accent {
+  background: var(--success-bg);
+  border-color: var(--border-default);
+}
+.morrow-ui .finance-kpi.primary > strong,
+.morrow-ui .finance-hero-accent strong {
+  color: var(--success-text);
+}
+.morrow-ui .payment-gate-card.ready {
+  background: var(--success-bg);
+  border-color: var(--border-default);
+}
+.morrow-ui .payment-gate-card.pending,
+.morrow-ui .payment-gate-card.blocked {
+  background: var(--bg-input);
+  border-color: var(--border-default);
+}
+.morrow-ui a.payment-gate-card:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-emphasized);
+  color: inherit;
+}
+.morrow-ui .stripe-connect-hero {
+  background: var(--bg-input);
+  border-color: var(--border-default);
+  color: var(--text-default);
+}
+.morrow-ui .stripe-connect-hero p:last-child {
+  color: var(--text-secondary);
+  font-size: var(--font-size-tiny);
+  line-height: var(--line-height-tiny);
+}
+.morrow-ui .stripe-connect-hero h2 {
+  color: var(--text-title);
+  font-family: inherit;
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
+  letter-spacing: 0;
+  line-height: var(--line-height-section);
+}
+.morrow-ui .kyc-status-hero {
+  background: var(--bg-input);
+  border-color: var(--border-default);
+}
+.morrow-ui .kyc-status-hero.info_required,
+.morrow-ui .kyc-status-hero.rejected,
+.morrow-ui .kyc-status-hero.suspended,
+.morrow-ui .kyc-status-hero.expired {
+  background: var(--warning-bg);
+  border-color: var(--border-default);
+}
+.morrow-ui .kyc-status-copy p {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+/* Dark ink-green sandbox help panel → inverted cold surface */
+.morrow-ui .stripe-help-card {
+  background: var(--bg-inverted);
+  color: var(--toast-text);
+  border-color: transparent;
+}
+.morrow-ui .stripe-help-card .eyebrow,
+.morrow-ui .stripe-help-card ol,
+.morrow-ui .stripe-help-card .stripe-endpoint span,
+.morrow-ui .stripe-help-card .stripe-help-note {
+  color: rgba(255, 255, 255, 0.72);
+}
+.morrow-ui .stripe-help-card h2 {
+  color: #ffffff;
+  font-family: inherit;
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
+  letter-spacing: 0;
+}
+.morrow-ui .stripe-help-card .stripe-endpoint code {
+  color: #ffffff;
+  font-size: var(--font-size-tiny);
+}
+.morrow-ui .stripe-help-card .stripe-endpoint {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Beige / warm chips and labels */
+.morrow-ui .moderation-pending-label,
+.morrow-ui .moderation-record-reference {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.morrow-ui .finance-rule-card.muted {
+  background: var(--bg-input);
+}
+.morrow-ui .finance-rule,
+.morrow-ui .stripe-config-warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: var(--border-default);
+}
+.morrow-ui .notice-banner {
+  background: var(--bg-input);
+  border-color: var(--border-default);
+  color: var(--text-default);
+}
+.morrow-ui .notice-banner > span {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.morrow-ui .notice-banner.error {
+  background: var(--error-bg);
+  border-color: var(--border-error);
+  color: var(--error-text);
+}
+.morrow-ui .notice-banner.error > span {
+  background: var(--error-icon);
+}
+.morrow-ui .notice-banner.warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.morrow-ui .notice-banner.warning > span {
+  background: var(--warning-icon);
+}
+
+/* Status pills that still lean green / warm */
+.morrow-ui .stripe-status {
+  background: var(--bg-selected);
+  color: var(--text-secondary);
+}
+.morrow-ui .stripe-status i {
+  background: var(--text-tertiary);
+}
+.morrow-ui .stripe-status.pending {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.morrow-ui .stripe-status.pending i {
+  background: var(--warning-icon);
+}
+.morrow-ui .stripe-status.ready {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.morrow-ui .stripe-status.ready i {
+  background: var(--success-icon);
+}
+
+/* Table heads / rows with beige wash */
+.morrow-ui .ops-table-head,
+.morrow-ui .table-head,
+.morrow-ui .ops-review-table-head,
+.morrow-ui .moderation-table-head {
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+}
+
+/* Warm eyebrow / accent leftovers inside redesigned pages */
+.morrow-ui .eyebrow {
+  display: none !important;
+}
+.morrow-ui .checkout-section-head > span,
+.morrow-ui .note-dot,
+.morrow-ui .step.done > span {
+  color: var(--primary);
+  background: transparent;
+}
+.morrow-ui .checkout-section-head > span {
+  font-family: inherit;
+  font-size: var(--font-size-tiny);
+}
+
+/* Auth / form panels that used ivory */
+.morrow-ui .auth-form-panel {
+  background: var(--bg-page);
+}
+.morrow-ui .moderation-action-form textarea,
+.morrow-ui .moderation-decision-form textarea {
+  background: var(--bg-input);
+  color: var(--text-default);
+  border-color: var(--border-input);
+  font-size: var(--font-size-body);
+}
+
+/* Ops review history warm boxes */
+.morrow-ui .moderation-history-reason {
+  background: var(--warning-bg);
+  border-color: var(--border-default);
+  color: var(--warning-text);
+}
+.morrow-ui .moderation-history-reason span,
+.morrow-ui .moderation-history-reason p {
+  color: inherit;
+}
+
+/* Ensure primary-button link children stay on-primary */
+.morrow-ui .primary-button,
+.morrow-ui a.primary-button {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.morrow-ui .primary-button:hover,
+.morrow-ui a.primary-button:hover {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+.morrow-ui .primary-button span {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* Settings card heads / finance aside borders */
+.morrow-ui .settings-card-head,
+.morrow-ui .finance-rule-card > div,
+.morrow-ui .finance-rule-card > p:last-child {
+  border-color: var(--border-default);
+}
+.morrow-ui .settings-card-head h2,
+.morrow-ui .finance-rule-card h2 {
+  color: var(--text-title);
+  font-family: inherit;
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
+  letter-spacing: 0;
+  line-height: var(--line-height-section);
+}
+.morrow-ui .settings-card-head p:not(.eyebrow),
+.morrow-ui .finance-rule-card p,
+.morrow-ui .finance-rule-card > div span {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+.morrow-ui .finance-rule-card > div strong {
+  color: var(--text-default);
+}
+.morrow-ui .finance-balance-badge {
+  background: var(--bg-selected);
+  color: var(--text-default);
+  border-radius: var(--radius-pill);
+}
+
+/* Kyc / stripe step markers that used green */
+.morrow-ui .kyc-step-list li.done::after,
+.morrow-ui .kyc-step-list li.done .kyc-step-marker {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+/* Status pills still using moss/warm greens */
+.morrow-ui .ops-status,
+.morrow-ui .ops-status.large {
+  color: var(--success-text);
+  background: var(--success-bg);
+  border-color: var(--border-default);
+  font-size: var(--font-size-tiny);
+  line-height: var(--line-height-tiny);
+}
+.morrow-ui .ops-status i { background: var(--success-icon); }
+.morrow-ui .ops-status.suspended,
+.morrow-ui .ops-status.large.suspended {
+  color: var(--error-text);
+  background: var(--error-bg);
+  border-color: var(--border-error);
+}
+.morrow-ui .ops-status.suspended i { background: var(--error-icon); }
+
+.morrow-ui .kyc-status-pill,
+.morrow-ui .finance-status-pill,
+.morrow-ui .ops-product-status {
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-tiny);
+  line-height: var(--line-height-tiny);
+}
+.morrow-ui .kyc-status-pill.approved,
+.morrow-ui .finance-status-pill.approved,
+.morrow-ui .finance-status-pill.paid,
+.morrow-ui .ops-product-status.published,
+.morrow-ui .ops-info-list .kyc-status-pill.approved {
+  color: var(--success-text);
+  background: var(--success-bg);
+  border-color: var(--border-default);
+}
+.morrow-ui .kyc-status-pill.pending_review,
+.morrow-ui .kyc-status-pill.in_review,
+.morrow-ui .finance-status-pill.pending,
+.morrow-ui .finance-status-pill.processing,
+.morrow-ui .ops-info-list .kyc-status-pill.pending_review,
+.morrow-ui .ops-info-list .kyc-status-pill.in_review {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border-color: var(--border-default);
+}
+.morrow-ui .kyc-status-pill.info_required,
+.morrow-ui .ops-info-list .kyc-status-pill.info_required {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+}
+.morrow-ui .kyc-status-pill.rejected,
+.morrow-ui .kyc-status-pill.suspended,
+.morrow-ui .kyc-status-pill.expired,
+.morrow-ui .finance-status-pill.rejected,
+.morrow-ui .finance-status-pill.failed,
+.morrow-ui .ops-product-status.offline,
+.morrow-ui .ops-info-list .kyc-status-pill.rejected,
+.morrow-ui .ops-info-list .kyc-status-pill.suspended,
+.morrow-ui .ops-info-list .kyc-status-pill.expired {
+  color: var(--error-text);
+  background: var(--error-bg);
+  border-color: var(--border-error);
+}
+.morrow-ui .finance-status-pill.cancelled {
+  color: var(--text-secondary);
+  background: var(--bg-selected);
+  border-color: var(--border-default);
+}
+.morrow-ui .kyc-status-pill i,
+.morrow-ui .finance-status-pill i {
+  background: currentColor;
+}
+.morrow-ui .kyc-readiness.ready {
+  background: var(--success-bg);
+  border: none;
+  border-radius: var(--radius-card);
+  color: var(--success-text);
+}
+.morrow-ui .kyc-readiness.ready .kyc-readiness-mark {
+  background: var(--success-icon);
+  color: var(--on-primary);
+}
+.morrow-ui .ops-action-form button.success {
+  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.morrow-ui .ops-table-row:hover,
+.morrow-ui .ops-order-row:hover {
+  background: var(--bg-hover);
+}
+
+/* More warm leftovers found in verification */
+.morrow-ui .order-access-note {
+  background: var(--bg-input);
+  border-color: var(--border-default);
+  color: var(--text-default);
+}
+.morrow-ui .order-access-note > span {
+  background: var(--bg-selected);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-tiny);
+}
+.morrow-ui .order-access-note p {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+.morrow-ui .order-error,
+.morrow-ui .form-error {
+  background: var(--error-bg);
+  border-color: var(--border-error);
+  color: var(--error-text);
+}
+.morrow-ui .mock-payment-panel,
+.morrow-ui .receipt-panel,
+.morrow-ui .order-success-card,
+.morrow-ui .public-product-copy,
+.morrow-ui .public-product-image {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+  color: var(--text-default);
+}
+.morrow-ui .input-with-prefix,
+.morrow-ui .input-with-suffix {
+  background: var(--bg-input);
+  border-color: var(--border-input);
+}
+.morrow-ui .account-order-row:hover,
+.morrow-ui .finance-row:hover,
+.morrow-ui .ops-merchant-row:hover,
+.morrow-ui .order-lookup-row:hover {
+  background: var(--bg-hover);
+}
+
+/* Moderation / KYC action buttons (moss greens → tokens) */
+.morrow-ui .moderation-action-button,
+.morrow-ui .moderation-action-button.approve,
+.morrow-ui .moderation-action-button.restore,
+.morrow-ui .moderation-action-button.info {
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  min-height: 32px;
+  padding: 0 16px;
+}
+.morrow-ui .moderation-action-button:hover {
+  background: var(--primary-hover);
+  filter: none;
+  color: var(--on-primary);
+}
+.morrow-ui .moderation-action-button.reject,
+.morrow-ui .moderation-action-button.block {
+  border: none;
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+.morrow-ui .moderation-action-button.reject:hover,
+.morrow-ui .moderation-action-button.block:hover {
+  background: var(--error-bg-hover);
+  filter: none;
+  color: var(--error-text);
+}
+.morrow-ui .moderation-action-button:disabled {
+  opacity: 0.4;
+}
+
+/* ========== r4 follow-up: narrow-screen layout + residual warm/green surfaces ========== */
+
+/* Ops overview: two-column section and recent-merchant rows (inline grid styles moved here so narrow screens can override them) */
+.morrow-ui .ops-overview-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-24);
+}
+.morrow-ui .ops-overview-merchant-row {
+  grid-template-columns: minmax(0, 1.4fr) auto auto auto;
+}
+.morrow-ui .ops-overview-merchant-row .mui-identity > div:not(.mui-identity__media) {
+  min-width: 0;
+}
+.morrow-ui .ops-overview-merchant-row .mui-identity__title,
+.morrow-ui .ops-overview-merchant-row .mui-identity__sub {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .morrow-ui .ops-overview-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .morrow-ui .ops-overview-merchant-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-8);
+  }
+  .morrow-ui .ops-overview-merchant-row > .mui-muted,
+  .morrow-ui .ops-overview-merchant-row > time {
+    white-space: nowrap;
+  }
+}
+
+/* Shipping settings: keep the "展开 / 编辑" summary label on one line at narrow widths */
+.morrow-ui .shipping-template-edit-label {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Merchant Stripe settings: step cards are large cards, not status badges → white surface (spec §2.1, §7.7) */
+.morrow-ui .payment-gate-card.ready {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+}
+
+/* Withdrawal form summary strip: warm beige → cool gray input surface */
+.morrow-ui .finance-form-summary {
+  background: var(--border-default);
+  border-color: var(--border-default);
+}
+.morrow-ui .finance-form-summary > div {
+  background: var(--bg-input);
+}
+.morrow-ui .finance-form-summary strong {
+  color: var(--text-default);
+}
+
+/* Public order page: order number chip and success marks */
+.morrow-ui .order-number {
+  background: var(--bg-input);
+  color: var(--text-tertiary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  font-family: inherit;
+  font-size: var(--font-size-tiny);
+  line-height: var(--line-height-tiny);
+}
+.morrow-ui .order-number strong {
+  color: var(--text-default);
+  font-weight: var(--font-weight-emphasis);
+}
+.morrow-ui .order-success-mark,
+.morrow-ui .order-success-mark.paid {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.morrow-ui .mock-paid-notice {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+  color: var(--text-default);
+}
+.morrow-ui .mock-paid-notice > span {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.morrow-ui .mock-paid-notice p {
+  color: var(--text-secondary);
+}
+
+/* Merchant KYC: readiness notice, missing-field chips, step markers, file picker icon */
+.morrow-ui .kyc-readiness,
+.morrow-ui .kyc-readiness.incomplete {
+  background: var(--warning-bg);
+  border: none;
+  border-radius: var(--radius-card);
+}
+.morrow-ui .kyc-readiness-mark {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.morrow-ui .kyc-missing-list > span {
+  background: var(--bg-selected);
+  color: var(--text-secondary);
+}
+.morrow-ui .kyc-step-marker {
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+}
+.morrow-ui .kyc-file-picker-icon {
+  background: var(--bg-selected);
+  color: var(--text-secondary);
+}
+
+/* Other large warm / pale-green surfaces → cool white / cool gray */
+.morrow-ui .finance-kpi.primary,
+.morrow-ui .finance-hero > div.finance-hero-accent {
+  background: var(--bg-surface);
+}
+.morrow-ui .settings-help-card {
+  background: var(--bg-input);
+  border-color: var(--border-default);
+}
+.morrow-ui .settings-help-card > .mui-panel__head {
+  border-top: none;
+  border-bottom: none;
+}
+.morrow-ui .settings-help-card > .mui-panel__body {
+  border-top: none;
+}
+.morrow-ui .kyc-review-table-head {
+  background: var(--bg-input);
+  color: var(--text-tertiary);
+}
+.morrow-ui .kyc-merchant-avatar {
+  background: var(--bg-selected);
+  color: var(--text-secondary);
+}
+.morrow-ui .image-upload-box {
+  background: var(--bg-input);
+  border-color: var(--border-emphasized);
+}
+.morrow-ui .upload-symbol {
+  background: var(--bg-selected);
+  color: var(--text-secondary);
+}
+.morrow-ui .form-note,
+.morrow-ui .product-preview-panel-head {
+  background: var(--bg-input);
+  border-color: var(--border-default);
+}
+.morrow-ui .preview-product-image,
+.morrow-ui .moderation-product-image {
+  background: var(--bg-input);
+}
+.morrow-ui .preview-image-placeholder {
+  background: var(--bg-input);
+}
+.morrow-ui .shipping-template-title span {
+  background: var(--bg-selected);
+  color: var(--text-secondary);
+}
+.morrow-ui .policy-status {
+  background: var(--bg-selected);
+  color: var(--text-secondary);
+}
+.morrow-ui .kyc-step-list li.current .kyc-step-marker {
+  background: var(--primary-tint);
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-tint);
+}
+.morrow-ui .kyc-document-status.approved,
+.morrow-ui .kyc-submission-decision.approved {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+/* r4: remaining warm ivory / pale-green panels, forms and chips → cool white / cool gray / neutral tokens */
+.morrow-ui .form-select-trigger,
+.morrow-ui .notification-panel,
+.morrow-ui .product-preview-panel,
+.morrow-ui .product-page-preview,
+.morrow-ui .kyc-file-picker,
+.morrow-ui .kyc-admin-document.approved,
+.morrow-ui details.shipping-template-card.default {
+  background-color: var(--bg-surface);
+}
+.morrow-ui .form-topbar {
+  background-color: rgba(251, 252, 253, 0.9);
+}
+.morrow-ui .product-editor-form-panel {
+  background-color: rgba(255, 255, 255, 0.92);
+}
+.morrow-ui .shipping-choice-summary,
+.morrow-ui .finance-info-banner,
+.morrow-ui .kyc-settlement-note,
+.morrow-ui .kyc-compliance-note,
+.morrow-ui .kyc-upload-form,
+.morrow-ui .shipping-template-form,
+.morrow-ui .kyc-empty-state,
+.morrow-ui .refund-policy-empty,
+.morrow-ui .moderation-policy-card {
+  background-color: var(--bg-input);
+  border-color: var(--border-default);
+}
+.morrow-ui .product-editor-status.new,
+.morrow-ui .kyc-status-pill.draft,
+.morrow-ui .kyc-section-state,
+.morrow-ui .kyc-document-count,
+.morrow-ui .kyc-document-icon,
+.morrow-ui .finance-direction.credit {
+  background-color: var(--bg-selected);
+  color: var(--text-secondary);
+}
+.morrow-ui .template-delete-button {
+  background-color: var(--bg-surface);
+  border-color: var(--border-emphasized);
+  color: var(--error-text);
+}
+.morrow-ui .finance-direction.debit {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+}
+.morrow-ui .moderation-stats > a,
+.morrow-ui .ops-stats > div,
+.morrow-ui .ops-detail-stats > div {
+  background-color: var(--bg-surface);
+}
+.morrow-ui .kyc-status-metrics > div {
+  background-color: var(--bg-input);
+}
+.morrow-ui .kyc-review-notes > div {
+  background-color: var(--bg-input);
+  border-color: var(--border-default);
+}
+.morrow-ui .ops-stats > a,
+.morrow-ui .finance-queue-stats > a {
+  background-color: var(--bg-surface);
+}
+
+
+/* ---------- layout-fix-spec height / font / color ---------- */
+.morrow-ui .ops-review-side-stack,
+.morrow-ui .kyc-ops-side,
+.morrow-ui .kyc-status-stack,
+.morrow-ui aside.ops-side-stack {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+  align-self: start;
+}
+.morrow-ui .moderation-history,
+.morrow-ui .moderation-event-list,
+.morrow-ui .ops-event-list {
+  max-height: 320px;
+  overflow: auto;
+}
+.morrow-ui .shipping-template-list,
+.morrow-ui .refund-policy-list {
+  max-height: 360px;
+  overflow: auto;
+}
+.morrow-ui .settings-grid {
+  align-items: stretch;
+}
+.morrow-ui .product-page-preview {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 96px);
+  overflow: auto;
+  align-self: start;
+}
+.morrow-ui .product-editor-form-panel textarea[name="description"],
+.morrow-ui textarea[name="description"] {
+  max-height: 240px;
+}
+.morrow-ui .kyc-document-list,
+.morrow-ui .kyc-attachment-list,
+.morrow-ui .kyc-file-list {
+  max-height: 280px;
+  overflow: auto;
+}
+.morrow-ui .kyc-layout .kyc-side,
+.morrow-ui .kyc-layout > aside,
+.morrow-ui .kyc-submit-column {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 96px);
+  overflow: auto;
+  align-self: start;
+}
+.morrow-ui .ops-compact-list {
+  max-height: calc(100vh - 360px);
+  overflow: auto;
+}
+.morrow-ui .checkout-totals,
+.morrow-ui .checkout-product {
+  /* summary moved to .checkout-summary-sticky in round2 */
+}
+.morrow-ui .new-template-card {
+  border-style: solid !important;
+  border-color: var(--border-default) !important;
+  background: var(--bg-surface) !important;
+}
+.morrow-ui .new-template-card > summary {
+  padding: 12px 16px;
+}
+.morrow-ui .page-subtitle {
+  display: none !important;
+}
+.morrow-ui .auth-brand-copy em,
+.morrow-ui .ops-brand-panel em {
+  color: var(--text-title) !important;
+  font-style: normal;
+}
+.morrow-ui .demo-account,
+.morrow-ui .mui-auth-demo,
+.morrow-ui .auth-form-wrap .demo-account {
+  font-size: var(--font-size-tiny) !important;
+  line-height: var(--line-height-tiny) !important;
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .order-page,
+.morrow-ui .order-page * {
+  font-size: inherit;
+}
+.morrow-ui .order-page {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--text-default);
+}
+.morrow-ui .order-page .checkout-nav,
+.morrow-ui .order-page .checkout-nav-right,
+.morrow-ui .order-page .checkout-nav a,
+.morrow-ui .order-page .order-card-head span,
+.morrow-ui .order-page .order-item > div > span,
+.morrow-ui .order-page .order-summary span,
+.morrow-ui .order-page .order-summary strong,
+.morrow-ui .order-page .order-info-grid > div > span,
+.morrow-ui .order-page .order-info-grid p,
+.morrow-ui .order-page .public-shipping-card span,
+.morrow-ui .order-page .public-shipping-card strong,
+.morrow-ui .order-page .mock-paid-notice p,
+.morrow-ui .order-page .receipt-confirmed-panel p,
+.morrow-ui .order-page .receipt-panel p,
+.morrow-ui .order-page .order-footer {
+  font-size: var(--font-size-tiny) !important;
+  line-height: var(--line-height-tiny) !important;
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .order-page .order-status,
+.morrow-ui .order-page .order-status.paid,
+.morrow-ui .order-page .order-status.shipped,
+.morrow-ui .order-page .order-status.completed {
+  background: var(--neutral-bg) !important;
+  color: var(--text-title) !important;
+}
+.morrow-ui .order-page .order-status.paid {
+  background: var(--success-bg) !important;
+  color: var(--success-text) !important;
+}
+.morrow-ui .order-page .order-status.completed {
+  background: var(--success-bg) !important;
+  color: var(--success-text) !important;
+}
+.morrow-ui .order-page .order-footer { display: none !important; }
+.morrow-ui .ops-product-status,
+.morrow-ui .ops-status {
+  display: inline-flex !important;
+  width: auto !important;
+  max-width: max-content;
+}
+.morrow-ui .ops-compact-row {
+  text-decoration: none;
+  color: inherit;
+}
+.morrow-ui .ops-compact-row strong,
+.morrow-ui .ops-compact-row span,
+.morrow-ui .ops-compact-row b,
+.morrow-ui .ops-compact-row small {
+  text-decoration: none !important;
+  color: var(--text-default);
+}
+.morrow-ui .ops-compact-row span:not(.ops-product-status) {
+  color: var(--text-secondary);
+}
+.morrow-ui .ops-product-status.rejected,
+.morrow-ui .ops-product-status.offline {
+  background: var(--neutral-bg) !important;
+  color: var(--text-title) !important;
+}
+.morrow-ui .ops-product-status.offline {
+  background: var(--error-bg) !important;
+  color: var(--error-text) !important;
+}
+.morrow-ui .finance-info-banner,
+.morrow-ui .platform-description,
+.morrow-ui .finance-kpi small,
+.morrow-ui .finance-form .field > span,
+.morrow-ui .notice-banner.warning {
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .notice-banner.warning {
+  background: var(--warning-bg) !important;
+  color: var(--warning-text) !important;
+  border-color: transparent;
+}
+/* Only hide decorative arrow spans; do not hide button label text */
+.morrow-ui .primary-button > span[aria-hidden="true"],
+.morrow-ui .quiet-button > span[aria-hidden="true"],
+.morrow-ui a.primary-button > span[aria-hidden="true"] {
+  display: none;
+}
+@media (max-width: 900px) {
+  .morrow-ui .ops-review-side-stack,
+  .morrow-ui .kyc-ops-side,
+  .morrow-ui .kyc-status-stack,
+  .morrow-ui aside.ops-side-stack,
+  .morrow-ui .product-page-preview,
+  .morrow-ui .kyc-layout .kyc-side,
+  .morrow-ui .kyc-layout > aside,
+  .morrow-ui .kyc-submit-column {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* layout-fix round2 */
+.morrow-ui .kyc-wizard__steps {
+  margin-bottom: 24px;
+}
+.morrow-ui .kyc-wizard[data-kyc-step="business"] .kyc-tab-pane:not([data-kyc-pane="business"]),
+.morrow-ui .kyc-wizard[data-kyc-step="contact"] .kyc-tab-pane:not([data-kyc-pane="contact"]),
+.morrow-ui .kyc-wizard[data-kyc-step="documents"] .kyc-tab-pane:not([data-kyc-pane="documents"]),
+.morrow-ui .kyc-wizard[data-kyc-step="submit"] .kyc-tab-pane:not([data-kyc-pane="submit"]) {
+  display: none !important;
+}
+.morrow-ui .kyc-wizard .kyc-business-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.morrow-ui .kyc-wizard .kyc-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.morrow-ui .kyc-wizard .kyc-main-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.morrow-ui .kyc-wizard .kyc-form-section.mui-panel,
+.morrow-ui .kyc-wizard .kyc-section-card.mui-panel,
+.morrow-ui .kyc-wizard .kyc-submit-card.mui-panel {
+  padding: 0;
+  margin: 0;
+}
+.morrow-ui .kyc-wizard .kyc-tab-pane[data-kyc-pane="submit"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.morrow-ui .kyc-wizard .kyc-tab-pane[data-kyc-pane="documents"] {
+  margin: 0;
+}
+/* Round2 #13: on the documents/submit steps every pane inside the business form is
+   hidden, but the empty form is still a flex item, so the column gap was counted
+   twice (48px). Drop it from layout on those two steps only. The approved flat
+   view keeps data-kyc-step="business", so its business/contact panes stay visible. */
+.morrow-ui .kyc-wizard[data-kyc-step="documents"] .kyc-business-form,
+.morrow-ui .kyc-wizard[data-kyc-step="submit"] .kyc-business-form {
+  display: none;
+}
+.morrow-ui .kyc-document-list.mui-scroll-list--sm,
+.morrow-ui .kyc-documents-card .kyc-document-list {
+  max-height: 280px;
+  overflow: auto;
+}
+.morrow-ui .shipping-settings-grid {
+  align-items: stretch;
+}
+.morrow-ui .shipping-settings-grid > .settings-main-column,
+.morrow-ui .shipping-settings-grid > .settings-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 100%;
+}
+.morrow-ui .shipping-settings-grid .mui-panel {
+  flex: 1;
+}
+.morrow-ui .shipping-item-card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  background: var(--bg-surface);
+}
+.morrow-ui .shipping-item-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.morrow-ui .shipping-item-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.morrow-ui .shipping-item-card__title strong {
+  font-size: var(--font-size-body);
+  font-weight: 650;
+  color: var(--text-title);
+}
+.morrow-ui .shipping-item-card__badge {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: var(--font-size-tiny);
+}
+.morrow-ui .shipping-item-card__copy > p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-tiny);
+}
+.morrow-ui .shipping-item-card__body {
+  border-top: 1px solid var(--border-default);
+  padding: 0;
+}
+.morrow-ui .shipping-new-panel {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.morrow-ui .shipping-new-panel__body {
+  width: 100%;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  background: var(--bg-subtle, var(--bg-surface));
+}
+/* Round6 #7: summary scrolls with page — no sticky overlay on form titles */
+.morrow-ui .checkout-summary,
+.morrow-ui .checkout-summary-sticky {
+  position: static;
+  z-index: auto;
+  max-height: none;
+  overflow: visible;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  background: var(--bg-surface);
+}
+.morrow-ui .checkout-page .eyebrow {
+  display: none !important;
+}
+/* Round6 #5/#6: unify checkout amounts with product line / total; calm uneven type */
+.morrow-ui .checkout-section-head > span,
+.morrow-ui .checkout-heading > p:not(.eyebrow),
+.morrow-ui .checkout-nav,
+.morrow-ui .checkout-policy-note {
+  font-size: var(--font-size-tiny);
+  line-height: var(--line-height-tiny);
+  color: var(--text-secondary);
+}
+.morrow-ui .checkout-section-head h2,
+.morrow-ui .checkout-product strong,
+.morrow-ui .checkout-heading h1 {
+  font-size: var(--font-size-body);
+  color: var(--text-title);
+}
+.morrow-ui .checkout-product div span {
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+  color: var(--text-secondary);
+}
+.morrow-ui .checkout-product > b,
+.morrow-ui .checkout-totals > div strong,
+.morrow-ui .checkout-totals .checkout-total strong {
+  font-size: var(--font-size-body) !important;
+  line-height: var(--line-height-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-title);
+}
+.morrow-ui .checkout-totals > div span {
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+  color: var(--text-secondary);
+}
+.morrow-ui .checkout-totals .checkout-total span {
+  font-size: var(--font-size-body);
+  color: var(--text-title);
+}
+.morrow-ui .checkout-section:last-of-type {
+  position: static;
+  background: transparent;
+}
+
+.morrow-ui .mui-data-table {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .morrow-ui .ops-merchants-table th:nth-child(n+3):not(:last-child),
+  .morrow-ui .ops-merchants-table td:nth-child(n+3):not(:last-child) {
+    display: none;
+  }
+  .morrow-ui .ops-merchants-table th:last-child,
+  .morrow-ui .ops-merchants-table td:last-child {
+    display: table-cell;
+  }
+}
+
+
+/* layout-fix round3 legacy */
+.morrow-ui .kyc-compliance-note.mui-panel .mui-panel__body,
+.morrow-ui .kyc-compliance-note .mui-panel__body {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px;
+}
+.morrow-ui .kyc-compliance-note .mui-identity__title {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed;
+}
+.morrow-ui .kyc-submit-card .mui-panel__head {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+@media (max-width: 800px) {
+  .morrow-ui .kyc-submit-card .mui-panel__head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .morrow-ui .kyc-submit-card .mui-panel__head > div {
+    width: 100%;
+  }
+  .morrow-ui .kyc-submit-card .mui-panel__head .mui-muted {
+    max-width: none;
+    white-space: normal;
+  }
+  .morrow-ui .ops-review-side-stack,
+  .morrow-ui .kyc-ops-side,
+  .morrow-ui .kyc-side-column {
+    overflow: visible;
+    max-height: none;
+  }
+}
+.morrow-ui .ops-review-side-stack,
+.morrow-ui .kyc-ops-side {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-self: start;
+}
+.morrow-ui .ops-review-side-stack > *,
+.morrow-ui .kyc-ops-side > * {
+  flex-shrink: 0;
+}
+.morrow-ui .settings-tabs.mui-settings-nav,
+.morrow-ui nav.settings-tabs {
+  display: flex;
+  gap: var(--space-8);
+  border-bottom: 1px solid var(--border-default);
+  margin-bottom: var(--space-24);
+  background: transparent;
+  padding: 0;
+}
+.morrow-ui .settings-tabs a,
+.morrow-ui nav.settings-tabs a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  font-size: var(--font-size-body);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.morrow-ui .settings-tabs a.active,
+.morrow-ui nav.settings-tabs a.active {
+  color: var(--text-title) !important;
+  background: transparent !important;
+  border-bottom-color: var(--primary);
+}
+.morrow-ui .shipping-item-card {
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+  border-radius: 0;
+  background: transparent;
+}
+.morrow-ui .shipping-item-card:last-child {
+  /* Round4 #2: keep divider under each template row */
+  border-bottom: 1px solid var(--border-default);
+}
+.morrow-ui .shipping-template-list.mui-scroll-list {
+  overflow: visible;
+  max-height: none;
+}
+.morrow-ui .shipping-settings-card .mui-scroll-list,
+.morrow-ui .refund-policy-card .mui-scroll-list {
+  max-height: 360px;
+  overflow: auto;
+}
+
+
+/* layout-fix round3 fonts */
+.morrow-ui .demo-account,
+.morrow-ui .checkout-nav,
+.morrow-ui .checkout-nav-right,
+.morrow-ui .checkout-nav a,
+.morrow-ui .public-logo span,
+.morrow-ui .order-number,
+.morrow-ui .footer,
+.morrow-ui .breadcrumbs,
+.morrow-ui .form-topbar .breadcrumbs,
+.morrow-ui .field > span,
+.morrow-ui .shipping-template-edit-label,
+.morrow-ui .shipping-template-title span,
+.morrow-ui .auth-brand-copy > p,
+.morrow-ui .page-subtitle {
+  font-size: var(--font-size-tiny) !important;
+  line-height: var(--line-height-tiny) !important;
+}
+.morrow-ui .auth-brand-copy em,
+.morrow-ui .auth-brand-copy h1,
+.morrow-ui .ops-brand-panel em {
+  color: var(--text-title) !important;
+}
+.morrow-ui .shipping-item-card__badge {
+  font-size: var(--font-size-tiny);
+}
+
+
+/* layout-fix round3 u9 */
+.morrow-ui .kyc-admin-person,
+.morrow-ui .kyc-admin-document,
+.morrow-ui article.kyc-admin-person {
+  border: none !important;
+  border-bottom: 1px solid var(--border-default) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 12px 0 !important;
+}
+.morrow-ui .kyc-admin-people > :last-child,
+.morrow-ui .kyc-admin-documents > :last-child {
+  border-bottom: none !important;
+}
+.morrow-ui .moderation-history-row,
+.morrow-ui .moderation-event-row {
+  border-color: var(--border-default) !important;
+}
+
+
+/* layout-fix round2-finish */
+.morrow-ui.mui-auth-shell .auth-brand-panel,
+.morrow-ui .mui-auth-brand,
+.morrow-ui .mui-auth-brand::before,
+.morrow-ui .mui-auth-brand::after {
+  background: var(--bg-subtle, var(--bg-page)) !important;
+  border-color: var(--border-default) !important;
+}
+.morrow-ui .mui-auth-brand {
+  background: var(--bg-page) !important;
+  color: var(--text-default) !important;
+}
+.morrow-ui .mui-auth-brand .auth-brand-copy h1,
+.morrow-ui .mui-auth-brand .auth-brand-copy em {
+  color: var(--text-title) !important;
+  font-style: normal !important;
+}
+.morrow-ui .mui-auth-brand .auth-brand-copy > p,
+.morrow-ui .mui-auth-brand .auth-feature-list,
+.morrow-ui .mui-auth-brand .auth-feature-list span {
+  color: var(--text-secondary) !important;
+  font-size: var(--font-size-tiny) !important;
+  line-height: var(--line-height-tiny) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-family: inherit !important;
+}
+.morrow-ui .mui-auth-form-panel {
+  background: var(--bg-surface) !important;
+}
+.morrow-ui .mui-auth-card.auth-form-wrap {
+  flex: 0 1 400px;
+  width: 100%;
+  max-width: 400px;
+  min-width: 0;
+  box-sizing: border-box;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-default);
+  padding: var(--space-32);
+  background: var(--bg-surface);
+}
+@media (max-width: 800px) {
+  .morrow-ui .mui-auth-card.auth-form-wrap {
+    padding: var(--space-24);
+  }
+}
+.morrow-ui .mui-auth-card > h2 {
+  color: var(--text-title) !important;
+  font-family: inherit !important;
+  font-size: var(--font-size-title) !important;
+  letter-spacing: normal !important;
+}
+.morrow-ui .mui-auth-card .auth-subtitle,
+.morrow-ui .mui-auth-card .auth-subtitle a {
+  color: var(--text-secondary) !important;
+  font-size: var(--font-size-tiny) !important;
+}
+.morrow-ui .mui-auth-card .auth-subtitle a {
+  color: var(--text-link) !important;
+}
+.morrow-ui .demo-account,
+.morrow-ui .mui-auth-demo,
+.morrow-ui .demo-account span,
+.morrow-ui .demo-account code {
+  font-size: var(--font-size-tiny) !important;
+  line-height: var(--line-height-tiny) !important;
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .demo-account code {
+  color: var(--text-default) !important;
+}
+
+/* Fields / controls floor */
+.morrow-ui .field > span,
+.morrow-ui .mui-field > span,
+.morrow-ui .mui-field__label,
+.morrow-ui label.field > span {
+  font-size: var(--font-size-tiny) !important;
+  line-height: var(--line-height-tiny) !important;
+  color: var(--text-secondary) !important;
+  font-weight: var(--font-weight-emphasis, 600);
+}
+.morrow-ui .field > small,
+.morrow-ui .mui-field > small,
+.morrow-ui .mui-field__hint {
+  font-size: var(--font-size-tiny) !important;
+  color: var(--text-tertiary) !important;
+}
+.morrow-ui .field input,
+.morrow-ui .field textarea,
+.morrow-ui .field select,
+.morrow-ui .mui-field input,
+.morrow-ui .mui-field textarea,
+.morrow-ui .mui-field select,
+.morrow-ui input.mui-input,
+.morrow-ui textarea.mui-input,
+.morrow-ui select.mui-input {
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--bg-input, var(--bg-surface)) !important;
+  color: var(--text-default) !important;
+  font-size: var(--font-size-body) !important;
+  min-height: 40px;
+}
+.morrow-ui .field textarea,
+.morrow-ui .mui-field textarea,
+.morrow-ui textarea.mui-input {
+  min-height: 120px;
+}
+
+/* N7: quiet/secondary links stay content-sized, never full-row on mobile */
+.morrow-ui a.mui-btn,
+.morrow-ui a.quiet-button,
+.morrow-ui .stripe-connect-action a.mui-btn,
+.morrow-ui .stripe-connect-action a.quiet-button,
+.morrow-ui .page-header-actions a.mui-btn,
+.morrow-ui .mui-page-header__actions a.mui-btn {
+  width: auto !important;
+  max-width: max-content;
+  display: inline-flex !important;
+  flex: 0 0 auto;
+}
+@media (max-width: 480px) {
+  .morrow-ui .stripe-connect-action {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .morrow-ui .stripe-connect-action > a,
+  .morrow-ui .stripe-connect-action > form {
+    width: auto !important;
+    flex: 0 0 auto;
+  }
+  .morrow-ui .stripe-connect-action .mui-btn,
+  .morrow-ui .stripe-connect-action .quiet-button,
+  .morrow-ui .stripe-connect-action button {
+    width: auto !important;
+  }
+}
+
+/* Checkout / public cold grey + 12px floor */
+.morrow-ui .checkout-page,
+.morrow-ui .order-page,
+.morrow-ui .order-lookup-page {
+  color: var(--text-default) !important;
+  background: var(--bg-page) !important;
+}
+.morrow-ui .checkout-page *,
+.morrow-ui .order-lookup-page * {
+  border-color: var(--border-default);
+}
+.morrow-ui .checkout-nav,
+.morrow-ui .checkout-nav-right,
+.morrow-ui .checkout-nav a,
+.morrow-ui .checkout-policy-note,
+.morrow-ui .checkout-totals > div,
+.morrow-ui .checkout-product > div > span,
+.morrow-ui .checkout-section-head > span,
+.morrow-ui .checkout-submit-row > p,
+.morrow-ui .order-access-note,
+.morrow-ui .order-access-note span,
+.morrow-ui .order-access-note p,
+.morrow-ui .order-access-submit > p,
+.morrow-ui .claim-orders-actions > p {
+  color: var(--text-secondary) !important;
+  font-size: var(--font-size-tiny) !important;
+  line-height: var(--line-height-tiny) !important;
+}
+.morrow-ui .checkout-heading h1,
+.morrow-ui .checkout-section-head h2,
+.morrow-ui .checkout-product strong,
+.morrow-ui .order-success h1 {
+  color: var(--text-title) !important;
+}
+.morrow-ui .checkout-section.mui-panel,
+.morrow-ui .order-access-card.mui-panel {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.morrow-ui .checkout-section .mui-panel__head {
+  margin-bottom: 12px;
+}
+.morrow-ui .stripe-help-card {
+  background: var(--bg-surface) !important;
+  color: var(--text-default) !important;
+  border: 1px solid var(--border-default) !important;
+}
+.morrow-ui .stripe-help-card h2,
+.morrow-ui .stripe-help-card strong {
+  color: var(--text-title) !important;
+}
+.morrow-ui .stripe-help-card,
+.morrow-ui .stripe-help-card li,
+.morrow-ui .stripe-help-note,
+.morrow-ui .payment-gate-card span,
+.morrow-ui .payment-gate-card small,
+.morrow-ui .ops-info-list span {
+  font-size: var(--font-size-tiny) !important;
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .payment-gate-card,
+.morrow-ui a.payment-gate-card {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--radius-panel) !important;
+  color: var(--text-default) !important;
+}
+.morrow-ui .payment-gate-card strong {
+  color: var(--text-title) !important;
+  font-size: var(--font-size-body) !important;
+}
+.morrow-ui .stripe-connect-hero {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-default) !important;
+  color: var(--text-default) !important;
+}
+.morrow-ui .product-form .mui-field > span,
+.morrow-ui .product-review-form .mui-field > span,
+.morrow-ui .form-topbar .breadcrumbs,
+.morrow-ui .mui-breadcrumbs {
+  font-size: var(--font-size-tiny) !important;
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .product-review-actions .mui-btn {
+  border-radius: var(--radius-pill) !important;
+}
+.morrow-ui .auth-feature-list {
+  font-size: var(--font-size-tiny) !important;
+}
+
+
+/* layout-fix round2-complete */
+.morrow-ui .mui-public-page {
+  min-height: 100vh;
+  background: var(--bg-page);
+  color: var(--text-default);
+}
+.morrow-ui .mui-public-top__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.morrow-ui .mui-public-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 32px;
+  padding: 24px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+@media (max-width: 900px) {
+  .morrow-ui .mui-public-product {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+}
+.morrow-ui .mui-public-product__media img,
+.morrow-ui .mui-public-product__placeholder {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-panel);
+  background: var(--bg-subtle, var(--bg-surface));
+  border: 1px solid var(--border-default);
+}
+.morrow-ui .mui-public-product__placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 64px;
+  color: var(--text-tertiary);
+}
+.morrow-ui .mui-public-product__title {
+  margin: 0 0 8px;
+  color: var(--text-title);
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15;
+  font-weight: var(--font-weight-title, 600);
+}
+.morrow-ui .mui-public-product__price {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+.morrow-ui .mui-public-product__price strong {
+  color: var(--text-title);
+  font-size: clamp(28px, 3vw, 36px);
+  font-variant-numeric: tabular-nums;
+}
+.morrow-ui .mui-public-product__facts {
+  margin: 20px 0;
+}
+.morrow-ui .mui-public-product__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.morrow-ui .mui-order-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+.morrow-ui .mui-order-line {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+.morrow-ui .mui-order-line__thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle, var(--bg-surface));
+}
+.morrow-ui .mui-order-line__thumb--empty {
+  display: grid;
+  place-items: center;
+  color: var(--text-tertiary);
+}
+.morrow-ui .mui-order-totals,
+.morrow-ui .mui-order-info {
+  display: grid;
+  gap: 8px;
+}
+.morrow-ui .mui-order-totals > div,
+.morrow-ui .mui-order-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.morrow-ui .mui-order-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-content: stretch;
+}
+@media (max-width: 640px) {
+  .morrow-ui .mui-order-info { grid-template-columns: 1fr; }
+}
+
+/* Buyer order status page — Shopify-like two-column layout */
+.morrow-ui .mui-order-page {
+  max-width: 1040px;
+}
+.morrow-ui .mui-order-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.morrow-ui .mui-order-hero__title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.morrow-ui .mui-order-test-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle, var(--bg-surface));
+  color: var(--text-secondary);
+  font-size: max(11px, var(--font-size-tiny));
+  line-height: 1.4;
+}
+/* Round6 #8: payment block at page bottom */
+.morrow-ui .mui-order-payment {
+  margin-top: 16px;
+}
+.morrow-ui .mui-order-payment .mui-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.morrow-ui .mui-order-payment__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.morrow-ui .mui-order-payment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.morrow-ui .mui-order-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.9fr);
+  gap: 20px;
+  align-items: start;
+}
+.morrow-ui .mui-order-layout__main,
+.morrow-ui .mui-order-layout__aside {
+  min-width: 0;
+}
+.morrow-ui .mui-order-progress {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  align-items: flex-start;
+}
+.morrow-ui .mui-order-progress__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-tertiary);
+  position: relative;
+  min-width: 0;
+}
+.morrow-ui .mui-order-progress__connector {
+  width: 28px;
+  height: 2px;
+  background: var(--border-default);
+  margin: 0 4px;
+  flex: 0 0 auto;
+}
+.morrow-ui .mui-order-progress__dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  background: var(--bg-surface);
+  flex: 0 0 auto;
+}
+.morrow-ui .mui-order-progress__label {
+  font-size: 13px;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.morrow-ui .mui-order-progress__item--done {
+  color: var(--text-default);
+}
+.morrow-ui .mui-order-progress__item--done .mui-order-progress__dot {
+  background: var(--success-bg, var(--bg-selected));
+  border-color: transparent;
+  color: var(--success-text, var(--text-default));
+}
+.morrow-ui .mui-order-progress__item--done .mui-order-progress__connector {
+  background: var(--success-text, var(--primary));
+}
+.morrow-ui .mui-order-progress__item--current {
+  color: var(--text-default);
+  font-weight: 600;
+}
+.morrow-ui .mui-order-progress__item--current .mui-order-progress__dot {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.morrow-ui .mui-order-tracking-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.morrow-ui .mui-order-secondary,
+.morrow-ui .mui-order-admin {
+  opacity: 0.96;
+}
+.morrow-ui .mui-order-admin {
+  border-style: dashed;
+}
+@media (max-width: 860px) {
+  .morrow-ui .mui-order-layout {
+    grid-template-columns: 1fr;
+  }
+  .morrow-ui .mui-order-layout__aside {
+    order: 2;
+  }
+}
+
+
+/* G6/G7 floor: kill warm olive leftovers inside MorrowUi */
+.morrow-ui,
+.morrow-ui * {
+  --ink: var(--text-default);
+  --muted: var(--text-secondary);
+  --soft: var(--text-tertiary);
+  --line: var(--border-default);
+  --line-strong: var(--border-strong, var(--border-default));
+  --paper: var(--bg-page);
+  --panel: var(--bg-surface);
+  --wash: var(--bg-subtle, var(--bg-surface));
+  --accent: var(--primary);
+  --accent-light: var(--bg-selected);
+  --warm: var(--text-secondary);
+}
+.morrow-ui .field > span,
+.morrow-ui .auth-feature-list,
+.morrow-ui .auth-feature-list span,
+.morrow-ui .auth-subtitle,
+.morrow-ui .auth-brand-copy > p,
+.morrow-ui .demo-account,
+.morrow-ui .demo-account code,
+.morrow-ui .page-subtitle,
+.morrow-ui .footer,
+.morrow-ui .sidebar-note,
+.morrow-ui .side-link,
+.morrow-ui .side-link small,
+.morrow-ui .side-link b {
+  font-size: max(12px, var(--font-size-tiny)) !important;
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .auth-brand-panel,
+.morrow-ui .auth-form-panel,
+.morrow-ui .auth-page {
+  background: var(--bg-page) !important;
+  color: var(--text-default) !important;
+}
+.morrow-ui .product-editor-layout,
+.morrow-ui .product-preview-panel,
+.morrow-ui .product-editor-form-panel {
+  background: var(--bg-surface) !important;
+  color: var(--text-default) !important;
+  border-color: var(--border-default) !important;
+}
+.morrow-ui .product-preview-scroll {
+  max-height: min(70vh, 720px);
+  overflow: auto;
+}
+.morrow-ui .preview-public-footer {
+  display: none !important;
+}
+
+
+/* spacing-spec S8–S19 helpers */
+.morrow-ui .field-grid,
+.morrow-ui .mui-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-16);
+}
+.morrow-ui .field-grid > .mui-field,
+.morrow-ui .mui-field-grid > .mui-field {
+  margin-bottom: 0;
+}
+.morrow-ui .date-input-shell {
+  display: block;
+  width: 100%;
+  min-width: 240px;
+  box-sizing: border-box;
+}
+.morrow-ui .date-input-shell input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.morrow-ui .input-with-prefix,
+.morrow-ui .input-with-suffix {
+  width: 100%;
+  min-width: 240px;
+  box-sizing: border-box;
+}
+.morrow-ui .input-with-prefix .mui-input,
+.morrow-ui .input-with-suffix .mui-input {
+  min-width: 0;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+  border-radius: 0;
+}
+.morrow-ui .input-with-prefix .mui-input:focus,
+.morrow-ui .input-with-prefix .mui-input:focus-visible,
+.morrow-ui .input-with-suffix .mui-input:focus,
+.morrow-ui .input-with-suffix .mui-input:focus-visible {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+}
+.morrow-ui .notification-filter {
+  width: auto;
+  min-width: 240px;
+  max-width: 320px;
+}
+.morrow-ui .stripe-settings-grid {
+  gap: var(--space-24);
+}
+.morrow-ui .mui-panel__body .ops-info-list,
+.morrow-ui .mui-panel__body .kyc-ops-info-list,
+.morrow-ui .mui-panel__body .kyc-admin-people,
+.morrow-ui .mui-panel__body .kyc-admin-documents,
+.morrow-ui .mui-panel__body .kyc-review-notes,
+.morrow-ui .mui-panel__body .kyc-submission-list,
+.morrow-ui .mui-panel__body .ops-action-form,
+.morrow-ui .mui-panel__body .moderation-product-summary {
+  padding-left: 0;
+  padding-right: 0;
+}
+.morrow-ui .mui-panel__body .ops-info-list,
+.morrow-ui .mui-panel__body .kyc-ops-info-list {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.morrow-ui .mui-panel__body .kyc-admin-people,
+.morrow-ui .mui-panel__body .kyc-admin-documents,
+.morrow-ui .mui-panel__body .kyc-review-notes,
+.morrow-ui .mui-panel__body .moderation-product-summary,
+.morrow-ui .mui-panel__body .ops-action-form {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.morrow-ui .mui-panel__body .kyc-submission-list article {
+  padding-left: 0;
+  padding-right: 0;
+}
+@media (max-width: 800px) {
+  .morrow-ui .date-input-shell,
+  .morrow-ui .input-with-prefix,
+  .morrow-ui .input-with-suffix,
+  .morrow-ui .notification-filter {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+  }
+  .morrow-ui .field-grid,
+  .morrow-ui .mui-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* spacing-spec S18: .field margin shorthand resets margin-top */
+.morrow-ui label.field.kyc-full-field {
+  margin-top: var(--space-16);
+}
+
+
+/* round2 acceptance overrides */
+.morrow-ui .kyc-info-grid span,
+.morrow-ui .kyc-review-notes span {
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .kyc-info-grid > div,
+.morrow-ui .ops-info-list > div,
+.morrow-ui .kyc-ops-info-list > div {
+  border-bottom-color: var(--border-default) !important;
+}
+.morrow-ui .kyc-document-icon {
+  background: transparent !important;
+  color: inherit !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+.morrow-ui .kyc-admin-document .kyc-document-icon,
+.morrow-ui .kyc-document-row .kyc-document-icon {
+  width: auto !important;
+  height: auto !important;
+}
+.morrow-ui .kyc-admin-document-main > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.morrow-ui .kyc-admin-document-main > div .kyc-document-status {
+  display: inline-flex;
+}
+.morrow-ui .kyc-compliance-note,
+.morrow-ui .kyc-compliance-note.mui-panel,
+.morrow-ui .mui-kyc-records .kyc-compliance-note,
+.morrow-ui .mui-kyc-records--drawer .kyc-compliance-note {
+  /* Round4 #4 / Round2 #16: remove the right-edge vertical separator line */
+  border-right: none !important;
+  box-shadow: none !important;
+}
+.morrow-ui .kyc-compliance-note.mui-panel,
+.morrow-ui .mui-kyc-records--drawer .kyc-compliance-note.mui-panel {
+  border-right-color: transparent !important;
+}
+.morrow-ui .kyc-event-list article > i {
+  background: var(--text-tertiary, #8b8d9a) !important;
+}
+.morrow-ui .kyc-event-list article > i.approved,
+.morrow-ui .kyc-event-list article > i.restored {
+  background: var(--success-icon, #16a34a) !important;
+}
+.morrow-ui .kyc-event-list article > i.rejected,
+.morrow-ui .kyc-event-list article > i.suspended,
+.morrow-ui .kyc-event-list article > i.info_requested {
+  background: var(--warning-icon, #d97706) !important;
+}
+.morrow-ui .kyc-event-list small {
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .kyc-compliance-note strong,
+.morrow-ui .kyc-compliance-note .mui-tiny + strong {
+  color: var(--text-default) !important;
+}
+.morrow-ui .platform-finance {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-default) !important;
+  color: var(--text-default) !important;
+  border-radius: var(--radius-card) !important;
+}
+.morrow-ui .platform-finance h2 {
+  color: var(--text-title) !important;
+}
+.morrow-ui .platform-description,
+.morrow-ui .platform-finance p,
+.morrow-ui .platform-finance small {
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .kyc-submit-summary {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  gap: var(--space-12) !important;
+}
+.morrow-ui .kyc-submit-summary > div {
+  background: var(--bg-input) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--radius-control) !important;
+  padding: var(--space-12) !important;
+}
+.morrow-ui .kyc-submit-summary span {
+  color: var(--text-secondary) !important;
+}
+.morrow-ui .kyc-submit-summary strong {
+  color: var(--text-default) !important;
+}
+.morrow-ui .stripe-config-warning {
+  font-size: var(--font-size-tiny) !important;
+  line-height: var(--line-height-tiny) !important;
+}
+.morrow-ui .moderation-header-actions {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: var(--space-8) !important;
+}
+.morrow-ui .moderation-header-actions-label {
+  display: none !important;
+}
+.morrow-ui .kyc-business-actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
+  padding: 0 !important;
+}
+.morrow-ui .kyc-business-actions .mui-autosave-hint {
+  color: var(--text-secondary);
+  font-size: var(--font-size-tiny);
+  line-height: var(--line-height-tiny);
+}
+.morrow-ui .kyc-approved-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.7fr);
+  gap: var(--space-24);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .morrow-ui .kyc-approved-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.morrow-ui .kyc-approved-layout .mui-kyc-records {
+  grid-template-columns: 1fr !important;
+}
+.morrow-ui .kyc-approved-flat .kyc-wizard__steps {
+  display: none !important;
+}
+.morrow-ui .kyc-approved-flat .kyc-tab-pane[data-kyc-pane="submit"],
+.morrow-ui .kyc-approved-flat .kyc-business-actions {
+  display: none !important;
+}
+.morrow-ui .kyc-approved-flat .kyc-wizard .kyc-tab-pane[data-kyc-pane="business"],
+.morrow-ui .kyc-approved-flat .kyc-wizard .kyc-tab-pane[data-kyc-pane="contact"],
+.morrow-ui .kyc-approved-flat .kyc-wizard .kyc-tab-pane[data-kyc-pane="documents"] {
+  display: block !important;
+}
+
+
+.morrow-ui .moderation-quick-actions {
+  width: auto !important;
+  display: inline-flex !important;
+  grid-template-columns: none !important;
+  flex-wrap: wrap;
+  gap: var(--space-8) !important;
+}
+.morrow-ui .moderation-quick-actions .mui-btn {
+  min-height: 36px;
+}
+
+/* Round3: KYC wizard forms are two columns (not auto-fit 4–5 across). */
+.morrow-ui .kyc-wizard .field-grid,
+.morrow-ui .kyc-wizard .mui-field-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.morrow-ui .kyc-wizard .kyc-full-field {
+  grid-column: 1 / -1;
+}
+@media (max-width: 720px) {
+  .morrow-ui .kyc-wizard .field-grid,
+  .morrow-ui .kyc-wizard .mui-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Round3 #8: submit readiness sits in panel body; keep side padding consistent. */
+.morrow-ui .kyc-wizard .kyc-submit-card .mui-panel__body .kyc-readiness {
+  margin: 0;
+}
+.morrow-ui .kyc-wizard .kyc-submit-card .mui-panel__body .kyc-missing-list {
+  margin-top: var(--space-12);
+}
+.morrow-ui .mui-upload-submit-fallback { display: none !important; }
+
+
+/* Merchant Stripe progress guide (sandbox settings) */
+.morrow-ui .stripe-progress {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-12);
+}
+.morrow-ui .stripe-progress__item {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-start;
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface-raised, #fff);
+}
+.morrow-ui .stripe-progress__item--current {
+  border-color: var(--primary);
+  background: var(--primary-soft, color-mix(in srgb, var(--primary) 8%, white));
+}
+.morrow-ui .stripe-progress__item--complete {
+  border-color: var(--success-border, var(--border-default));
+}
+.morrow-ui .stripe-progress__item--failed {
+  border-color: var(--error-border, #e8b4b4);
+  background: var(--error-bg, #fff5f5);
+}
+.morrow-ui .stripe-progress__index {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface-muted, #f3f4f2);
+  color: var(--text-secondary);
+}
+.morrow-ui .stripe-progress__item--active .stripe-progress__index,
+.morrow-ui .stripe-progress__item--current .stripe-progress__index {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.morrow-ui .stripe-progress__item--complete .stripe-progress__index {
+  background: var(--success, #5c7555);
+  color: #fff;
+}
+.morrow-ui .stripe-progress__item--failed .stripe-progress__index {
+  background: var(--error, #9d2625);
+  color: #fff;
+}
+.morrow-ui .stripe-progress__copy {
+  min-width: 0;
+  flex: 1;
+}
+.morrow-ui .stripe-progress__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.morrow-ui .stripe-progress__label {
+  font-size: var(--font-size-body);
+}
+.morrow-ui .stripe-progress__detail {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.morrow-ui .stripe-guide-sentence {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.morrow-ui .stripe-missing-items {
+  padding: var(--space-12);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface-muted, #f6f5f2);
+}
+.morrow-ui .stripe-missing-items ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.morrow-ui .stripe-missing-items li {
+  margin: 4px 0;
+}
+.morrow-ui .stripe-aux-sync {
+  display: grid;
+  gap: 6px;
+}
+.morrow-ui .stripe-settings-grid {
+  display: block;
+}

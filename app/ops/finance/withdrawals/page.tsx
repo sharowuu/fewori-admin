@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Notice, EmptyState, MetricCard, PageHeader, StatusBadge, DataTableRow } from '@/components/morrow-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
   WITHDRAWAL_STATUS_LABELS,
@@ -6,7 +7,7 @@ import {
   listWithdrawals,
   type WithdrawalStatus
 } from '@/lib/finance';
-import { formatFinanceDate, formatFinanceMoney, WITHDRAWAL_STATUS_CLASS } from '@/lib/finance-ui';
+import { formatFinanceDate, formatFinanceMoney } from '@/lib/finance-ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,102 +67,109 @@ export default async function OpsWithdrawalsPage({
   };
 
   return (
-    <main className="ops-page finance-ops-page">
-      <header className="ops-header">
-        <div>
-          <Link className="back-link" href="/ops/finance">← 返回财务对账</Link>
-          <p className="eyebrow">Withdrawal queue</p>
-          <h1>提现审核</h1>
-          <p>审核商家提现申请并模拟处理结果。提现冻结、到账和失败都会同步写入商家资金流水与平台审计记录。</p>
-        </div>
-        <Link className="quiet-button back-navigation-button" href="/ops/finance/transactions">查看资金流水</Link>
-      </header>
+    <>
+      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+        <Link href="/ops/finance">财务对账</Link>
+        <span>/</span>
+        <span>处理提现</span>
+      </div>
+      <PageHeader title="处理提现" />
 
-      {error ? <div className="notice-banner error"><span>!</span><p>{error}</p></div> : null}
+      {error ? <Notice tone="error"><p>{error}</p></Notice> : null}
 
-      <section className="ops-stats finance-queue-stats" aria-label="提现队列概览">
-        <div><span>待审核</span><strong>{queue.requested}</strong><small>需要管理员作出决定</small></div>
-        <div><span>已通过</span><strong>{queue.approved}</strong><small>等待标记处理中</small></div>
-        <div><span>处理中</span><strong>{queue.processing}</strong><small>等待模拟成功或失败</small></div>
-        <div><span>已到账</span><strong>{queue.paid}</strong><small>已完成模拟打款</small></div>
+      <section className="mui-metrics" aria-label="提现队列">
+        <MetricCard title="待审核" value={queue.requested} />
+        <MetricCard title="已通过" value={queue.approved} />
+        <MetricCard title="处理中" value={queue.processing} />
+        <MetricCard title="已到账" value={queue.paid} />
       </section>
 
-      <section className="ops-card finance-table-card">
-        <div className="moderation-toolbar finance-toolbar">
-          <nav className="moderation-tabs finance-filter-tabs" aria-label="提现状态筛选">
+      <section className="mui-panel mui-panel--tabs">
+        <div className="mui-panel__head">
+          <div className="mui-tabs mui-tabs-scroll" role="tablist" aria-label="提现状态筛选">
             {statusFilters.map(filter => (
-              <Link className={filter.value === status ? 'active' : ''} href={buildHref({ status: filter.value, page: 1 })} key={filter.value}>
+              <Link
+                key={filter.value}
+                className={['mui-tabs__tab', filter.value === status ? 'mui-tabs__tab--active' : null].filter(Boolean).join(' ')}
+                href={buildHref({ status: filter.value, page: 1 })}
+                role="tab"
+                aria-selected={filter.value === status}
+              >
                 {filter.label}
-                {filter.value !== 'all' ? <span>{queue[filter.value]}</span> : null}
+                {filter.value !== 'all' ? <span className="mui-tabs__count">{queue[filter.value]}</span> : null}
               </Link>
             ))}
-          </nav>
-          <form className="moderation-filter-form" action="/ops/finance/withdrawals">
+          </div>
+        </div>
+        <div className="mui-panel__body">
+          <form className="moderation-filter-form" action="/ops/finance/withdrawals" style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
             {status !== 'all' ? <input type="hidden" name="status" value={status} /> : null}
-            <label className="moderation-search">
-              <span>搜索</span>
-              <input name="q" type="search" defaultValue={query} placeholder="提现号、商家名称或邮箱" />
-            </label>
-            <button type="submit">筛选</button>
+            <input className="mui-input" name="q" type="search" defaultValue={query} placeholder="提现号、商家名称或邮箱" style={{ flex: 1 }} />
+            <button type="submit" className="mui-btn mui-btn--secondary">筛选</button>
           </form>
         </div>
-
-        <div className="finance-withdrawal-table-head" aria-hidden="true">
-          <span>提现号</span>
-          <span>商家</span>
-          <span>金额</span>
-          <span>状态</span>
-          <span>收款账户</span>
-          <span>申请时间</span>
-          <span>处理时间</span>
-          <span />
-        </div>
-        <div className="finance-withdrawal-table-list">
-          {result.withdrawals.map(withdrawal => {
-            const processedAt = withdrawal.completedAt || withdrawal.reviewedAt || withdrawal.processingAt;
-            return (
-              <Link className="finance-withdrawal-table-row" href={`/ops/finance/withdrawals/${withdrawal.id}`} key={withdrawal.id}>
-                <div className="finance-withdrawal-number">
-                  <strong>{withdrawal.withdrawalNumber}</strong>
-                  <small>{withdrawal.id}</small>
-                </div>
-                <div className="finance-withdrawal-merchant">
-                  <strong>{withdrawal.merchantName}</strong>
-                  <small>{withdrawal.merchantEmail || withdrawal.merchantId}</small>
-                </div>
-                <div className="finance-withdrawal-table-amount">
-                  <strong>{formatFinanceMoney(withdrawal.amountCents, withdrawal.currency)}</strong>
-                  <small>到账 {formatFinanceMoney(withdrawal.netAmountCents, withdrawal.currency)}</small>
-                </div>
-                <span className={`finance-status-pill ${WITHDRAWAL_STATUS_CLASS[withdrawal.status]}`}><i />{WITHDRAWAL_STATUS_LABELS[withdrawal.status]}</span>
-                <div className="finance-withdrawal-bank">
-                  <strong>{withdrawal.bankName}</strong>
-                  <small>{withdrawal.bankAccountLabel} · 尾号 {withdrawal.bankAccountLast4}</small>
-                </div>
-                <time>{formatFinanceDate(withdrawal.requestedAt, true)}</time>
-                <time>{formatFinanceDate(processedAt, true)}</time>
-                <span className="finance-withdrawal-chevron" aria-hidden="true">→</span>
-              </Link>
-            );
-          })}
-          {result.withdrawals.length === 0 ? (
-            <div className="finance-empty">
-              <strong>没有符合条件的提现申请</strong>
-              <p>调整状态筛选或搜索词后再试。</p>
-            </div>
-          ) : null}
-        </div>
-
+        {result.withdrawals.length === 0 ? (
+          <EmptyState title="没有符合条件的提现申请" description="调整状态筛选或搜索词后再试。" />
+        ) : (
+          <div className="mui-data-table-wrap">
+            <table className="mui-data-table">
+              <thead>
+                <tr>
+                  <th>提现号</th>
+                  <th>商家</th>
+                  <th className="mui-money">金额</th>
+                  <th>状态</th>
+                  <th>收款账户</th>
+                  <th>申请时间</th>
+                  <th>处理时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.withdrawals.map(withdrawal => {
+                  const processedAt = withdrawal.completedAt || withdrawal.reviewedAt || withdrawal.processingAt;
+                  return (
+                    <DataTableRow key={withdrawal.id} href={`/ops/finance/withdrawals/${withdrawal.id}`}>
+                      <td>
+                        <Link className="mui-link" href={`/ops/finance/withdrawals/${withdrawal.id}`}>
+                          {withdrawal.withdrawalNumber}
+                        </Link>
+                      </td>
+                      <td>
+                        <p className="mui-identity__title">{withdrawal.merchantName}</p>
+                        <p className="mui-identity__sub">{withdrawal.merchantEmail || withdrawal.merchantId}</p>
+                      </td>
+                      <td className="mui-money">
+                        {formatFinanceMoney(withdrawal.amountCents, withdrawal.currency)}
+                        <div className="mui-tiny">到账 {formatFinanceMoney(withdrawal.netAmountCents, withdrawal.currency)}</div>
+                      </td>
+                      <td>
+                        <StatusBadge tone={withdrawal.status === 'paid' || withdrawal.status === 'approved' ? 'success' : withdrawal.status === 'rejected' || withdrawal.status === 'cancelled' || withdrawal.status === 'failed' ? 'error' : 'warning'}>
+                          {WITHDRAWAL_STATUS_LABELS[withdrawal.status]}
+                        </StatusBadge>
+                      </td>
+                      <td>
+                        <p className="mui-identity__title">{withdrawal.bankName}</p>
+                        <p className="mui-identity__sub">{withdrawal.bankAccountLabel} · 尾号 {withdrawal.bankAccountLast4}</p>
+                      </td>
+                      <td className="mui-tiny">{formatFinanceDate(withdrawal.requestedAt, true)}</td>
+                      <td className="mui-tiny">{formatFinanceDate(processedAt, true)}</td>
+                    </DataTableRow>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
         {result.total > PAGE_SIZE ? (
-          <nav className="moderation-pagination" aria-label="提现申请分页">
+          <nav className="moderation-pagination" aria-label="提现申请分页" style={{ padding: 16 }}>
             <span>第 {safePage} / {totalPages} 页 · 共 {result.total} 条</span>
             <div className="moderation-pagination-actions">
-              {safePage > 1 ? <Link className="moderation-pagination-link" href={buildHref({ page: safePage - 1 })}>← 上一页</Link> : <span className="moderation-pagination-link disabled">← 上一页</span>}
-              {safePage < totalPages ? <Link className="moderation-pagination-link" href={buildHref({ page: safePage + 1 })}>下一页 →</Link> : <span className="moderation-pagination-link disabled">下一页 →</span>}
+              {safePage > 1 ? <Link className="mui-link" href={buildHref({ page: safePage - 1 })}>上一页</Link> : <span className="mui-muted">上一页</span>}
+              {safePage < totalPages ? <Link className="mui-link" href={buildHref({ page: safePage + 1 })}>下一页</Link> : <span className="mui-muted">下一页</span>}
             </div>
           </nav>
         ) : null}
       </section>
-    </main>
+    </>
   );
 }

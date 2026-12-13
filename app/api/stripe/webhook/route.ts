@@ -6,6 +6,7 @@ import { getStripeSandboxConfiguration, logStripeSandboxError, StripeSandboxErro
 import type Stripe from 'stripe';
 import { applyPlatformEvent } from '@/lib/platform-payments';
 import { applyMerchantDirectEvent, DirectPaymentError } from '@/lib/merchant-direct-payments';
+import { applyMerchantDirectRefundEvent, AfterSaleError } from '@/lib/merchant-direct-after-sales';
 import { MERCHANT_DIRECT_FLOW } from '@/lib/merchant-direct-config';
 
 export async function POST(request: Request) {
@@ -29,6 +30,17 @@ export async function POST(request: Request) {
     } catch (error) {
       logStripeSandboxError('merchant_direct_webhook', error);
       return new NextResponse('Merchant payment verification failed', { status: error instanceof DirectPaymentError ? 409 : 500 });
+    }
+  }
+  if (event.account && ['charge.refunded', 'refund.updated', 'charge.updated'].includes(event.type)) {
+    try {
+      const result = await applyMerchantDirectRefundEvent(event);
+      if (result !== 'ignored') return NextResponse.json({ received: true, [result]: true });
+    } catch (error) {
+      logStripeSandboxError('merchant_direct_refund_webhook', error);
+      return new NextResponse('Merchant refund verification failed', {
+        status: error instanceof AfterSaleError || error instanceof DirectPaymentError ? 409 : 500
+      });
     }
   }
   if (!event.account && ['checkout.session.completed','checkout.session.expired','checkout.session.async_payment_succeeded','charge.refunded','charge.dispute.created','charge.dispute.closed','charge.updated','refund.created','refund.updated','transfer.reversed'].includes(event.type)) {

@@ -190,6 +190,7 @@ export type KycQueueCounts = {
   approved: number;
   rejected: number;
   suspended: number;
+  expired: number;
   total: number;
 };
 
@@ -1096,6 +1097,7 @@ export async function getKycQueueCounts(): Promise<KycQueueCounts> {
       SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved,
       SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected,
       SUM(CASE WHEN status = 'suspended' THEN 1 ELSE 0 END) AS suspended,
+      SUM(CASE WHEN status = 'expired' THEN 1 ELSE 0 END) AS expired,
       COUNT(*) AS total
     FROM merchant_kyc_cases
   `);
@@ -1106,6 +1108,7 @@ export async function getKycQueueCounts(): Promise<KycQueueCounts> {
     approved: Number(row?.approved || 0),
     rejected: Number(row?.rejected || 0),
     suspended: Number(row?.suspended || 0),
+    expired: Number(row?.expired || 0),
     total: Number(row?.total || 0)
   };
 }

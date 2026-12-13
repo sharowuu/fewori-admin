@@ -22,7 +22,10 @@ function revalidateProduct(productId: string, slug?: string) {
   revalidatePath('/merchant/products');
   revalidatePath(`/merchant/products/${productId}/edit`);
   revalidatePath('/merchant/notifications');
-  if (slug) revalidatePath(`/p/${slug}`);
+  // Slugs may contain non-Latin-1 characters (e.g. Chinese). Percent-encode them so
+  // the internal redirect request header carrying revalidated tags stays a valid ByteString,
+  // matching the percent-encoded pathname Next.js uses for implicit path tags.
+  if (slug) revalidatePath(`/p/${encodeURIComponent(slug)}`);
 }
 
 export async function approveProductReviewAction(formData: FormData) {

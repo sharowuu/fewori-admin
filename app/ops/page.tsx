@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ButtonLink, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import { getPlatformSummary, listMerchantSummaries } from '@/lib/ops';
 
@@ -10,38 +11,53 @@ export default async function OpsOverviewPage() {
   await requireAdmin();
   const [summary, merchants] = await Promise.all([getPlatformSummary(), listMerchantSummaries()]);
   return (
-    <main className="ops-page">
-      <header className="ops-header"><div><p className="eyebrow">Platform overview</p><h1>平台概览</h1><p>卖家、商品和交易的整体运行情况。</p></div><Link className="quiet-button" href="/ops/merchants">管理卖家</Link></header>
-      <section className="ops-stats">
-        <div><span>卖家总数</span><strong>{summary.merchantCount}</strong><small>{summary.activeMerchantCount} 正常 · {summary.suspendedMerchantCount} 暂停</small></div>
-        <div><span>商品</span><strong>{summary.productCount}</strong><small>{summary.publishedProductCount} 个已发布</small></div>
-        <div><span>买家</span><strong>{summary.buyerCount}</strong><small>独立买家账号</small></div>
-        <div><span>CNY 模拟成交额</span><strong>{money.format(summary.grossRevenueCents / 100)}</strong><small>{summary.paidOrderCount} 笔已付款订单</small></div>
+    <>
+      <PageHeader
+        title="平台概览"
+        actions={<ButtonLink href="/ops/merchants" variant="secondary">管理商家</ButtonLink>}
+      />
+      <section className="mui-metrics" aria-label="平台统计">
+        <MetricCard title="商家总数" value={summary.merchantCount} />
+        <MetricCard title="商品" value={summary.productCount} />
+        <MetricCard title="买家" value={summary.buyerCount} />
+        <MetricCard title="已付款订单" value={summary.paidOrderCount} />
       </section>
-      <section className="ops-grid">
-        <div className="ops-card">
-          <div className="ops-card-head"><div><p className="eyebrow">Merchants</p><h2>最近卖家</h2></div><Link href="/ops/merchants">查看全部 →</Link></div>
-          <div className="ops-merchant-list">
+      <section className="mui-stack ops-overview-columns">
+        <div className="mui-panel">
+          <div className="mui-panel__head">
+            <h2 className="mui-identity__title">最近商家</h2>
+            <Link className="mui-link" href="/ops/merchants">查看全部</Link>
+          </div>
+          <div className="mui-row-list">
             {merchants.slice(0, 6).map(merchant => (
-              <Link className="ops-merchant-row" href={`/ops/merchants/${merchant.id}`} key={merchant.id}>
-                <div className="ops-merchant-avatar">{merchant.name.slice(0, 1).toUpperCase()}</div>
-                <div><strong>{merchant.name}</strong><span>{merchant.email}</span></div>
-                <span className={`ops-status ${merchant.status}`}><i />{merchant.status === 'active' ? '正常' : '已暂停'}</span>
-                <span>{merchant.productCount} 商品</span>
-                <time>{dateFormatter.format(new Date(merchant.createdAt))}</time>
+              <Link className="mui-row ops-overview-merchant-row" href={`/ops/merchants/${merchant.id}`} key={merchant.id}>
+                <div className="mui-identity">
+                  <div className="mui-identity__media">{merchant.name.slice(0, 1).toUpperCase()}</div>
+                  <div>
+                    <p className="mui-identity__title">{merchant.name}</p>
+                    <p className="mui-identity__sub">{merchant.email}</p>
+                  </div>
+                </div>
+                <StatusBadge tone={merchant.status === 'active' ? 'success' : 'error'}>
+                  {merchant.status === 'active' ? '正常' : '已暂停'}
+                </StatusBadge>
+                <span className="mui-muted">{merchant.productCount} 商品</span>
+                <time className="mui-tiny">{dateFormatter.format(new Date(merchant.createdAt))}</time>
               </Link>
             ))}
-            {merchants.length === 0 ? <div className="ops-empty">还没有商家。</div> : null}
+            {merchants.length === 0 ? <div className="mui-panel__body mui-muted">还没有商家。</div> : null}
           </div>
         </div>
-        <div className="ops-card ops-side-card">
-          <div className="ops-card-head"><div><p className="eyebrow">Transactions</p><h2>交易概览</h2></div></div>
-          <div className="ops-side-metric"><span>订单总数</span><strong>{summary.orderCount}</strong></div>
-          <div className="ops-side-metric"><span>已付款订单</span><strong>{summary.paidOrderCount}</strong></div>
-          <div className="ops-side-metric"><span>CNY 模拟待结算</span><strong>{money.format(summary.awaitingSettlementCents / 100)}</strong></div>
-          <div className="ops-side-metric"><span>CNY 模拟成交额</span><strong>{money.format(summary.grossRevenueCents / 100)}</strong></div>
+        <div className="mui-panel">
+          <div className="mui-panel__head"><h2 className="mui-identity__title">交易概览</h2></div>
+          <div className="mui-panel__body mui-stack">
+            <div><span className="mui-tiny">订单总数</span><p className="mui-identity__title">{summary.orderCount}</p></div>
+            <div><span className="mui-tiny">已付款订单</span><p className="mui-identity__title">{summary.paidOrderCount}</p></div>
+            <div><span className="mui-tiny">CNY 模拟待结算</span><p className="mui-identity__title mui-money">{money.format(summary.awaitingSettlementCents / 100)}</p></div>
+            <div><span className="mui-tiny">CNY 模拟成交额</span><p className="mui-identity__title mui-money">{money.format(summary.grossRevenueCents / 100)}</p></div>
+          </div>
         </div>
       </section>
-    </main>
+    </>
   );
 }

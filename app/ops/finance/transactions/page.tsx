@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Notice, EmptyState, MetricCard, PageHeader } from '@/components/morrow-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
   FINANCIAL_DIRECTION_LABELS,
@@ -67,96 +68,111 @@ export default async function OpsFinanceTransactionsPage({
   };
 
   return (
-    <main className="ops-page finance-ops-page">
-      <header className="ops-header">
-        <div>
-          <Link className="back-link" href="/ops/finance">← 返回财务对账</Link>
-          <p className="eyebrow">Financial ledger</p>
-          <h1>资金流水</h1>
-          <p>按时间倒序记录每一笔订单收款、佣金、费用和提现资金变化。流水写入后不可修改或删除。</p>
-        </div>
-        <Link className="quiet-button back-navigation-button" href="/ops/finance/withdrawals">提现队列</Link>
-      </header>
+    <>
+      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+        <Link href="/ops/finance">财务对账</Link>
+        <span>/</span>
+        <span>资金流水</span>
+      </div>
+      <PageHeader title="资金流水" />
 
-      {error ? <div className="notice-banner error"><span>!</span><p>{safeDecode(error)}</p></div> : null}
+      {error ? <Notice tone="error"><p>{safeDecode(error)}</p></Notice> : null}
 
       <PlatformFinancePanel admin />
-      <p className="platform-description">以下为 CNY 旧模拟资金流水。</p>
-      <section className="ops-stats finance-ledger-stats" aria-label="资金流水概览">
-        <div><span>当前结果</span><strong>{result.total}</strong><small>符合筛选条件的流水</small></div>
-        <div><span>流水类型</span><strong>{filters.length - 1}</strong><small>收款、佣金、费用与提现</small></div>
-        <div><span>记录原则</span><strong>只增不改</strong><small>数据库层禁止更新和删除</small></div>
-        <div><span>资金环境</span><strong>模拟</strong><small>未调用真实 Stripe 资金接口</small></div>
+
+      <section className="mui-metrics" aria-label="资金流水概览">
+        <MetricCard title="当前结果" value={result.total} />
+        <MetricCard title="流水类型" value={filters.length - 1} />
+        <MetricCard title="记录原则" value="只增不改" />
+        <MetricCard title="资金环境" value="模拟" />
       </section>
 
-      <section className="ops-card finance-table-card">
-        <div className="moderation-toolbar finance-toolbar">
-          <nav className="moderation-tabs finance-filter-tabs" aria-label="资金流水类型筛选">
+      <section className="mui-panel mui-panel--tabs">
+        <div className="mui-panel__head">
+          <div className="mui-tabs mui-tabs-scroll" role="tablist" aria-label="资金流水类型筛选">
             {filters.map(filter => (
-              <Link className={filter.value === eventType ? 'active' : ''} href={buildHref({ type: filter.value, page: 1 })} key={filter.value}>
+              <Link
+                key={filter.value}
+                className={['mui-tabs__tab', filter.value === eventType ? 'mui-tabs__tab--active' : null].filter(Boolean).join(' ')}
+                href={buildHref({ type: filter.value, page: 1 })}
+                role="tab"
+                aria-selected={filter.value === eventType}
+              >
                 {filter.label}
               </Link>
             ))}
-          </nav>
-          <form className="moderation-filter-form" action="/ops/finance/transactions">
+          </div>
+        </div>
+        <div className="mui-panel__body">
+          <form className="moderation-filter-form" action="/ops/finance/transactions" style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
             {eventType !== 'all' ? <input type="hidden" name="type" value={eventType} /> : null}
-            <label className="moderation-search">
-              <span>搜索</span>
-              <input name="q" type="search" defaultValue={q} placeholder="流水号、订单号、提现号、商家或说明" />
-            </label>
-            <button type="submit">筛选</button>
+            <input className="mui-input" name="q" type="search" defaultValue={q} placeholder="流水号、订单号、提现号、商家或说明" style={{ flex: 1 }} />
+            <button type="submit" className="mui-btn mui-btn--secondary">筛选</button>
           </form>
         </div>
 
-        <div className="finance-ledger-head" aria-hidden="true">
-          <span>时间 / 流水号</span>
-          <span>类型与来源</span>
-          <span>商家</span>
-          <span>方向</span>
-          <span>金额</span>
-          <span>操作者</span>
-        </div>
-        <div className="finance-ledger-list">
-          {result.events.map(event => {
-            const sourceHref = event.orderNumber
-              ? undefined
-              : event.withdrawalNumber
-                ? `/ops/finance/withdrawals/${event.withdrawalId}`
-                : undefined;
-            const content = (
-              <>
-                <div className="finance-ledger-time">
-                  <time dateTime={event.occurredAt}>{formatFinanceDate(event.occurredAt, true)}</time>
-                  <small>{event.eventNumber}</small>
-                </div>
-                <div className="finance-ledger-source">
-                  <strong>{FINANCIAL_EVENT_LABELS[event.eventType as FinancialEventType] || event.eventType}</strong>
-                  <span>{event.description}</span>
-                  <small>{event.orderNumber ? `订单 ${event.orderNumber}` : event.withdrawalNumber ? `提现 ${event.withdrawalNumber}` : '系统资金记录'}</small>
-                </div>
-                <div className="finance-ledger-merchant"><strong>{event.merchantName}</strong><span>{event.merchantId}</span></div>
-                <span className={`finance-direction ${event.direction}`}>{FINANCIAL_DIRECTION_LABELS[event.direction]}</span>
-                <strong className={`finance-ledger-amount ${event.direction}`}>{event.direction === 'debit' ? '−' : event.direction === 'credit' ? '+' : ''}{formatFinanceMoney(event.amountCents, event.currency)}</strong>
-                <span className="finance-ledger-actor">{event.actorType === 'system' ? '系统' : event.actorType === 'admin' ? `管理员 ${event.actorId || ''}` : `商家 ${event.actorId || ''}`}</span>
-              </>
-            );
-            return sourceHref
-              ? <Link className="finance-ledger-row" href={sourceHref} key={event.id}>{content}</Link>
-              : <article className="finance-ledger-row" key={event.id}>{content}</article>;
-          })}
-          {result.events.length === 0 ? <div className="finance-empty"><strong>没有符合条件的资金流水</strong><p>调整搜索词或流水类型后再试。</p></div> : null}
-        </div>
+        {result.events.length === 0 ? (
+          <EmptyState title="没有符合条件的资金流水" description="调整搜索词或流水类型后再试。" />
+        ) : (
+          <div className="mui-data-table-wrap">
+            <table className="mui-data-table">
+              <thead>
+                <tr>
+                  <th>时间 / 流水号</th>
+                  <th>类型与来源</th>
+                  <th>商家</th>
+                  <th>方向</th>
+                  <th className="mui-money">金额</th>
+                  <th>操作者</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.events.map(event => (
+                  <tr key={event.id}>
+                    <td>
+                      <time dateTime={event.occurredAt}>{formatFinanceDate(event.occurredAt, true)}</time>
+                      <div className="mui-tiny">{event.eventNumber}</div>
+                    </td>
+                    <td>
+                      <p className="mui-identity__title">
+                        {event.withdrawalNumber ? (
+                          <Link className="mui-link" href={`/ops/finance/withdrawals/${event.withdrawalId}`}>
+                            {FINANCIAL_EVENT_LABELS[event.eventType as FinancialEventType] || event.eventType}
+                          </Link>
+                        ) : (
+                          FINANCIAL_EVENT_LABELS[event.eventType as FinancialEventType] || event.eventType
+                        )}
+                      </p>
+                      <p className="mui-identity__sub">{event.description}</p>
+                      <p className="mui-tiny">{event.orderNumber ? `订单 ${event.orderNumber}` : event.withdrawalNumber ? `提现 ${event.withdrawalNumber}` : '系统资金记录'}</p>
+                    </td>
+                    <td>
+                      <p className="mui-identity__title">{event.merchantName}</p>
+                      <p className="mui-identity__sub">{event.merchantId}</p>
+                    </td>
+                    <td>{FINANCIAL_DIRECTION_LABELS[event.direction]}</td>
+                    <td className="mui-money">
+                      {event.direction === 'debit' ? '−' : event.direction === 'credit' ? '+' : ''}{formatFinanceMoney(event.amountCents, event.currency)}
+                    </td>
+                    <td className="mui-tiny">{event.actorType === 'system' ? '系统' : event.actorType === 'admin' ? `管理员 ${event.actorId || ''}` : `商家 ${event.actorId || ''}`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
 
         {result.total > PAGE_SIZE ? (
           <nav className="moderation-pagination" aria-label="资金流水分页">
             <span>第 {safePage} / {totalPages} 页 · 共 {result.total} 条</span>
             <div className="moderation-pagination-actions">
-              {safePage > 1 ? <Link className="moderation-pagination-link" href={buildHref({ page: safePage - 1 })}>← 上一页</Link> : <span className="moderation-pagination-link disabled">← 上一页</span>}
-              {safePage < totalPages ? <Link className="moderation-pagination-link" href={buildHref({ page: safePage + 1 })}>下一页 →</Link> : <span className="moderation-pagination-link disabled">下一页 →</span>}
+              {safePage > 1 ? <Link className="moderation-pagination-link" href={buildHref({ page: safePage - 1 })}>上一页</Link> : <span className="moderation-pagination-link disabled">上一页</span>}
+              {safePage < totalPages ? <Link className="moderation-pagination-link" href={buildHref({ page: safePage + 1 })}>下一页</Link> : <span className="moderation-pagination-link disabled">下一页</span>}
             </div>
           </nav>
         ) : null}
       </section>
-    </main>
+    </>
   );
 }

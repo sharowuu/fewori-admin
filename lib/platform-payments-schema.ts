@@ -135,4 +135,91 @@ export function initializePlatformPayments(db: Database) {
   if (!columns.some(column => column[1] === 'refund_in_progress')) {
     db.run('ALTER TABLE platform_payment_orders ADD COLUMN refund_in_progress INTEGER NOT NULL DEFAULT 0');
   }
+
+  // Stage 4–6: merchant-direct refund sync, reconciliation, after-sales, shipping edits, buyer notices.
+  const directColumns = db.exec('PRAGMA table_info(sandbox_merchant_direct_orders)')[0]?.values ?? [];
+  const directNames = new Set(directColumns.map(column => String(column[1])));
+  const directAlters: Array<[string, string]> = [
+    ['balance_transaction_id', 'TEXT'],
+    ['processing_fee_cents', 'INTEGER'],
+    ['net_cents', 'INTEGER'],
+    ['refunded_cents', 'INTEGER NOT NULL DEFAULT 0'],
+    ['reconciliation_status', "TEXT NOT NULL DEFAULT 'pending'"],
+    ['inventory_restored_at', 'TEXT'],
+    ['fee_checked_at', 'TEXT']
+  ];
+  for (const [name, ddl] of directAlters) {
+    if (!directNames.has(name)) db.run(`ALTER TABLE sandbox_merchant_direct_orders ADD COLUMN ${name} ${ddl}`);
+  }
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS sandbox_direct_after_sales (
+      id TEXT PRIMARY KEY,
+      order_id TEXT NOT NULL REFERENCES sandbox_merchant_direct_orders(order_id),
+      merchant_id TEXT NOT NULL REFERENCES merchants(id),
+      kind TEXT NOT NULL CHECK (kind IN ('refund', 'return')),
+      amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+      currency TEXT NOT NULL DEFAULT 'usd' CHECK (currency = 'usd'),
+      reason TEXT NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('requested', 'approved_waiting_stripe', 'rejected', 'closed')),
+      decision_by TEXT CHECK (decision_by IS NULL OR decision_by IN ('merchant', 'admin')),
+      decision_actor_id TEXT,
+      decision_reason TEXT,
+      decided_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS sandbox_direct_after_sales_order_idx
+      ON sandbox_direct_after_sales (order_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS sandbox_direct_after_sales_merchant_idx
+      ON sandbox_direct_after_sales (merchant_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS sandbox_direct_after_sale_events (
+      id TEXT PRIMARY KEY,
+      after_sale_id TEXT NOT NULL REFERENCES sandbox_direct_after_sales(id),
+      order_id TEXT NOT NULL,
+      actor_role TEXT NOT NULL,
+      actor_id TEXT,
+      action TEXT NOT NULL,
+      note TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TRIGGER IF NOT EXISTS sandbox_direct_after_sale_events_no_update
+      BEFORE UPDATE ON sandbox_direct_after_sale_events
+      BEGIN SELECT RAISE(ABORT, 'After-sale audit is append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS sandbox_direct_after_sale_events_no_delete
+      BEFORE DELETE ON sandbox_direct_after_sale_events
+      BEGIN SELECT RAISE(ABORT, 'After-sale audit is append-only'); END;
+
+    CREATE TABLE IF NOT EXISTS sandbox_direct_shipping_edits (
+      id TEXT PRIMARY KEY,
+      order_id TEXT NOT NULL REFERENCES orders(id),
+      merchant_id TEXT NOT NULL REFERENCES merchants(id),
+      previous_carrier TEXT,
+      previous_tracking TEXT,
+      new_carrier TEXT NOT NULL,
+      new_tracking TEXT NOT NULL,
+      edited_at TEXT NOT NULL
+    );
+    CREATE TRIGGER IF NOT EXISTS sandbox_direct_shipping_edits_no_update
+      BEFORE UPDATE ON sandbox_direct_shipping_edits
+      BEGIN SELECT RAISE(ABORT, 'Shipping edit log is append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS sandbox_direct_shipping_edits_no_delete
+      BEFORE DELETE ON sandbox_direct_shipping_edits
+      BEGIN SELECT RAISE(ABORT, 'Shipping edit log is append-only'); END;
+
+    CREATE TABLE IF NOT EXISTS buyer_notifications (
+      id TEXT PRIMARY KEY,
+      buyer_id TEXT NOT NULL REFERENCES buyer_users(id) ON DELETE CASCADE,
+      order_id TEXT REFERENCES orders(id),
+      type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      link TEXT,
+      read_at TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS buyer_notifications_buyer_created_idx
+      ON buyer_notifications (buyer_id, created_at DESC);
+  `);
 }

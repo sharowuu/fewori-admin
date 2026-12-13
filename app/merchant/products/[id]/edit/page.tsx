@@ -1,3 +1,4 @@
+import { getUnreadNotificationCount } from '@/lib/product-moderation';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -23,14 +24,18 @@ import {
 import { getMerchantRefundPolicies, getMerchantShippingTemplates } from '@/lib/shipping';
 import { getPlatformPrice, platformPaymentsEnabled } from '@/lib/platform-payments';
 import { platformPriceAction } from '@/app/actions/platform-payments';
+import { MerchantShell } from '@/app/merchant/merchant-shell';
+import { Notice, PageHeader } from '@/components/morrow-ui';
 
 export const dynamic = 'force-dynamic';
 
-const money = new Intl.NumberFormat('zh-CN', {
-  style: 'currency',
-  currency: 'CNY',
-  maximumFractionDigits: 2
-});
+function formatMoney(cents: number, currency: 'CNY' | 'USD') {
+  return new Intl.NumberFormat('zh-CN', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 2
+  }).format(cents / 100);
+}
 
 const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
@@ -50,8 +55,21 @@ function lifecycleDescription(product: Product) {
   return '商品已被平台封禁。封禁期间不能编辑或重新提交，请联系平台管理员处理。';
 }
 
-function ReadonlyProduct({ product }: { product: Product }) {
+function ReadonlyProduct({
+  product,
+  sandboxUsd,
+  usdPrice
+}: {
+  product: Product;
+  sandboxUsd: boolean;
+  usdPrice: Record<string, unknown> | null;
+}) {
   const lifecycle = getProductLifecycleStatus(product);
+  const priceLabel = sandboxUsd
+    ? (usdPrice
+      ? formatMoney(Number(usdPrice.usd_cents), 'USD')
+      : '未设置 USD 售价')
+    : formatMoney(product.priceCents, 'CNY');
   return (
     <div className="product-readonly-card">
       <div className="product-readonly-media">
@@ -64,14 +82,13 @@ function ReadonlyProduct({ product }: { product: Product }) {
       <div className="product-readonly-copy">
         <div className="product-readonly-title-row">
           <div>
-            <p className="eyebrow">Product snapshot</p>
             <h2>{product.title}</h2>
             <span>/p/{product.slug}</span>
           </div>
           <span className={`status ${lifecycle}`}><i />{getProductLifecycleLabel(lifecycle)}</span>
         </div>
         <div className="product-readonly-price-row">
-          <strong>{money.format(product.priceCents / 100)}</strong>
+          <strong>{priceLabel}</strong>
           <span>{product.stock} 件库存</span>
         </div>
         <p className="product-readonly-description">{product.description}</p>
@@ -94,11 +111,12 @@ export default async function EditProductPage({
   searchParams?: Record<string, string | string[] | undefined>;
 }) {
   const merchant = await requireMerchant();
-  const [product, shippingTemplates, refundPolicies, kyc] = await Promise.all([
+  const [product, shippingTemplates, refundPolicies, kyc, notificationCount] = await Promise.all([
     getProductById(params.id, merchant.merchantId),
     getMerchantShippingTemplates(merchant.merchantId),
     getMerchantRefundPolicies(merchant.merchantId),
-    getMerchantKycEligibility(merchant.merchantId)
+    getMerchantKycEligibility(merchant.merchantId),
+    getUnreadNotificationCount(merchant.merchantId)
   ]);
   if (!product) notFound();
   const usdPrice=await getPlatformPrice(product.id);
@@ -116,28 +134,50 @@ export default async function EditProductPage({
       : decodeURIComponent(searchParams.error)
     : '';
   const reviewMessage = lifecycle === 'rejected' && product.rejectionReason
-    ? `审核驳回原因：${product.rejectionReason}`
+    ? `已驳回原因：${product.rejectionReason}`
     : undefined;
 
   return (
-    <main className="form-page product-editor-page">
-      <header className="form-topbar">
-        <Link className="brand" href="/merchant/products">
-          <span className="brand-mark">m</span>
-          <span>morrow</span>
-        </Link>
-        <div className="breadcrumbs">
-          <Link href="/merchant/products">商品</Link>
-          <span>/</span>
-          <span>{editable ? '编辑商品' : '商品状态'}</span>
-        </div>
-        <Link className="quiet-button back-navigation-button" href="/merchant/products">返回列表</Link>
-      </header>
+    <MerchantShell merchantName={merchant.name} merchantEmail={merchant.email} active="products" notificationCount={notificationCount}>
+      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+        <Link href="/merchant/products">商品</Link>
+        <span>/</span>
+        <span>{editable ? '编辑商品' : '商品状态'}</span>
+      </div>
+      <PageHeader title={editable ? '编辑商品' : '商品状态'} />
 
-      {notice ? <div className="notice-banner"><span>✓</span><p>{notice}</p></div> : null}
-      {error ? <div className="notice-banner error"><span>!</span><p>{error}</p></div> : null}
+      {notice ? <Notice tone="success"><p>{notice}</p></Notice> : null}
+      {error ? <Notice tone="error"><p>{error}</p></Notice> : null}
 
-      {platformPaymentsEnabled()?<section className="ops-card platform-finance"><h2>USD 沙箱支付售价</h2><p className="platform-description">显式设置美元测试金额，不从人民币换算。先保存测试售价，再提交商品审核。通过后原购买页可使用这版报价；历史订单不变。已发布或待审时，请先下架或撤回审核。</p><form action={platformPriceAction} className="platform-config"><input type="hidden" name="productId" value={product.id}/><label>商品售价（USD）<input name="price" type="number" min="0.50" max="10000" step="0.01" defaultValue={usdPrice?Number(usdPrice.usd_cents)/100:''} required/></label><label>运费（USD）<input name="shipping" type="number" min="0" max="10000" step="0.01" defaultValue={usdPrice?Number(usdPrice.shipping_usd_cents)/100:0} required/></label><button className="primary-button" disabled={!editable}>保存 USD 测试价格</button></form>{searchParams?.usdSaved?<p role="status">USD 价格已保存。</p>:null}</section>:null}
+      {platformPaymentsEnabled() && editable ? null : platformPaymentsEnabled() ? (
+        <section className="ops-card platform-finance">
+          <h2>USD 沙箱支付售价</h2>
+          {usdPrice ? (
+            <>
+              <p className="platform-description">
+                当前 USD 售价 {formatMoney(Number(usdPrice.usd_cents), 'USD')}，运费 {formatMoney(Number(usdPrice.shipping_usd_cents), 'USD')}。
+                {lifecycle === 'published' ? '已有 USD 价格的商品改价需先下架并重新审核。' : lifecycle === 'pending_review' ? '待审中不能修改 USD 价格，请先撤回审核。' : '历史订单金额不会改变。'}
+              </p>
+              {searchParams?.usdSaved ? <p role="status">USD 价格已保存。</p> : null}
+            </>
+          ) : lifecycle === 'published' ? (
+            <>
+              <p className="platform-description">这件商品还没有 USD 沙箱售价，买家暂时无法下单。可以在这里补上第一次 USD 售价和运费，不必先下架；补上后即可支付，不改历史订单。</p>
+              <form action={platformPriceAction} className="platform-config">
+                <input type="hidden" name="productId" value={product.id} />
+                <label>商品售价（USD）<input name="price" type="number" min="0.50" max="10000" step="0.01" required /></label>
+                <label>运费（USD）<input name="shipping" type="number" min="0" max="10000" step="0.01" defaultValue={0} required /></label>
+                <button className="primary-button" type="submit">补录第一次 USD 价格</button>
+              </form>
+              {searchParams?.usdSaved ? <p role="status">USD 价格已保存，买家现在可以下单。</p> : null}
+            </>
+          ) : (
+            <p className="platform-description">
+              {lifecycle === 'pending_review' ? '待审中不能修改 USD 价格，请先撤回审核。' : '当前状态不能补录 USD 价格。'}
+            </p>
+          )}
+        </section>
+      ) : null}
       {editable ? (
         <ProductForm
           shippingTemplates={shippingTemplates}
@@ -151,22 +191,23 @@ export default async function EditProductPage({
             message: getProductKycGateMessage(kyc),
             href: '/merchant/settings/stripe/kyc'
           }}
+          sandboxUsd={platformPaymentsEnabled()}
           initial={{
             id: product.id,
             title: product.title,
             description: product.description,
-            priceCents: product.priceCents,
+            priceCents: usdPrice ? Number(usdPrice.usd_cents) : (platformPaymentsEnabled() ? 0 : product.priceCents),
             stock: product.stock,
             imageUrl: product.imageUrl,
             shippingTemplateId: product.shippingTemplateId,
-            refundPolicyId: product.refundPolicyId
+            refundPolicyId: product.refundPolicyId,
+            shippingUsdCents: usdPrice ? Number(usdPrice.shipping_usd_cents) : (platformPaymentsEnabled() ? 0 : null)
           }}
         />
       ) : (
         <div className="product-state-page">
           <header className="product-state-header">
             <div>
-              <p className="eyebrow">Product status</p>
               <h1>{getProductLifecycleLabel(lifecycle)}</h1>
               <p>{lifecycleDescription(product)}</p>
             </div>
@@ -174,10 +215,10 @@ export default async function EditProductPage({
           </header>
 
           {lifecycle === 'blocked' && product.blockedReason ? (
-            <div className="notice-banner error"><span>!</span><p>封禁原因：{product.blockedReason}</p></div>
+            <Notice tone="error"><p>封禁原因：{product.blockedReason}</p></Notice>
           ) : null}
 
-          <ReadonlyProduct product={product} />
+          <ReadonlyProduct product={product} sandboxUsd={platformPaymentsEnabled()} usdPrice={usdPrice} />
 
           <section className="product-state-actions">
             {lifecycle === 'pending_review' ? (
@@ -228,6 +269,6 @@ export default async function EditProductPage({
           </section>
         </div>
       )}
-    </main>
+    </MerchantShell>
   );
 }

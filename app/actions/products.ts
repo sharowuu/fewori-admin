@@ -20,6 +20,7 @@ import {
 } from '@/lib/product-moderation';
 import { getRefundPolicyForMerchant, getShippingTemplateForMerchant } from '@/lib/shipping';
 import { deleteUploadedImage, isUploadedFile, saveProductImage } from '@/lib/uploads';
+import { platformPaymentsEnabled, savePlatformPrice } from '@/lib/platform-payments';
 
 export type ProductMutationResult =
   | { ok: true; productId: string; submitted: boolean; warning?: string }
@@ -34,7 +35,13 @@ const productInputSchema = z.object({
   refundPolicyId: z.preprocess(
     value => value === '' || value === null ? null : value,
     z.string().trim().min(1, '请选择退款政策').nullable()
-  )
+  ),
+  shippingUsd: z.coerce.number().min(0).max(10000).optional()
+});
+
+const sandboxProductInputSchema = productInputSchema.extend({
+  price: z.coerce.number().min(0.5, 'USD 售价不能低于 0.50').max(10000, 'USD 售价不能超过 10000'),
+  shippingUsd: z.coerce.number().min(0, 'USD 运费不能小于 0').max(10000, 'USD 运费不能超过 10000')
 });
 
 function reviewFailureMessage(reason: string) {
@@ -44,19 +51,41 @@ function reviewFailureMessage(reason: string) {
   if (reason === 'invalid_product') return '请先补全商品名称、描述、价格和封面图';
   if (reason === 'configuration') return '运费模板或退款政策不可用，请重新选择';
   if (reason === 'kyc_required') return '请先完成支付资质审核，通过后才能提交商品审核';
+  if (reason === 'usd_price_required') return '请先填写 USD 沙箱售价和运费后再提交审核';
   if (reason === 'not_found') return '没有找到这个商品';
   return '提交审核失败，请稍后重试';
 }
 
 function parseProductForm(formData: FormData) {
-  return productInputSchema.safeParse({
+  const payload = {
     title: formData.get('title'),
     description: formData.get('description'),
     price: formData.get('price'),
     stock: formData.get('stock'),
     shippingTemplateId: formData.get('shippingTemplateId'),
-    refundPolicyId: formData.get('refundPolicyId')
-  });
+    refundPolicyId: formData.get('refundPolicyId'),
+    shippingUsd: formData.get('shippingUsd')
+  };
+  return platformPaymentsEnabled()
+    ? sandboxProductInputSchema.safeParse(payload)
+    : productInputSchema.safeParse(payload);
+}
+
+function usdCentsFromPrice(price: number) {
+  return Math.round(price * 100);
+}
+
+async function persistSandboxUsdPrice(
+  merchantId: string,
+  productId: string,
+  price: number,
+  shippingUsd: number | undefined
+) {
+  if (!platformPaymentsEnabled()) return;
+  if (shippingUsd === undefined || Number.isNaN(shippingUsd)) {
+    throw new Error('请填写 USD 沙箱运费');
+  }
+  await savePlatformPrice(merchantId, productId, usdCentsFromPrice(price), usdCentsFromPrice(shippingUsd));
 }
 
 async function validateProductConfiguration(
@@ -105,6 +134,13 @@ export async function createProductAction(formData: FormData): Promise<ProductMu
       shippingTemplateId: configuration.shippingTemplate.id,
       refundPolicyId: configuration.refundPolicy.id
     });
+
+    await persistSandboxUsdPrice(
+      merchant.merchantId,
+      productId,
+      parsed.data.price,
+      parsed.data.shippingUsd
+    );
 
     let submitted = false;
     let warning: string | undefined;
@@ -179,6 +215,13 @@ export async function updateProductAction(formData: FormData): Promise<ProductMu
     if (updateResult === 'published') return { ok: false, error: '已发布商品需要先下架才能编辑' };
     if (updateResult === 'blocked') return { ok: false, error: '平台封禁中的商品不能编辑，请等待平台恢复' };
 
+    await persistSandboxUsdPrice(
+      merchant.merchantId,
+      productId.data,
+      parsed.data.price,
+      parsed.data.shippingUsd
+    );
+
     if (newlySavedImage && existing.imageUrl) {
       await deleteUploadedImage(existing.imageUrl);
     }
@@ -195,7 +238,7 @@ export async function updateProductAction(formData: FormData): Promise<ProductMu
     revalidatePath(`/merchant/products/${productId.data}/edit`);
     revalidatePath('/ops/products');
     revalidatePath(`/ops/products/${productId.data}`);
-    revalidatePath(`/p/${existing.slug}`);
+    revalidatePath(`/p/${encodeURIComponent(existing.slug)}`);
     return { ok: true, productId: productId.data, submitted, warning };
   } catch (error) {
     await deleteUploadedImage(newlySavedImage);
@@ -253,7 +296,7 @@ export async function updatePublishedStockAction(formData: FormData) {
   const product = await getProductById(parsed.data.id, merchant.merchantId);
   revalidatePath('/merchant/products');
   revalidatePath(`/merchant/products/${parsed.data.id}/edit`);
-  if (product) revalidatePath(`/p/${product.slug}`);
+  if (product) revalidatePath(`/p/${encodeURIComponent(product.slug)}`);
   if (result !== 'updated') {
     redirect(`/merchant/products/${encodeURIComponent(parsed.data.id)}/edit?error=stock`);
   }
@@ -270,7 +313,7 @@ export async function takeProductOfflineAction(formData: FormData) {
   revalidatePath('/merchant/products');
   revalidatePath(`/merchant/products/${productId.data}/edit`);
   revalidatePath('/ops/products');
-  if (product) revalidatePath(`/p/${product.slug}`);
+  if (product) revalidatePath(`/p/${encodeURIComponent(product.slug)}`);
   if (!result) redirect('/merchant/products?error=offline');
   redirect(`/merchant/products/${encodeURIComponent(productId.data)}/edit?offline=1`);
 }

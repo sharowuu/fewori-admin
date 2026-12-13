@@ -1,0 +1,152 @@
+/**
+ * Morrow UI design tokens (Mercury redesign spec §2 / §3 / §5).
+ * Scoped under .morrow-ui so existing pages keep their globals.css look.
+ */
+.morrow-ui {
+  /* §2.1 Background */
+  --mui-bg-page: #ffffff;
+  --mui-bg-sidebar: #fbfcfd;
+  --mui-bg-surface: #ffffff;
+  --mui-bg-input: #fbfcfd;
+  --mui-bg-hover: rgba(112, 115, 147, 0.06);
+  --mui-bg-selected: rgba(112, 115, 147, 0.1);
+  --mui-bg-selected-hover: rgba(112, 115, 147, 0.16);
+  --mui-bg-scrim: rgba(112, 115, 147, 0.22);
+  --mui-bg-inverted: #1e1e2a;
+
+  /* Spec aliases without prefix for easier reading in docs */
+  --bg-page: var(--mui-bg-page);
+  --bg-sidebar: var(--mui-bg-sidebar);
+  --bg-surface: var(--mui-bg-surface);
+  --bg-input: var(--mui-bg-input);
+  --bg-hover: var(--mui-bg-hover);
+  --bg-selected: var(--mui-bg-selected);
+  --bg-selected-hover: var(--mui-bg-selected-hover);
+  --bg-scrim: var(--mui-bg-scrim);
+  --bg-inverted: var(--mui-bg-inverted);
+
+  /* §2.2 Border */
+  --border-default: rgba(112, 115, 147, 0.1);
+  --border-emphasized: rgba(112, 115, 147, 0.16);
+  --border-input: rgba(112, 115, 147, 0.16);
+  --border-input-hover: rgba(112, 115, 147, 0.22);
+  --border-focus: #707393;
+  --border-error: rgba(208, 50, 117, 0.22);
+  --border-error-focus: #d03275;
+
+  /* §2.3 Text */
+  --text-title: #1e1e2a;
+  --text-default: #363644;
+  --text-secondary: #535461;
+  --text-tertiary: #70707d;
+  --text-placeholder: #9d9da8;
+  --text-link: #465bd1;
+  --text-link-hover: #3442a6;
+
+  /* §2.4 Primary */
+  --primary: #5266eb;
+  --primary-hover: #465bd1;
+  --on-primary: #ffffff;
+  --primary-tint: rgba(82, 102, 235, 0.1);
+  --primary-tint-hover: rgba(82, 102, 235, 0.16);
+
+  /* §2.5 Semantic */
+  --success-text: #036e43;
+  --success-icon: #188554;
+  --success-bg: rgba(24, 133, 84, 0.1);
+  --error-text: #b0175f;
+  --error-icon: #d03275;
+  --error-bg: rgba(208, 50, 117, 0.1);
+  --warning-text: #a44200;
+  --warning-icon: #c45000;
+  --warning-bg: rgba(196, 80, 0, 0.1);
+  --highlight-bg: rgba(0, 127, 149, 0.1);
+  --neutral-bg: rgba(112, 115, 147, 0.16);
+  --icon-default: #363644;
+  --icon-secondary: #70707d;
+  --icon-tertiary: #9d9da8;
+  --icon-emphasis: #1e1e2a;
+  --toast-success-icon: #188554;
+  --toast-error-icon: #d03275;
+  --toast-text: #ffffff;
+
+  /* §7.5 selected table row borders */
+  --border-row-selected: #707393;
+  /* §7.2 danger hover (stronger error tint) */
+  --error-bg-hover: rgba(208, 50, 117, 0.16);
+  /* checkbox check mark on primary fill */
+  --on-primary-check: #ffffff;
+
+  /* §3 Typography sizes */
+  --font-family: "Inter Variable", "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-size-hero: 34px;
+  --line-height-hero: 44px;
+  --font-size-title: 28px;
+  --line-height-title: 36px;
+  --font-size-section-num: 19px;
+  --line-height-section-num: 28px;
+  --font-size-section: 17px;
+  --line-height-section: 28px;
+  --font-size-body: 15px;
+  --line-height-body: 24px;
+  --font-size-secondary: 14px;
+  --line-height-secondary: 20px;
+  --font-size-label: 13px;
+  --line-height-label: 20px;
+  --font-size-tiny: 12px;
+  --line-height-tiny: 20px;
+  --font-weight-title: 380;
+  --font-weight-regular: 400;
+  --font-weight-emphasis: 480;
+
+  /* §7.3 control height (inputs / selects ≈ 40px) */
+  --control-height: 40px;
+  --control-padding-y: 7px;
+
+  /* §5 Spacing */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+
+  /* §5.2 Radius */
+  --radius-badge: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+  --radius-panel: 24px;
+
+  /* §5.3 Shadows */
+  --shadow-card: 0 0 2px #afb2ce8f, 0 1px 4px #0404341a;
+  --shadow-modal: 0 0 2px #afb2cea6, 0 0 3px #00000017, 0 12px 16px #00000003, 0 22px 28px #0000000a;
+  --shadow-menu: 0 1px 4px rgba(183, 187, 219, 0.14), 0 0 1px rgba(175, 178, 206, 0.9);
+
+  /* §6 Layout */
+  --sidebar-width: 220px;
+  --topbar-height: 48px;
+  --drawer-width: 280px;
+  --content-width: 968px;
+
+  color: var(--text-default);
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.morrow-ui *,
+.morrow-ui *::before,
+.morrow-ui *::after {
+  box-sizing: border-box;
+}

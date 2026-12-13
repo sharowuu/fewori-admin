@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Notice, EmptyState, MetricCard, PageHeader, StatusBadge, DataTableRow } from '@/components/morrow-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
   getKycQueueCounts,
@@ -59,6 +60,17 @@ export default async function OpsKycPage({
   ]);
   const error = typeof searchParams?.error === 'string' ? safeDecode(searchParams.error) : '';
 
+  const tabCounts: Record<FilterValue, number> = {
+    all: counts.total,
+    pending_review: counts.pendingReview,
+    in_review: counts.inReview,
+    info_required: counts.infoRequired,
+    approved: counts.approved,
+    rejected: counts.rejected,
+    suspended: counts.suspended,
+    expired: counts.expired
+  };
+
   const buildHref = (nextStatus: FilterValue) => {
     const params = new URLSearchParams();
     if (nextStatus !== 'all') params.set('status', nextStatus);
@@ -68,83 +80,89 @@ export default async function OpsKycPage({
   };
 
   return (
-    <main className="ops-page">
-      <header className="ops-header">
-        <div>
-          <p className="eyebrow">Payment verification</p>
-          <h1>支付资质审核</h1>
-          <p>审核商家的经营档案和企业资质。这一步不代表 Stripe 收款已开通，Stripe 验证进度可在详情中查看。</p>
-        </div>
-        <Link className="quiet-button back-navigation-button" href="/ops">返回概览</Link>
-      </header>
+    <>
+      <PageHeader title="支付资质审核" />
+      {error ? <Notice tone="error"><p>{error}</p></Notice> : null}
 
-      {error ? <div className="notice-banner error"><span>!</span><p>{error}</p></div> : null}
-
-      <section className="ops-stats moderation-stats" aria-label="支付资质审核统计">
-        <Link href="/ops/kyc?status=pending_review"><span>待审核</span><strong>{counts.pendingReview}</strong><small>等待开始人工核验</small></Link>
-        <Link href="/ops/kyc?status=in_review"><span>审核中</span><strong>{counts.inReview}</strong><small>正在核验资料</small></Link>
-        <Link href="/ops/kyc?status=info_required"><span>需补充资料</span><strong>{counts.infoRequired}</strong><small>等待商家重新提交</small></Link>
-        <Link href="/ops/kyc?status=suspended"><span>已暂停</span><strong>{counts.suspended}</strong><small>需要持续跟进</small></Link>
+      <section className="mui-metrics" aria-label="支付资质队列">
+        <MetricCard title="待审核" value={counts.pendingReview} />
+        <MetricCard title="审核中" value={counts.inReview} />
+        <MetricCard title="需补充" value={counts.infoRequired} />
+        <MetricCard title="当前结果" value={cases.length} />
       </section>
 
-      <section className="ops-card moderation-card">
-        <div className="moderation-toolbar">
-          <nav className="moderation-tabs" aria-label="支付资质状态筛选">
-            {filters.map(filter => (
-              <Link className={filter.value === status ? 'active' : ''} href={buildHref(filter.value)} key={filter.value}>
-                {filter.label}
-              </Link>
-            ))}
-          </nav>
-          <form className="moderation-filter-form" action="/ops/kyc">
+      <section className="mui-panel mui-panel--tabs">
+        <div className="mui-panel__head">
+          <div className="mui-tabs mui-tabs-scroll" role="tablist">
+            {filters.map(filter => {
+              const href = filter.value === 'all'
+                ? (q ? `/ops/kyc?q=${encodeURIComponent(q)}` : '/ops/kyc')
+                : `/ops/kyc?status=${filter.value}${q ? `&q=${encodeURIComponent(q)}` : ''}`;
+              return (
+                <Link
+                  key={filter.value}
+                  className={['mui-tabs__tab', filter.value === status ? 'mui-tabs__tab--active' : null].filter(Boolean).join(' ')}
+                  href={href}
+                  role="tab"
+                  aria-selected={filter.value === status}
+                >
+                  {filter.label}
+                  <span className="mui-tabs__count">{tabCounts[filter.value]}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+        <div className="mui-panel__body">
+          <form action="/ops/kyc" style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
             {status !== 'all' ? <input type="hidden" name="status" value={status} /> : null}
-            <label className="moderation-search">
-              <span>搜索</span>
-              <input name="q" type="search" defaultValue={q} placeholder="商家、邮箱、法定名称或审核记录 ID" />
-            </label>
-            <button type="submit">筛选</button>
+            <input className="mui-input" name="q" type="search" defaultValue={q} placeholder="商家名称或邮箱" style={{ flex: 1 }} />
+            <button type="submit" className="mui-btn mui-btn--secondary">筛选</button>
           </form>
         </div>
-
-        <div className="kyc-review-table-head" aria-hidden="true">
-          <span>商家</span>
-          <span>法定主体</span>
-          <span>审核状态</span>
-          <span>版本</span>
-          <span>提交 / 更新时间</span>
-          <span>商家账号</span>
-          <span />
-        </div>
-
-        <div className="kyc-review-table">
-          {cases.map(kycCase => {
-            const timestamp = kycCase.submittedAt || kycCase.updatedAt;
-            return (
-              <Link className="kyc-review-row" href={`/ops/kyc/${encodeURIComponent(kycCase.id)}`} key={kycCase.id}>
-                <div className="kyc-review-merchant">
-                  <span className="kyc-merchant-avatar" aria-hidden="true">{kycCase.merchantName.slice(0, 1).toUpperCase()}</span>
-                  <div>
-                    <strong>{kycCase.merchantName}</strong>
-                    <small>{kycCase.merchantEmail || '未填写商家邮箱'}</small>
-                  </div>
-                </div>
-                <div className="kyc-review-entity">
-                  <strong>{kycCase.legalName || '企业资料尚未填写'}</strong>
-                  <small>{entityTypeLabels[kycCase.entityType] || kycCase.entityType || '企业类型待补充'}</small>
-                </div>
-                <span className={`kyc-status-pill ${kycCase.status}`}><i />{KYC_STATUS_LABELS[kycCase.status as KycStatus]}</span>
-                <span className="kyc-review-version">v{kycCase.version}</span>
-                <time dateTime={timestamp}>{dateFormatter.format(new Date(timestamp))}</time>
-                <span className={`ops-status ${kycCase.merchantStatus}`}><i />{kycCase.merchantStatus === 'active' ? '正常' : '已暂停'}</span>
-                <span className="ops-chevron">→</span>
-              </Link>
-            );
-          })}
-          {cases.length === 0 ? (
-            <div className="ops-empty">没有符合当前条件的支付资质审核记录。商家打开“支付资质”页面后会自动创建草稿记录。</div>
-          ) : null}
-        </div>
+        {cases.length === 0 ? (
+          <EmptyState title="没有符合条件的支付资质申请。" />
+        ) : (
+          <div className="mui-data-table-wrap">
+            <table className="mui-data-table">
+              <thead>
+                <tr>
+                  <th>商家</th>
+                  <th>状态</th>
+                  <th>企业类型</th>
+                  <th>更新时间</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {cases.map(item => (
+                  <DataTableRow key={item.id} href={`/ops/kyc/${encodeURIComponent(item.id)}`}>
+                    <td>
+                      <p className="mui-identity__title">{item.merchantName}</p>
+                      <p className="mui-identity__sub">{item.merchantEmail}</p>
+                    </td>
+                    <td>
+                      <StatusBadge tone={
+                        item.status === 'approved' ? 'success'
+                          : item.status === 'rejected' || item.status === 'suspended' ? 'error'
+                            : item.status === 'pending_review' || item.status === 'in_review' || item.status === 'info_required' ? 'warning'
+                              : 'neutral'
+                      }>
+                        {KYC_STATUS_LABELS[item.status]}
+                      </StatusBadge>
+                    </td>
+                    <td className="mui-tiny">{entityTypeLabels[item.entityType] || item.entityType || '—'}</td>
+                    <td className="mui-tiny">{dateFormatter.format(new Date(item.updatedAt))}</td>
+                    <td>
+                      <Link className="mui-link" href={`/ops/kyc/${encodeURIComponent(item.id)}`}>详情</Link>
+                    </td>
+                  </DataTableRow>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
-    </main>
+    </>
   );
 }

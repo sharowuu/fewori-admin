@@ -255,7 +255,7 @@ export async function buildReviewSnapshot(product: Product) {
 
 export type SubmitProductResult =
   | { ok: true; reviewId: string }
-  | { ok: false; reason: 'not_found' | 'pending' | 'published' | 'blocked' | 'invalid_product' | 'configuration' | 'kyc_required' };
+  | { ok: false; reason: 'not_found' | 'pending' | 'published' | 'blocked' | 'invalid_product' | 'configuration' | 'kyc_required' | 'usd_price_required' };
 
 export async function submitProductForReview(
   productId: string,
@@ -286,7 +286,10 @@ export async function submitProductForReview(
   const previousLifecycle = product.status;
   if (process.env.MORROW_STRIPE_SANDBOX === '1') {
     const price = queryOne(database, 'SELECT usd_cents, shipping_usd_cents FROM platform_product_prices WHERE product_id=? AND merchant_id=?', [product.id, merchantId]);
-    snapshot.sandboxUsdPrice = price ? { priceCents: Number(price.usd_cents), shippingCents: Number(price.shipping_usd_cents) } : null;
+    if (!price || Number(price.usd_cents) < 50) {
+      return { ok: false, reason: 'usd_price_required' };
+    }
+    snapshot.sandboxUsdPrice = { priceCents: Number(price.usd_cents), shippingCents: Number(price.shipping_usd_cents) };
   }
 
   database.run('BEGIN');
@@ -760,13 +763,21 @@ export async function getModerationCounts() {
     SELECT
       SUM(CASE WHEN review_status = 'pending' AND status <> 'blocked' THEN 1 ELSE 0 END) AS pending,
       SUM(CASE WHEN review_status = 'rejected' AND status <> 'blocked' THEN 1 ELSE 0 END) AS rejected,
-      SUM(CASE WHEN status = 'blocked' THEN 1 ELSE 0 END) AS blocked
+      SUM(CASE WHEN status = 'blocked' THEN 1 ELSE 0 END) AS blocked,
+      SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) AS published,
+      SUM(CASE WHEN status = 'offline' AND review_status <> 'pending' THEN 1 ELSE 0 END) AS offline,
+      SUM(CASE WHEN review_status = 'not_submitted' AND status IN ('draft', 'offline') THEN 1 ELSE 0 END) AS not_submitted,
+      COUNT(*) AS total
     FROM products
   `);
   return {
     pending: Number(row?.pending || 0),
     rejected: Number(row?.rejected || 0),
-    blocked: Number(row?.blocked || 0)
+    blocked: Number(row?.blocked || 0),
+    published: Number(row?.published || 0),
+    offline: Number(row?.offline || 0),
+    notSubmitted: Number(row?.not_submitted || 0),
+    total: Number(row?.total || 0)
   };
 }
 

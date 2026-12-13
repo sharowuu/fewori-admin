@@ -67,14 +67,26 @@ export async function savePlatformPrice(merchantId: string, productId: string, c
   const db = await getDatabase();
   const product = queryOne(db,'SELECT status,review_status FROM products WHERE id=? AND merchant_id=?',[productId,merchantId]);
   if(!product) fail('商品不属于当前商家');
-  if(product.status==='blocked'||product.review_status==='pending'||product.status==='published') fail('请先下架或撤回审核，再修改 USD 测试售价');
+  if(product.status==='blocked') fail('平台封禁中的商品不能修改 USD 测试售价');
+  if(product.review_status==='pending') fail('请先撤回审核，再修改 USD 测试售价');
   const before = queryOne(db,'SELECT usd_cents,shipping_usd_cents FROM platform_product_prices WHERE product_id=?',[productId]);
+  if(product.status==='published' && before) fail('请先下架或撤回审核，再修改 USD 测试售价');
   if(before?.usd_cents===cents && before.shipping_usd_cents===shipping) return;
   const now = new Date().toISOString();
+  const firstPublished = product.status==='published' && !before;
+  const reason = firstPublished
+    ? '首次补录 USD 测试价格，可直接用于沙箱支付'
+    : 'USD 测试价格已变更，重新送审后生效';
   atomic(db,()=>{
     db.run(`INSERT INTO platform_product_prices VALUES (?,?,?,?,?) ON CONFLICT(product_id) DO UPDATE SET usd_cents=excluded.usd_cents,shipping_usd_cents=excluded.shipping_usd_cents,updated_at=excluded.updated_at`,[productId,merchantId,cents,shipping,now]);
-    db.run('INSERT INTO product_moderation_events (id,product_id,merchant_id,action,reason,metadata_json,created_at) VALUES (?,?,?,?,?,?,?)',[randomUUID(),productId,merchantId,'usd_price_changed','USD 测试价格已变更，重新送审后生效',JSON.stringify({usdCents:cents,shippingUsdCents:shipping}),now]);
+    db.run('INSERT INTO product_moderation_events (id,product_id,merchant_id,action,reason,metadata_json,created_at) VALUES (?,?,?,?,?,?,?)',[randomUUID(),productId,merchantId,'usd_price_changed',reason,JSON.stringify({usdCents:cents,shippingUsdCents:shipping,firstPublished:firstPublished||undefined}),now]);
   });
+}
+
+export async function listPlatformPricesByMerchant(merchantId: string) {
+  if(!platformPaymentsEnabled()) return new Map<string, { usdCents: number; shippingUsdCents: number }>();
+  const rows = queryAll(await getDatabase(),'SELECT product_id, usd_cents, shipping_usd_cents FROM platform_product_prices WHERE merchant_id=?',[merchantId]);
+  return new Map(rows.map(row => [String(row.product_id), { usdCents: Number(row.usd_cents), shippingUsdCents: Number(row.shipping_usd_cents) }]));
 }
 export async function getMerchantRate(merchantId: string) {
   if(!platformPaymentsEnabled()) return 200;

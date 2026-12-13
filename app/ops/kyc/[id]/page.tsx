@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Notice, MetricCard, PageHeader, StatusBadge, FileTypeIcon } from '@/components/morrow-ui';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
@@ -157,43 +158,51 @@ export default async function OpsKycDetailPage({
   };
 
   return (
-    <main className="ops-page ops-review-detail-page kyc-ops-detail-page">
-      <header className="ops-header detail">
-        <div>
-          <Link className="back-link" href="/ops/kyc">← 返回支付资质审核</Link>
-          <p className="eyebrow">Payment verification case</p>
-          <h1>{merchantName}</h1>
-          <p>
-            {profile.legalName || '企业资料未填写'} · 审核记录 <code>{kycCase.id}</code> · 最后更新 {dateFormatter.format(new Date(kycCase.updatedAt))}
-          </p>
-        </div>
-        <div className="ops-review-header-actions">
-          <div className="ops-review-header-status">
-            <span className={`kyc-status-pill ${kycCase.status}`}><i />{KYC_STATUS_LABELS[kycCase.status]}</span>
-            <Link className="quiet-button" href={`/ops/merchants/${encodeURIComponent(kycCase.merchantId)}`}>查看商家</Link>
-          </div>
+    <>
+      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+        <Link href="/ops/kyc">支付资质审核</Link>
+        <span>/</span>
+        <span>{merchantName}</span>
+      </div>
+      <PageHeader
+        title={
+          <span className="mui-page-header__title-row">
+            <span>{merchantName}</span>
+            <StatusBadge tone={
+              kycCase.status === 'approved' ? 'success'
+                : kycCase.status === 'rejected' || kycCase.status === 'suspended' ? 'error'
+                  : kycCase.status === 'pending_review' || kycCase.status === 'in_review' || kycCase.status === 'info_required' ? 'warning'
+                    : 'neutral'
+            }>
+              {KYC_STATUS_LABELS[kycCase.status]}
+            </StatusBadge>
+          </span>
+        }
+        actions={
           <KycReviewActionBar key={kycCase.status} caseId={kycCase.id} status={kycCase.status} autoProvision={merchantDirectEnabled()} />
-        </div>
-      </header>
+        }
+      />
+      <p className="mui-muted" style={{ marginTop: 0, marginBottom: 16 }}>
+        {profile.legalName || '企业资料未填写'} · 审核记录 {kycCase.id} · 最后更新 {dateFormatter.format(new Date(kycCase.updatedAt))}
+      </p>
 
-      {notice ? <div className="notice-banner"><span>✓</span><p>{notice}</p></div> : null}
-      {error ? <div className="notice-banner error"><span>!</span><p>{error}</p></div> : null}
+      {notice ? <Notice tone="success"><p>{notice}</p></Notice> : null}
+      {error ? <Notice tone="error"><p>{error}</p></Notice> : null}
 
-      <section className="ops-detail-stats kyc-detail-stats">
-        <div><span>资料版本</span><strong>v{kycCase.version}</strong><small>{latestSubmission ? `${submissionDecisionLabels[latestSubmission.decision]} · ${shortDateFormatter.format(new Date(latestSubmission.submittedAt))}` : '尚未提交审核'}</small></div>
-        <div><span>人员记录</span><strong>{people.length}</strong><small>法定代表人、受益所有人及管理人员</small></div>
-        <div><span>有效文件</span><strong>{validDocumentCount}</strong><small>{visibleDocuments.length - validDocumentCount} 个未通过文件</small></div>
-        <div><span>最近提交</span><strong className="date-metric">{kycCase.submittedAt ? shortDateFormatter.format(new Date(kycCase.submittedAt)) : '—'}</strong><small>{kycCase.inReviewAt ? `开始审核 ${shortDateFormatter.format(new Date(kycCase.inReviewAt))}` : '尚未开始审核'}</small></div>
+      <section className="mui-metrics" aria-label="支付资质指标">
+        <MetricCard title="资料版本" value={`v${kycCase.version}`} />
+        <MetricCard title="人员记录" value={people.length} />
+        <MetricCard title="有效文件" value={validDocumentCount} />
+        <MetricCard title="最近提交" value={kycCase.submittedAt ? shortDateFormatter.format(new Date(kycCase.submittedAt)) : '—'} />
       </section>
 
       <div className="ops-review-detail-grid kyc-ops-detail-grid">
         <div className="ops-review-main-stack">
-          <section className="ops-card">
-            <div className="ops-card-head">
-              <div><p className="eyebrow">Legal entity</p><h2>企业信息</h2></div>
-              <span className="ops-muted">美国注册主体</span>
+          <section className="mui-panel">
+            <div className="mui-panel__head"><div><h2 className="mui-identity__title">企业信息</h2></div>
+              <span className="mui-tiny">美国注册主体</span>
             </div>
-            <div className="kyc-info-grid">
+            <div className="mui-panel__body kyc-info-grid">
               <div><span>企业法定名称</span><strong>{profile.legalName || '未填写'}</strong></div>
               <div><span>经营名称</span><strong>{profile.tradingName || '未填写'}</strong></div>
               <div><span>企业类型</span><strong>{entityTypeLabels[profile.entityType] || profile.entityType || '未填写'}</strong></div>
@@ -207,12 +216,11 @@ export default async function OpsKycDetailPage({
             </div>
           </section>
 
-          <section className="ops-card">
-            <div className="ops-card-head">
-              <div><p className="eyebrow">Business profile</p><h2>联系人与业务信息</h2></div>
-              <span className="ops-muted">结算币种 {profile.settlementCurrency || 'USD'}</span>
+          <section className="mui-panel">
+            <div className="mui-panel__head"><div><h2 className="mui-identity__title">联系人与业务信息</h2></div>
+              <span className="mui-tiny">结算币种 {profile.settlementCurrency || 'USD'}</span>
             </div>
-            <div className="kyc-info-grid">
+            <div className="mui-panel__body kyc-info-grid">
               <div><span>联系人</span><strong>{profile.contactName || '未填写'}</strong></div>
               <div><span>联系邮箱</span><strong>{profile.contactEmail || '未填写'}</strong></div>
               <div><span>联系电话</span><strong>{profile.contactPhone || '未填写'}</strong></div>
@@ -225,130 +233,142 @@ export default async function OpsKycDetailPage({
             </div>
           </section>
 
-          <section className="ops-card">
-            <div className="ops-card-head">
-              <div><p className="eyebrow">People & ownership</p><h2>人员与受益所有人</h2></div>
-              <span className="ops-muted">{people.length} 位</span>
+          <section className="mui-panel">
+            <div className="mui-panel__head"><div><h2 className="mui-identity__title">人员与受益所有人</h2></div>
+              <span className="mui-tiny">{people.length} 位</span>
             </div>
-            <div className="kyc-admin-people">
-              {people.map(person => (
-                <article className="kyc-admin-person" key={person.id}>
-                  <div className="kyc-admin-person-head">
-                    <span className={`kyc-role-badge ${person.role}`}>{KYC_ROLE_LABELS[person.role]}</span>
-                    <strong>{person.name}</strong>
-                    {person.isPep ? <span className="kyc-mini-warning">PEP</span> : null}
-                  </div>
-                  <div className="kyc-admin-person-meta">
-                    <span>职位：{person.title || '未填写'}</span>
-                    <span>出生日期：{person.dateOfBirth || '未填写'}</span>
-                    <span>国籍：{person.nationality || '未填写'}</span>
-                    <span>居住国家：{person.residenceCountry || '未填写'}</span>
-                    {person.role === 'beneficial_owner' ? <span>持股比例：{person.ownershipPercentage ?? 0}%</span> : null}
-                    <span>制裁声明：{person.sanctionsDeclaration ? '已确认' : '未确认'}</span>
-                  </div>
-                  <p>{person.residentialAddress || '未填写居住地址'}</p>
-                </article>
-              ))}
-              {people.length === 0 ? <div className="ops-empty">商家尚未填写人员信息。</div> : null}
+            <div className="mui-panel__body">
+              <div className="kyc-admin-people mui-scroll-list--md">
+                {people.map(person => (
+                  <article className="kyc-admin-person" key={person.id}>
+                    <div className="kyc-admin-person-head">
+                      <span className={`kyc-role-badge ${person.role}`}>{KYC_ROLE_LABELS[person.role]}</span>
+                      <strong>{person.name}</strong>
+                      {person.isPep ? <span className="kyc-mini-warning">PEP</span> : null}
+                    </div>
+                    <div className="kyc-admin-person-meta">
+                      <span>职位：{person.title || '未填写'}</span>
+                      <span>出生日期：{person.dateOfBirth || '未填写'}</span>
+                      <span>国籍：{person.nationality || '未填写'}</span>
+                      <span>居住国家：{person.residenceCountry || '未填写'}</span>
+                      {person.role === 'beneficial_owner' ? <span>持股比例：{person.ownershipPercentage ?? 0}%</span> : null}
+                      <span>制裁声明：{person.sanctionsDeclaration ? '已确认' : '未确认'}</span>
+                    </div>
+                    <p>{person.residentialAddress || '未填写居住地址'}</p>
+                  </article>
+                ))}
+                {people.length === 0 ? <div className="mui-muted">商家尚未填写人员信息。</div> : null}
+              </div>
             </div>
           </section>
 
-          <section className="ops-card">
-            <div className="ops-card-head">
-              <div><p className="eyebrow">Documents</p><h2>证件与支持文件</h2></div>
-              <span className="ops-muted">{validDocumentCount} 个有效文件</span>
+          <section className="mui-panel">
+            <div className="mui-panel__head"><div><h2 className="mui-identity__title">证件与支持文件</h2></div>
+              <span className="mui-tiny">{validDocumentCount} 个有效文件</span>
             </div>
-            <div className="kyc-admin-documents">
-              {documents.map(document => (
-                <article className={`kyc-admin-document ${document.status}`} key={document.id}>
-                  <span className="kyc-document-icon" aria-hidden="true">{document.mimeType === 'application/pdf' ? 'PDF' : 'IMG'}</span>
-                  <div className="kyc-admin-document-main">
-                    <div>
-                      <strong>{KYC_DOCUMENT_TYPE_LABELS[document.documentType] || document.documentType}</strong>
-                      <span className={`kyc-document-status ${document.status}`}>{getKycDocumentStatusLabel(document.status)}</span>
+            <div className="mui-panel__body">
+              <div className="kyc-admin-documents mui-scroll-list--md">
+                {documents.map(document => (
+                  <article className={`kyc-admin-document ${document.status}`} key={document.id}>
+                    <span className="kyc-document-icon">
+                      <FileTypeIcon mimeType={document.mimeType} filename={document.originalFilename} size={40} />
+                    </span>
+                    <div className="kyc-admin-document-main">
+                      <div>
+                        <strong>{KYC_DOCUMENT_TYPE_LABELS[document.documentType] || document.documentType}</strong>
+                        <span className={`kyc-document-status ${document.status}`}>{getKycDocumentStatusLabel(document.status)}</span>
+                      </div>
+                      <Link href={`/api/kyc/documents/${document.id}`} target="_blank" rel="noreferrer">{document.originalFilename}</Link>
+                      <p>
+                        {document.personName ? `关联人员：${document.personName} · ` : ''}
+                        {formatFileSize(document.sizeBytes)} · 上传于 {dateFormatter.format(new Date(document.uploadedAt))}
+                      </p>
+                      {document.reviewNote ? <small>审核备注：{document.reviewNote}</small> : null}
                     </div>
-                    <Link href={`/api/kyc/documents/${document.id}`} target="_blank" rel="noreferrer">{document.originalFilename}</Link>
-                    <p>
-                      {document.personName ? `关联人员：${document.personName} · ` : ''}
-                      {formatFileSize(document.sizeBytes)} · 上传于 {dateFormatter.format(new Date(document.uploadedAt))}
-                    </p>
-                    {document.reviewNote ? <small>审核备注：{document.reviewNote}</small> : null}
-                  </div>
-                </article>
-              ))}
-              {documents.length === 0 ? <div className="ops-empty">商家尚未上传证件或支持文件。</div> : null}
+                  </article>
+                ))}
+                {documents.length === 0 ? <div className="mui-muted">商家尚未上传证件或支持文件。</div> : null}
+              </div>
             </div>
           </section>
         </div>
 
-        <aside className="ops-review-side-stack">
-          <section className="ops-card">
-            <div className="ops-card-head"><div><p className="eyebrow">Review summary</p><h2>审核概览</h2></div></div>
-            <div className="ops-info-list kyc-ops-info-list">
-              <div><span>审核状态</span><strong>{KYC_STATUS_LABELS[kycCase.status]}</strong></div>
-              <div><span>商家账号</span><strong>{merchantStatus === 'active' ? '正常' : '已暂停'}</strong></div>
-              <div><span>商家邮箱</span><strong>{merchantEmail || '—'}</strong></div>
-              <div><span>资料版本</span><strong>v{kycCase.version}</strong></div>
-              <div><span>提交时间</span><strong>{kycCase.submittedAt ? dateFormatter.format(new Date(kycCase.submittedAt)) : '尚未提交'}</strong></div>
-              <div><span>开始审核</span><strong>{kycCase.inReviewAt ? dateFormatter.format(new Date(kycCase.inReviewAt)) : '尚未开始'}</strong></div>
-              <div><span>审核时间</span><strong>{kycCase.reviewedAt ? dateFormatter.format(new Date(kycCase.reviewedAt)) : '尚未处理'}</strong></div>
-              <div><span>通过时间</span><strong>{kycCase.approvedAt ? dateFormatter.format(new Date(kycCase.approvedAt)) : '—'}</strong></div>
-              <div><span>有效期至</span><strong>{kycCase.expiresAt ? dateFormatter.format(new Date(kycCase.expiresAt)) : '未设置'}</strong></div>
-              <div><span>条款确认</span><strong>{profile.termsAcceptedAt ? dateFormatter.format(new Date(profile.termsAcceptedAt)) : '未确认'}</strong></div>
+        <aside className="ops-review-side-stack mui-side-sticky--ops">
+          <section className="mui-panel">
+            <div className="mui-panel__head"><h2 className="mui-identity__title">审核概览</h2></div>
+            <div className="mui-panel__body">
+              <div className="ops-info-list kyc-ops-info-list">
+                <div><span>审核状态</span><strong>{KYC_STATUS_LABELS[kycCase.status]}</strong></div>
+                <div><span>商家账号</span><strong>{merchantStatus === 'active' ? '正常' : '已暂停'}</strong></div>
+                <div><span>商家邮箱</span><strong>{merchantEmail || '—'}</strong></div>
+                <div><span>资料版本</span><strong>v{kycCase.version}</strong></div>
+                <div><span>提交时间</span><strong>{kycCase.submittedAt ? dateFormatter.format(new Date(kycCase.submittedAt)) : '尚未提交'}</strong></div>
+                <div><span>开始审核</span><strong>{kycCase.inReviewAt ? dateFormatter.format(new Date(kycCase.inReviewAt)) : '尚未开始'}</strong></div>
+                <div><span>审核时间</span><strong>{kycCase.reviewedAt ? dateFormatter.format(new Date(kycCase.reviewedAt)) : '尚未处理'}</strong></div>
+                <div><span>通过时间</span><strong>{kycCase.approvedAt ? dateFormatter.format(new Date(kycCase.approvedAt)) : '—'}</strong></div>
+                <div><span>有效期至</span><strong>{kycCase.expiresAt ? dateFormatter.format(new Date(kycCase.expiresAt)) : '未设置'}</strong></div>
+                <div><span>条款确认</span><strong>{profile.termsAcceptedAt ? dateFormatter.format(new Date(profile.termsAcceptedAt)) : '未确认'}</strong></div>
+              </div>
             </div>
           </section>
 
-          {process.env.MORROW_STRIPE_SANDBOX === '1' ? <section className="ops-card">
-            <div className="ops-card-head"><div><p className="eyebrow">Stripe Connect Sandbox</p><h2>Stripe 测试开户</h2></div></div>
-            <div className="ops-info-list kyc-ops-info-list">
-              <div><span>关联账户</span><strong>{stripeAccountId || (provisioning?.status === 'failed' ? '自动开户失败' : provisioning?.status === 'pending' ? '待完成自动开户' : '未创建')}</strong></div>
-              {provisioning?.status === 'failed' ? <div><span>开户失败原因</span><strong>{provisioning.failure_code === 'retry_review' || provisioning.failure_code === 'profile_changed' ? '上次请求待人工核对；不会重复建户' : `Stripe 创建或同步未完成（${String(provisioning.failure_code || '待核对')}）`}</strong></div> : null}
-              <div><span>Stripe 资料状态</span><strong>{stripeAccount?.detailsSubmitted ? 'Stripe 已收到资料' : stripeAccountId ? '等待商家完成资料' : '尚未提交 Stripe'}</strong></div>
-              <div><span>收款 / 打款能力</span><strong>{stripeAccount?.chargesEnabled ? '收款已启用' : '收款未启用'} / {stripeAccount?.payoutsEnabled ? '打款已启用' : '打款未启用'}</strong></div>
-              <div><span>待补件 / 核验中</span><strong>{stripeOnboarding ? `${stripeOnboarding.dueCount} 项 / ${stripeOnboarding.pendingCount} 项` : '未同步'}</strong></div>
-              <div><span>最近同步</span><strong>{stripeAccount?.syncedAt ? dateFormatter.format(new Date(stripeAccount.syncedAt)) : '未同步'}</strong></div>
+          {process.env.MORROW_STRIPE_SANDBOX === '1' ? <section className="mui-panel">
+            <div className="mui-panel__head"><h2 className="mui-identity__title">Stripe 测试开户</h2></div>
+            <div className="mui-panel__body mui-stack">
+              <div className="ops-info-list kyc-ops-info-list">
+                <div><span>关联账户</span><strong>{stripeAccountId || (provisioning?.status === 'failed' ? '自动开户失败' : provisioning?.status === 'pending' ? '待完成自动开户' : '未创建')}</strong></div>
+                {provisioning?.status === 'failed' ? <div><span>开户失败原因</span><strong>{provisioning.failure_code === 'retry_review' || provisioning.failure_code === 'profile_changed' ? '上次请求待人工核对；不会重复建户' : `Stripe 创建或同步未完成（${String(provisioning.failure_code || '待核对')}）`}</strong></div> : null}
+                <div><span>Stripe 资料状态</span><strong>{stripeAccount?.detailsSubmitted ? 'Stripe 已收到资料' : stripeAccountId ? '等待商家完成资料' : '尚未提交 Stripe'}</strong></div>
+                <div><span>收款 / 打款能力</span><strong>{stripeAccount?.chargesEnabled ? '收款已启用' : '收款未启用'} / {stripeAccount?.payoutsEnabled ? '打款已启用' : '打款未启用'}</strong></div>
+                <div><span>待补件 / 核验中</span><strong>{stripeOnboarding ? `${stripeOnboarding.dueCount} 项 / ${stripeOnboarding.pendingCount} 项` : '未同步'}</strong></div>
+                <div><span>最近同步</span><strong>{stripeAccount?.syncedAt ? dateFormatter.format(new Date(stripeAccount.syncedAt)) : '未同步'}</strong></div>
+              </div>
+              {merchantDirectEnabled() && kycCase.status === 'approved' && merchantStatus === 'active' && (!stripeAccountId || provisioning?.status === 'failed') ? <form action={retryStripeProvisioningAction}>
+                <input type="hidden" name="caseId" value={kycCase.id} />
+                <button className="mui-btn mui-btn--secondary">{provisioning ? '核对并重试 Stripe 开户' : '为已通过商家补建测试账户'}</button>
+              </form> : null}
+              {stripeDashboard ? <a className="mui-btn mui-btn--secondary" href={stripeDashboard} target="_blank" rel="noreferrer">在 Stripe 沙箱查看账户 ↗</a> : null}
             </div>
-            {merchantDirectEnabled() && kycCase.status === 'approved' && merchantStatus === 'active' && (!stripeAccountId || provisioning?.status === 'failed') ? <form className="stripe-connect-action" action={retryStripeProvisioningAction}>
-              <input type="hidden" name="caseId" value={kycCase.id} />
-              <button className="quiet-button">{provisioning ? '核对并重试 Stripe 开户' : '为已通过商家补建测试账户'}</button>
-            </form> : null}
-            {stripeDashboard ? <div className="stripe-connect-action"><a className="quiet-button" href={stripeDashboard} target="_blank" rel="noreferrer">在 Stripe 沙箱查看账户 ↗</a></div> : null}
           </section> : null}
 
           {kycCase.merchantVisibleReason || kycCase.internalNote ? (
-            <section className="ops-card">
-              <div className="ops-card-head"><div><p className="eyebrow">Review notes</p><h2>审核说明</h2></div></div>
-              <div className="kyc-review-notes">
-                {kycCase.merchantVisibleReason ? <div><span>商家可见说明</span><p>{kycCase.merchantVisibleReason}</p></div> : null}
-                {kycCase.internalNote ? <div className="internal"><span>内部备注</span><p>{kycCase.internalNote}</p></div> : null}
+            <section className="mui-panel">
+              <div className="mui-panel__head"><h2 className="mui-identity__title">审核说明</h2></div>
+              <div className="mui-panel__body">
+                <div className="kyc-review-notes">
+                  {kycCase.merchantVisibleReason ? <div><span>商家可见说明</span><p>{kycCase.merchantVisibleReason}</p></div> : null}
+                  {kycCase.internalNote ? <div className="internal"><span>内部备注</span><p>{kycCase.internalNote}</p></div> : null}
+                </div>
               </div>
             </section>
           ) : null}
 
-          <section className="ops-card">
-            <div className="ops-card-head"><div><p className="eyebrow">Submissions</p><h2>提交历史</h2></div><span className="ops-muted">{submissions.length} 版</span></div>
-            <div className="kyc-submission-list kyc-ops-submissions">
-              {submissions.map(submission => (
-                <article key={submission.id}>
-                  <div>
-                    <strong>v{submission.version}</strong>
-                    <span className={`kyc-submission-decision ${submission.decision}`}>{submissionDecisionLabels[submission.decision]}</span>
-                  </div>
-                  <p>{dateFormatter.format(new Date(submission.submittedAt))} 提交</p>
-                  {submission.merchantVisibleReason ? <small>{submission.merchantVisibleReason}</small> : null}
-                  <footer>
-                    <span>审核人：{submission.reviewerName || submission.reviewedByAdminId || '—'}</span>
-                    <span>处理时间：{submission.reviewedAt ? dateFormatter.format(new Date(submission.reviewedAt)) : '—'}</span>
-                  </footer>
-                </article>
-              ))}
-              {submissions.length === 0 ? <div className="ops-empty">商家尚未提交审核。</div> : null}
+          <section className="mui-panel">
+            <div className="mui-panel__head"><div><h2 className="mui-identity__title">提交历史</h2></div><span className="mui-tiny">{submissions.length} 版</span></div>
+            <div className="mui-panel__body">
+              <div className="kyc-submission-list kyc-ops-submissions">
+                {submissions.map(submission => (
+                  <article key={submission.id}>
+                    <div>
+                      <strong>v{submission.version}</strong>
+                      <span className={`kyc-submission-decision ${submission.decision}`}>{submissionDecisionLabels[submission.decision]}</span>
+                    </div>
+                    <p>{dateFormatter.format(new Date(submission.submittedAt))} 提交</p>
+                    {submission.merchantVisibleReason ? <small>{submission.merchantVisibleReason}</small> : null}
+                    <footer>
+                      <span>审核人：{submission.reviewerName || submission.reviewedByAdminId || '—'}</span>
+                      <span>处理时间：{submission.reviewedAt ? dateFormatter.format(new Date(submission.reviewedAt)) : '—'}</span>
+                    </footer>
+                  </article>
+                ))}
+                {submissions.length === 0 ? <div className="mui-muted">商家尚未提交审核。</div> : null}
+              </div>
             </div>
           </section>
 
-          <section className="ops-card">
-            <div className="ops-card-head"><div><p className="eyebrow">Audit trail</p><h2>操作记录</h2></div><span className="ops-muted">{events.length} 条</span></div>
-            <div className="kyc-admin-events">
+          <section className="mui-panel">
+            <div className="mui-panel__head"><div><h2 className="mui-identity__title">操作记录</h2></div><span className="mui-tiny">{events.length} 条</span></div>
+            <div className="mui-panel__body mui-stack">
               {visibleEvents.map(event => (
                 <article key={event.id}>
                   <time>{dateFormatter.format(new Date(event.createdAt))}</time>
@@ -360,29 +380,28 @@ export default async function OpsKycDetailPage({
                   </div>
                 </article>
               ))}
-              {events.length === 0 ? <div className="ops-empty">还没有审核操作记录。</div> : null}
+              {events.length === 0 ? <div className="mui-muted">还没有审核操作记录。</div> : null}
+              {eventTotalPages > 1 ? (
+                <nav className="moderation-pagination" aria-label="支付资质操作记录分页">
+                  <span>第 {safeEventPage} / {eventTotalPages} 页</span>
+                  <div className="moderation-pagination-actions">
+                    {safeEventPage > 1 ? (
+                      <Link className="moderation-pagination-link" href={eventPageHref(safeEventPage - 1)} scroll={false}>← 上一页</Link>
+                    ) : (
+                      <span className="moderation-pagination-link disabled" aria-disabled="true">← 上一页</span>
+                    )}
+                    {safeEventPage < eventTotalPages ? (
+                      <Link className="moderation-pagination-link" href={eventPageHref(safeEventPage + 1)} scroll={false}>下一页</Link>
+                    ) : (
+                      <span className="moderation-pagination-link disabled" aria-disabled="true">下一页</span>
+                    )}
+                  </div>
+                </nav>
+              ) : null}
             </div>
-            {eventTotalPages > 1 ? (
-              <nav className="moderation-pagination" aria-label="支付资质操作记录分页">
-                <span>第 {safeEventPage} / {eventTotalPages} 页</span>
-                <div className="moderation-pagination-actions">
-                  {safeEventPage > 1 ? (
-                    <Link className="moderation-pagination-link" href={eventPageHref(safeEventPage - 1)} scroll={false}>← 上一页</Link>
-                  ) : (
-                    <span className="moderation-pagination-link disabled" aria-disabled="true">← 上一页</span>
-                  )}
-                  {safeEventPage < eventTotalPages ? (
-                    <Link className="moderation-pagination-link" href={eventPageHref(safeEventPage + 1)} scroll={false}>下一页 →</Link>
-                  ) : (
-                    <span className="moderation-pagination-link disabled" aria-disabled="true">下一页 →</span>
-                  )}
-                </div>
-              </nav>
-            ) : null}
           </section>
 
           <section className="kyc-compliance-note">
-            <p className="eyebrow">Compliance note</p>
             <h2>平台预审边界</h2>
             <p>Morrow 审核经营档案及企业资质。Stripe 单独接收支付验证资料和服务条款确认；两边的审核结果分别展示。</p>
             <div><span>当前支付能力</span><strong>模拟支付</strong></div>
@@ -390,6 +409,6 @@ export default async function OpsKycDetailPage({
           </section>
         </aside>
       </div>
-    </main>
+    </>
   );
 }

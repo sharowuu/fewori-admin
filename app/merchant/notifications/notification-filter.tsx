@@ -1,11 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { FormSelect, type FormSelectOption } from '@/app/form-select';
+import { Select } from '@/components/morrow-ui';
 
 type NotificationFilterProps = {
   value: string;
-  options: readonly FormSelectOption[];
+  options: readonly { value: string; label: string }[];
 };
 
 export function NotificationFilter({ value, options }: NotificationFilterProps) {
@@ -20,12 +20,12 @@ export function NotificationFilter({ value, options }: NotificationFilterProps) 
 
   return (
     <div className="notification-filter">
-      <FormSelect
+      <Select
         name="filter"
+        aria-label="筛选通知"
         value={value}
-        options={options}
-        ariaLabel="筛选通知"
-        onChange={handleChange}
+        options={[...options]}
+        onChange={event => handleChange(event.target.value)}
       />
     </div>
   );

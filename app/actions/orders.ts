@@ -2,20 +2,44 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { requireAdmin } from '@/lib/admin-auth';
 import { requireMerchant } from '@/lib/auth';
 import { findBuyerByPhone, getCurrentBuyer, requireBuyer } from '@/lib/buyer-auth';
-import { maskPhone, normalizeChinaPhone } from '@/lib/phone';
+import {
+  maskEmail,
+  maskPhone,
+  normalizeContactPhone,
+  normalizeLookupEmail
+} from '@/lib/phone';
 import { z } from 'zod';
 import {
+  cancelAwaitingPaymentOrder,
+  claimOrdersByEmail,
   claimOrdersByPhone,
   confirmOrderReceipt,
   createOrderFromProduct,
+  getOrderById,
+  getOrderByToken,
+  listOrdersByEmail,
   listOrdersByPhone,
+  listUnclaimedOrdersByEmail,
   listUnclaimedOrdersByPhone,
   markOrderPaid,
   shipOrder,
   type OrderSummary
 } from '@/lib/orders';
+import {
+  applyDirectRefundRequest,
+  decideDirectAfterSale,
+  refreshMerchantDirectRefundForAdmin,
+  refreshMerchantDirectRefundForMerchant,
+  updateDirectOrderShipping
+} from '@/lib/merchant-direct-after-sales';
+import {
+  reconcileMerchantDirectPaymentForMerchant,
+  reviewMerchantDirectOrderForAdmin
+} from '@/lib/merchant-direct-payments';
+import { logStripeSandboxError } from '@/lib/stripe-sandbox';
 import { verifyTestCode } from '@/lib/test-verification';
 
 export type CreateOrderResult =
@@ -34,42 +58,66 @@ const checkoutSchema = z.object({
   shippingPostal: z.string().trim().max(20, '邮编过长').optional()
 });
 
-const phoneAccessSchema = z.object({
-  customerPhone: z.string().trim().min(1, '请输入手机号').max(30, '手机号过长'),
+const contactAccessSchema = z.object({
+  contact: z.string().trim().min(1, '请输入手机号或邮箱').max(254, '输入过长'),
   verificationCode: z.string().trim().min(1, '请输入验证码').max(16, '验证码过长')
 });
 
 export type LookupOrdersResult =
-  | { ok: true; orders: OrderSummary[]; maskedPhone: string }
+  | { ok: true; orders: OrderSummary[]; maskedContact: string; contactKind: 'phone' | 'email' }
   | { ok: false; error: string };
 
 export type ClaimPreviewResult =
-  | { ok: true; orders: OrderSummary[]; maskedPhone: string }
+  | { ok: true; orders: OrderSummary[]; maskedContact: string; contactKind: 'phone' | 'email' }
   | { ok: false; error: string };
 
 export type ClaimOrdersActionResult =
-  | { ok: true; claimedCount: number; maskedPhone: string }
+  | { ok: true; claimedCount: number; maskedContact: string; contactKind: 'phone' | 'email' }
   | { ok: false; error: string };
 
-function parsePhoneAccess(formData: FormData) {
-  const parsed = phoneAccessSchema.safeParse({
-    customerPhone: formData.get('customerPhone'),
+function parseContactAccess(formData: FormData) {
+  const rawContact =
+    formData.get('contact') ??
+    formData.get('customerPhone') ??
+    formData.get('customerEmail');
+  const parsed = contactAccessSchema.safeParse({
+    contact: rawContact,
     verificationCode: formData.get('verificationCode')
   });
 
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message || '请检查手机号和验证码' };
+    return { ok: false as const, error: parsed.error.issues[0]?.message || '请检查手机号/邮箱和验证码' };
   }
 
-  const phoneE164 = normalizeChinaPhone(parsed.data.customerPhone);
-  if (!phoneE164) {
-    return { ok: false as const, error: '请输入有效的中国大陆 11 位手机号' };
-  }
   if (!verifyTestCode(parsed.data.verificationCode)) {
     return { ok: false as const, error: '验证码不正确' };
   }
 
-  return { ok: true as const, phoneE164, maskedPhone: maskPhone(phoneE164) };
+  const value = parsed.data.contact;
+  if (value.includes('@')) {
+    const email = normalizeLookupEmail(value);
+    if (!email) return { ok: false as const, error: '请输入有效邮箱' };
+    return {
+      ok: true as const,
+      kind: 'email' as const,
+      email,
+      maskedContact: maskEmail(email)
+    };
+  }
+
+  const phoneE164 = normalizeContactPhone(value);
+  if (!phoneE164) {
+    return {
+      ok: false as const,
+      error: '请输入有效手机号：中国大陆 11 位，或带国家区号的海外号码（以 + 开头）'
+    };
+  }
+  return {
+    ok: true as const,
+    kind: 'phone' as const,
+    phoneE164,
+    maskedContact: maskPhone(phoneE164)
+  };
 }
 
 export async function createOrderAction(formData: FormData): Promise<CreateOrderResult> {
@@ -107,35 +155,48 @@ export async function createOrderAction(formData: FormData): Promise<CreateOrder
 }
 
 export async function lookupOrdersAction(formData: FormData): Promise<LookupOrdersResult> {
-  const access = parsePhoneAccess(formData);
+  const access = parseContactAccess(formData);
   if (!access.ok) return access;
 
   try {
+    if (access.kind === 'email') {
+      const orders = await listOrdersByEmail(access.email);
+      return { ok: true, orders, maskedContact: access.maskedContact, contactKind: 'email' };
+    }
     const orders = await listOrdersByPhone(access.phoneE164);
-    return { ok: true, orders, maskedPhone: access.maskedPhone };
+    return { ok: true, orders, maskedContact: access.maskedContact, contactKind: 'phone' };
   } catch (error) {
-    console.error('Failed to look up orders by phone', error);
+    console.error('Failed to look up orders', error);
     return { ok: false, error: '订单查询失败，请稍后重试' };
   }
 }
 
 export async function prepareClaimOrdersAction(formData: FormData): Promise<ClaimPreviewResult> {
   const buyer = await requireBuyer();
-  const access = parsePhoneAccess(formData);
+  const access = parseContactAccess(formData);
   if (!access.ok) return access;
 
-  if (buyer.phoneE164 && buyer.phoneE164 !== access.phoneE164) {
-    return { ok: false, error: '当前买家账号已经绑定其他手机号' };
-  }
-
   try {
+    if (access.kind === 'email') {
+      const buyerEmail = normalizeLookupEmail(buyer.email);
+      if (!buyerEmail || buyerEmail !== access.email) {
+        return { ok: false, error: '只能用与当前买家账号一致的邮箱关联订单' };
+      }
+      const orders = await listUnclaimedOrdersByEmail(access.email);
+      return { ok: true, orders, maskedContact: access.maskedContact, contactKind: 'email' };
+    }
+
+    if (buyer.phoneE164 && buyer.phoneE164 !== access.phoneE164) {
+      return { ok: false, error: '当前买家账号已经绑定其他手机号' };
+    }
+
     const existingBuyer = await findBuyerByPhone(access.phoneE164);
     if (existingBuyer && String(existingBuyer.id) !== buyer.id) {
       return { ok: false, error: '该手机号已经绑定其他买家账号' };
     }
 
     const orders = await listUnclaimedOrdersByPhone(access.phoneE164);
-    return { ok: true, orders, maskedPhone: access.maskedPhone };
+    return { ok: true, orders, maskedContact: access.maskedContact, contactKind: 'phone' };
   } catch (error) {
     console.error('Failed to prepare order claim', error);
     return { ok: false, error: '查询可关联订单失败，请稍后重试' };
@@ -144,21 +205,48 @@ export async function prepareClaimOrdersAction(formData: FormData): Promise<Clai
 
 export async function claimOrdersAction(formData: FormData): Promise<ClaimOrdersActionResult> {
   const buyer = await requireBuyer();
-  const access = parsePhoneAccess(formData);
+  const access = parseContactAccess(formData);
   if (!access.ok) return access;
 
   try {
-    const result = await claimOrdersByPhone(buyer.id, access.phoneE164);
+    const result = access.kind === 'email'
+      ? await claimOrdersByEmail(buyer.id, access.email)
+      : await claimOrdersByPhone(buyer.id, access.phoneE164);
     if (!result.ok) return result;
 
     revalidatePath('/account');
     revalidatePath('/account/orders');
     revalidatePath('/account/claim-orders');
-    return { ok: true, claimedCount: result.claimedCount, maskedPhone: access.maskedPhone };
+    return {
+      ok: true,
+      claimedCount: result.claimedCount,
+      maskedContact: access.maskedContact,
+      contactKind: access.kind
+    };
   } catch (error) {
     console.error('Failed to claim guest orders', error);
     return { ok: false, error: '关联订单失败，请稍后重试' };
   }
+}
+
+export async function cancelOrderAction(formData: FormData) {
+  const token = z.string().min(1).safeParse(formData.get('token'));
+  if (!token.success) redirect('/');
+
+  const buyer = await getCurrentBuyer();
+  const result = await cancelAwaitingPaymentOrder({
+    token: token.data,
+    buyerId: buyer?.id || null
+  });
+
+  if (!result.ok) {
+    redirect('/order/' + token.data + '?error=' + encodeURIComponent(result.error));
+  }
+
+  revalidatePath('/order/' + token.data);
+  revalidatePath('/merchant/orders');
+  revalidatePath('/account/orders');
+  redirect('/order/' + token.data + '?cancelled=1');
 }
 
 export async function mockPayOrderAction(formData: FormData) {
@@ -167,13 +255,13 @@ export async function mockPayOrderAction(formData: FormData) {
 
   const result = await markOrderPaid(token.data);
   if (!result.ok) {
-    redirect(`/order/${token.data}?error=${encodeURIComponent(result.error)}`);
+    redirect('/order/' + token.data + '?error=' + encodeURIComponent(result.error));
   }
 
-  revalidatePath(`/order/${token.data}`);
+  revalidatePath('/order/' + token.data);
   revalidatePath('/merchant/orders');
   revalidatePath('/merchant/products');
-  redirect(`/order/${token.data}?paid=1`);
+  redirect('/order/' + token.data + '?paid=1');
 }
 
 
@@ -192,18 +280,18 @@ export async function shipOrderAction(formData: FormData) {
   });
 
   if (!parsed.success) {
-    redirect(`/merchant/orders?error=${encodeURIComponent(parsed.error.issues[0]?.message || '请检查发货信息')}`);
+    redirect('/merchant/orders?error=' + encodeURIComponent(parsed.error.issues[0]?.message || '请检查发货信息'));
   }
 
   const result = await shipOrder({ ...parsed.data, merchantId: merchant.merchantId });
   if (!result.ok) {
-    redirect(`/merchant/orders/${parsed.data.orderId}?error=${encodeURIComponent(result.error)}`);
+    redirect('/merchant/orders/' + parsed.data.orderId + '?error=' + encodeURIComponent(result.error));
   }
 
   revalidatePath('/merchant/orders');
-  revalidatePath(`/merchant/orders/${parsed.data.orderId}`);
+  revalidatePath('/merchant/orders/' + parsed.data.orderId);
   revalidatePath('/merchant/products');
-  redirect(`/merchant/orders/${parsed.data.orderId}?shipped=1`);
+  redirect('/merchant/orders/' + parsed.data.orderId + '?shipped=1');
 }
 
 
@@ -213,12 +301,257 @@ export async function confirmOrderReceiptAction(formData: FormData) {
 
   const result = await confirmOrderReceipt(token.data);
   if (!result.ok) {
-    redirect(`/order/${token.data}?error=${encodeURIComponent(result.error)}`);
+    redirect('/order/' + token.data + '?error=' + encodeURIComponent(result.error));
   }
 
-  revalidatePath(`/order/${token.data}`);
+  revalidatePath('/order/' + token.data);
   revalidatePath('/account');
   revalidatePath('/account/orders');
   revalidatePath('/merchant/orders');
-  redirect(`/order/${token.data}?confirmed=1`);
+  redirect('/order/' + token.data + '?confirmed=1');
+}
+
+function reconcileMessage(result: 'paid' | 'expired' | 'waiting' | 'not_applicable') {
+  if (result === 'paid') return '已核验到付款完成';
+  if (result === 'expired') return '已核验到收银台过期，订单已关闭并释放库存';
+  if (result === 'waiting') return '尚未核验到最终付款结果，订单仍待核对';
+  return '当前订单不是商家直收付款，或无法补查';
+}
+
+export async function merchantReconcileDirectPaymentAction(formData: FormData) {
+  const merchant = await requireMerchant();
+  const orderId = z.string().trim().min(1).safeParse(formData.get('orderId'));
+  if (!orderId.success) redirect('/merchant/orders');
+
+  let message = '';
+  let error = '';
+  try {
+    const result = await reconcileMerchantDirectPaymentForMerchant(orderId.data, merchant.merchantId);
+    message = reconcileMessage(result);
+    if (result === 'not_applicable') error = message;
+  } catch (e) {
+    logStripeSandboxError('merchant_direct_reconcile', e);
+    error = e instanceof Error ? e.message : '补查失败，请稍后再试';
+  }
+
+  revalidatePath('/merchant/orders/' + orderId.data);
+  revalidatePath('/merchant/orders');
+  const order = await getOrderById(orderId.data, merchant.merchantId);
+  if (order) revalidatePath('/order/' + order.publicToken);
+  const q = error
+    ? 'error=' + encodeURIComponent(error)
+    : 'reconciled=1&note=' + encodeURIComponent(message);
+  redirect('/merchant/orders/' + orderId.data + '?' + q);
+}
+
+export async function adminReconcileDirectPaymentAction(formData: FormData) {
+  await requireAdmin();
+  const orderId = z.string().trim().min(1).safeParse(formData.get('orderId'));
+  const token = z.string().trim().min(1).safeParse(formData.get('token'));
+  if (!orderId.success && !token.success) redirect('/ops');
+
+  let resolvedToken = token.success ? token.data : '';
+  let resolvedOrderId = orderId.success ? orderId.data : '';
+  if (!resolvedToken && resolvedOrderId) {
+    const { getDatabase, queryOne } = await import('@/lib/db');
+    const db = await getDatabase();
+    const row = queryOne(db, 'SELECT public_token FROM orders WHERE id = ? LIMIT 1', [resolvedOrderId]);
+    resolvedToken = row ? String(row.public_token) : '';
+  }
+  if (!resolvedOrderId && resolvedToken) {
+    const order = await getOrderByToken(resolvedToken);
+    resolvedOrderId = order?.id || '';
+  }
+  if (!resolvedOrderId || !resolvedToken) redirect('/ops');
+
+  let message = '';
+  let error = '';
+  try {
+    // mode is informational for UI; review handles both bound and unbound sessions.
+    void formData.get('mode');
+    const reviewed = await reviewMerchantDirectOrderForAdmin(resolvedOrderId);
+    if (!reviewed.ok) {
+      error = reviewed.error;
+    } else {
+      message = reviewed.message;
+      if (reviewed.result === 'not_applicable') error = reviewed.message;
+    }
+  } catch (e) {
+    logStripeSandboxError('admin_direct_reconcile', e);
+    error = e instanceof Error ? e.message : '补查失败，请稍后再试';
+  }
+
+  revalidatePath('/order/' + resolvedToken);
+  revalidatePath('/merchant/orders');
+  const q = error
+    ? 'error=' + encodeURIComponent(error)
+    : 'reconciled=1&note=' + encodeURIComponent(message);
+  redirect('/order/' + resolvedToken + '?' + q);
+}
+
+
+const refundRequestSchema = z.object({
+  orderId: z.string().trim().min(1),
+  token: z.string().trim().min(1),
+  amountCents: z.coerce.number().int().positive().optional(),
+  amountDollars: z.coerce.number().positive().optional(),
+  reason: z.string().trim().min(2, '请填写原因').max(500, '原因过长'),
+  kind: z.enum(['refund', 'return']).optional()
+});
+
+export async function applyDirectRefundRequestAction(formData: FormData) {
+  const buyer = await getCurrentBuyer();
+  const parsed = refundRequestSchema.safeParse({
+    orderId: formData.get('orderId'),
+    token: formData.get('token'),
+    amountCents: formData.get('amountCents') || undefined,
+    amountDollars: formData.get('amountDollars') || undefined,
+    reason: formData.get('reason'),
+    kind: formData.get('kind') || 'refund'
+  });
+  if (!parsed.success) {
+    const token = String(formData.get('token') || '');
+    redirect('/order/' + token + '?error=' + encodeURIComponent(parsed.error.issues[0]?.message || '请检查售后信息'));
+  }
+
+  const amountCents = parsed.data.amountCents
+    ?? Math.round((parsed.data.amountDollars || 0) * 100);
+  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
+    redirect('/order/' + parsed.data.token + '?error=' + encodeURIComponent('请填写有效退款金额'));
+  }
+
+  const result = await applyDirectRefundRequest({
+    orderId: parsed.data.orderId,
+    amountCents,
+    reason: parsed.data.reason,
+    kind: parsed.data.kind || 'refund',
+    token: parsed.data.token,
+    buyerId: buyer?.id || null
+  });
+  if (!result.ok) {
+    redirect('/order/' + parsed.data.token + '?error=' + encodeURIComponent(result.error));
+  }
+  revalidatePath('/order/' + parsed.data.token);
+  revalidatePath('/merchant/orders/' + parsed.data.orderId);
+  revalidatePath('/merchant/notifications');
+  redirect('/order/' + parsed.data.token + '?aftersale=1');
+}
+
+const decideSchema = z.object({
+  requestId: z.string().trim().min(1),
+  orderId: z.string().trim().min(1),
+  approve: z.enum(['1', '0']),
+  reason: z.string().trim().max(500).optional()
+});
+
+export async function merchantDecideAfterSaleAction(formData: FormData) {
+  const merchant = await requireMerchant();
+  const parsed = decideSchema.safeParse({
+    requestId: formData.get('requestId'),
+    orderId: formData.get('orderId'),
+    approve: formData.get('approve'),
+    reason: formData.get('reason') || undefined
+  });
+  if (!parsed.success) {
+    redirect('/merchant/orders/' + String(formData.get('orderId') || '') + '?error=' + encodeURIComponent(parsed.error.issues[0]?.message || '请检查处理信息'));
+  }
+  const result = await decideDirectAfterSale({
+    requestId: parsed.data.requestId,
+    approve: parsed.data.approve === '1',
+    reason: parsed.data.reason,
+    actor: { role: 'merchant', id: merchant.userId || merchant.merchantId, merchantId: merchant.merchantId }
+  });
+  if (!result.ok) {
+    redirect('/merchant/orders/' + parsed.data.orderId + '?error=' + encodeURIComponent(result.error));
+  }
+  const order = await getOrderById(parsed.data.orderId, merchant.merchantId);
+  revalidatePath('/merchant/orders/' + parsed.data.orderId);
+  if (order) revalidatePath('/order/' + order.publicToken);
+  redirect('/merchant/orders/' + parsed.data.orderId + '?aftersale=1');
+}
+
+export async function adminDecideAfterSaleAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const parsed = decideSchema.safeParse({
+    requestId: formData.get('requestId'),
+    orderId: formData.get('orderId'),
+    approve: formData.get('approve'),
+    reason: formData.get('reason') || undefined
+  });
+  const token = String(formData.get('token') || '');
+  if (!parsed.success) {
+    redirect('/order/' + token + '?error=' + encodeURIComponent(parsed.error.issues[0]?.message || '请检查处理信息'));
+  }
+  const result = await decideDirectAfterSale({
+    requestId: parsed.data.requestId,
+    approve: parsed.data.approve === '1',
+    reason: parsed.data.reason,
+    actor: { role: 'admin', id: admin.id }
+  });
+  if (!result.ok) {
+    redirect('/order/' + token + '?error=' + encodeURIComponent(result.error));
+  }
+  revalidatePath('/order/' + token);
+  revalidatePath('/merchant/orders/' + parsed.data.orderId);
+  redirect('/order/' + token + '?aftersale=1');
+}
+
+export async function merchantRefreshDirectRefundAction(formData: FormData) {
+  const merchant = await requireMerchant();
+  const orderId = z.string().trim().min(1).safeParse(formData.get('orderId'));
+  if (!orderId.success) redirect('/merchant/orders');
+  const result = await refreshMerchantDirectRefundForMerchant(orderId.data, merchant.merchantId);
+  revalidatePath('/merchant/orders/' + orderId.data);
+  const order = await getOrderById(orderId.data, merchant.merchantId);
+  if (order) revalidatePath('/order/' + order.publicToken);
+  if (!result.ok) {
+    redirect('/merchant/orders/' + orderId.data + '?error=' + encodeURIComponent(result.error));
+  }
+  const note =
+    result.result === 'refunded' ? '已从 Stripe 确认全额退款'
+      : result.result === 'partial' ? '已从 Stripe 读回部分退款'
+        : result.result === 'pending_fee' ? '退款无新增；手续费仍待核对'
+          : 'Stripe 暂无退款记录';
+  redirect('/merchant/orders/' + orderId.data + '?reconciled=1&note=' + encodeURIComponent(note));
+}
+
+export async function adminRefreshDirectRefundAction(formData: FormData) {
+  await requireAdmin();
+  const orderId = z.string().trim().min(1).safeParse(formData.get('orderId'));
+  const token = z.string().trim().min(1).safeParse(formData.get('token'));
+  if (!orderId.success || !token.success) redirect('/ops');
+  const result = await refreshMerchantDirectRefundForAdmin(orderId.data);
+  revalidatePath('/order/' + token.data);
+  if (!result.ok) {
+    redirect('/order/' + token.data + '?error=' + encodeURIComponent(result.error));
+  }
+  const note =
+    result.result === 'refunded' ? '已从 Stripe 确认全额退款'
+      : result.result === 'partial' ? '已从 Stripe 读回部分退款'
+        : result.result === 'pending_fee' ? '退款无新增；手续费仍待核对'
+          : 'Stripe 暂无退款记录';
+  redirect('/order/' + token.data + '?reconciled=1&note=' + encodeURIComponent(note));
+}
+
+export async function updateShippingAction(formData: FormData) {
+  const merchant = await requireMerchant();
+  const parsed = shippingSchema.safeParse({
+    orderId: formData.get('orderId'),
+    carrier: formData.get('carrier'),
+    trackingNumber: formData.get('trackingNumber')
+  });
+  if (!parsed.success) {
+    redirect('/merchant/orders/' + String(formData.get('orderId') || '') + '?error=' + encodeURIComponent(parsed.error.issues[0]?.message || '请检查物流信息'));
+  }
+  const result = await updateDirectOrderShipping({
+    ...parsed.data,
+    merchantId: merchant.merchantId
+  });
+  if (!result.ok) {
+    redirect('/merchant/orders/' + parsed.data.orderId + '?error=' + encodeURIComponent(result.error));
+  }
+  revalidatePath('/merchant/orders/' + parsed.data.orderId);
+  const order = await getOrderById(parsed.data.orderId, merchant.merchantId);
+  if (order) revalidatePath('/order/' + order.publicToken);
+  redirect('/merchant/orders/' + parsed.data.orderId + '?shipped=1');
 }

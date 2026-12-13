@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import initSqlJs, { type Database } from 'sql.js';
 export type { Database } from 'sql.js';
 import { hashPassword } from './password';
-import { normalizeChinaPhone } from './phone';
+import { normalizeChinaPhone, normalizeContactPhone } from './phone';
 import { isSandboxCheckoutEnabled } from './stripe-sandbox-checkout-config';
 import { initializeSandboxCheckout } from './stripe-sandbox-checkout-schema';
 import { initializePlatformPayments } from './platform-payments-schema';
@@ -608,12 +608,21 @@ async function createDatabase() {
         pending_count INTEGER NOT NULL,
         disabled_reason TEXT,
         synced_at TEXT NOT NULL,
-        card_payments_active INTEGER
+        card_payments_active INTEGER,
+        due_items TEXT,
+        pending_items TEXT
       );
     `);
     const onboardingColumns = database.exec('PRAGMA table_info(stripe_sandbox_onboarding_status)')[0]?.values || [];
-    if (!onboardingColumns.some(column => column[1] === 'card_payments_active')) {
+    const onboardingColumnNames = new Set(onboardingColumns.map(column => String(column[1])));
+    if (!onboardingColumnNames.has('card_payments_active')) {
       database.run('ALTER TABLE stripe_sandbox_onboarding_status ADD COLUMN card_payments_active INTEGER');
+    }
+    if (!onboardingColumnNames.has('due_items')) {
+      database.run('ALTER TABLE stripe_sandbox_onboarding_status ADD COLUMN due_items TEXT');
+    }
+    if (!onboardingColumnNames.has('pending_items')) {
+      database.run('ALTER TABLE stripe_sandbox_onboarding_status ADD COLUMN pending_items TEXT');
     }
   }
 
@@ -867,12 +876,13 @@ async function createDatabase() {
   }
 
   database.run('CREATE INDEX IF NOT EXISTS orders_customer_phone_idx ON orders (customer_phone_e164, created_at DESC)');
+  database.run('CREATE INDEX IF NOT EXISTS orders_customer_email_idx ON orders (customer_email COLLATE NOCASE, created_at DESC)');
 
   const ordersMissingNormalizedPhone = queryAll(database, `
     SELECT id, customer_phone FROM orders WHERE customer_phone_e164 IS NULL
   `);
   for (const order of ordersMissingNormalizedPhone) {
-    const phone = normalizeChinaPhone(String(order.customer_phone || ''));
+    const phone = normalizeContactPhone(String(order.customer_phone || '')) || normalizeChinaPhone(String(order.customer_phone || ''));
     if (phone) {
       database.run('UPDATE orders SET customer_phone_e164 = ? WHERE id = ?', [phone, String(order.id)]);
     }
@@ -951,11 +961,33 @@ async function createDatabase() {
   return database;
 }
 
-export function getDatabase() {
+function ensureSandboxOnboardingItemColumns(database: Database) {
+  if (process.env.MORROW_STRIPE_SANDBOX !== '1') return;
+  const tables = database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stripe_sandbox_onboarding_status'")[0]?.values || [];
+  if (!tables.length) return;
+  const onboardingColumns = database.exec('PRAGMA table_info(stripe_sandbox_onboarding_status)')[0]?.values || [];
+  const onboardingColumnNames = new Set(onboardingColumns.map(column => String(column[1])));
+  let changed = false;
+  if (!onboardingColumnNames.has('due_items')) {
+    database.run('ALTER TABLE stripe_sandbox_onboarding_status ADD COLUMN due_items TEXT');
+    changed = true;
+  }
+  if (!onboardingColumnNames.has('pending_items')) {
+    database.run('ALTER TABLE stripe_sandbox_onboarding_status ADD COLUMN pending_items TEXT');
+    changed = true;
+  }
+  if (changed) persistDatabase(database);
+}
+
+export async function getDatabase() {
   if (!globalForDatabase.morrowDatabasePromise) {
     globalForDatabase.morrowDatabasePromise = createDatabase();
   }
-  return globalForDatabase.morrowDatabasePromise;
+  const database = await globalForDatabase.morrowDatabasePromise;
+  // Dev servers keep the opened sql.js database on globalThis across hot reloads.
+  // A process started before these columns existed would otherwise query them and fail.
+  ensureSandboxOnboardingItemColumns(database);
+  return database;
 }
 
 export function queryAll(

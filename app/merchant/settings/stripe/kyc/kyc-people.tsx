@@ -1,17 +1,16 @@
 'use client';
 
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { type ReactNode, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { ConfirmSubmitButton } from '@/app/confirm-submit-button';
 import { DateInput } from '@/app/date-input';
-import { FormSelect } from '@/app/form-select';
 import {
   addKycPersonAction,
   deleteKycPersonAction,
   updateKycPersonAction
 } from '@/app/actions/kyc';
 import type { KycPerson, KycPersonRole } from '@/lib/kyc';
+import { Button, Checkbox, EmptyState, FieldLabel, Input, Modal, Select, Textarea } from '@/components/morrow-ui';
 
 const KYC_ROLE_LABELS: Record<KycPersonRole, string> = {
   representative: '法定代表人',
@@ -25,9 +24,9 @@ const roleOptions = (Object.entries(KYC_ROLE_LABELS) as Array<[KycPersonRole, st
 function PendingSubmitButton({ children }: { children: ReactNode }) {
   const { pending } = useFormStatus();
   return (
-    <button className="template-confirm-primary" type="submit" disabled={pending}>
+    <Button variant="primary" type="submit" loading={pending} disabled={pending}>
       {pending ? '保存中…' : children}
-    </button>
+    </Button>
   );
 }
 
@@ -40,118 +39,103 @@ function PersonEditor({
   editable: boolean;
   onClose: () => void;
 }) {
-  const dialogRef = useRef<HTMLElement>(null);
-  const titleId = useId();
-  const descriptionId = useId();
-
-  useEffect(() => {
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    const focusFrame = window.requestAnimationFrame(() => {
-      dialogRef.current?.querySelector<HTMLElement>('input, textarea, .form-select-trigger')?.focus();
-    });
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose();
-    }
-
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.cancelAnimationFrame(focusFrame);
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKeyDown);
-      previousFocus?.focus();
-    };
-  }, [onClose]);
-
-  return createPortal(
-    <div
-      className="template-confirm-overlay"
-      onClick={event => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section
-        ref={dialogRef}
-        className="template-confirm-dialog kyc-person-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-      >
-        <div className="kyc-dialog-heading">
-          <div>
-            <p className="eyebrow">Identity & ownership</p>
-            <h2 id={titleId}>{person ? '编辑人员信息' : '新增人员'}</h2>
-          </div>
-          <button className="moderation-decision-close" type="button" aria-label="关闭弹窗" onClick={onClose}>×</button>
-        </div>
-        <p id={descriptionId} className="template-confirm-description">法定代表人和持股 25% 及以上的受益所有人都需要完整填写。</p>
+  return (
+    <Modal open onClose={onClose} title={person ? '编辑人员信息' : '新增人员'} size="lg">
+      <div className="mui-stack">
+        <p className="mui-muted" style={{ margin: 0 }}>法定代表人和持股 25% 及以上的受益所有人都需要完整填写。</p>
 
         <form
           key={person?.id || 'new-person'}
           action={person ? updateKycPersonAction : addKycPersonAction}
-          className="moderation-decision-form kyc-person-form"
+          className="mui-stack"
           onSubmit={onClose}
         >
           {person ? <input type="hidden" name="personId" value={person.id} /> : null}
-          <div className="field-grid">
-            <label className="field">
-              <span>人员角色 *</span>
-              <FormSelect name="role" options={roleOptions} defaultValue={person?.role || 'representative'} disabled={!editable} placeholder="请选择人员角色" />
-            </label>
-            <label className="field">
-              <span>姓名 *</span>
-              <input name="name" defaultValue={person?.name || ''} maxLength={120} required disabled={!editable} autoComplete="name" placeholder="请输入证件上的完整姓名" />
-            </label>
-            <label className="field">
-              <span>出生日期 *</span>
+          <div className="mui-field-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+            <Select
+              name="role"
+              label="人员角色 *"
+              options={roleOptions}
+              defaultValue={person?.role || 'representative'}
+              disabled={!editable}
+              placeholder="请选择人员角色"
+            />
+            <Input
+              name="name"
+              label="姓名 *"
+              defaultValue={person?.name || ''}
+              maxLength={120}
+              required
+              disabled={!editable}
+              autoComplete="name"
+              placeholder="请输入证件上的完整姓名"
+            />
+            <label className="mui-field">
+              <FieldLabel>出生日期 *</FieldLabel>
               <DateInput name="dateOfBirth" defaultValue={person?.dateOfBirth || ''} disabled={!editable} placeholder="请选择出生日期" />
             </label>
-            <label className="field">
-              <span>职位</span>
-              <input name="title" defaultValue={person?.title || ''} maxLength={500} disabled={!editable} placeholder="例如：CEO、Manager" />
-            </label>
-            <label className="field">
-              <span>国籍 *</span>
-              <input name="nationality" defaultValue={person?.nationality || ''} maxLength={100} required disabled={!editable} placeholder="例如：美国" />
-            </label>
-            <label className="field">
-              <span>居住国家 / 地区 *</span>
-              <input name="residenceCountry" defaultValue={person?.residenceCountry || ''} maxLength={100} required disabled={!editable} placeholder="例如：美国" />
-            </label>
+            <Input
+              name="title"
+              label="职位"
+              defaultValue={person?.title || ''}
+              maxLength={500}
+              disabled={!editable}
+              placeholder="例如：CEO、Manager"
+            />
+            <Input
+              name="nationality"
+              label="国籍 *"
+              defaultValue={person?.nationality || ''}
+              maxLength={100}
+              required
+              disabled={!editable}
+              placeholder="例如：美国"
+            />
+            <Input
+              name="residenceCountry"
+              label="居住国家 / 地区 *"
+              defaultValue={person?.residenceCountry || ''}
+              maxLength={100}
+              required
+              disabled={!editable}
+              placeholder="例如：美国"
+            />
           </div>
-          <label className="field">
-            <span>居住地址 *</span>
-            <textarea name="residentialAddress" defaultValue={person?.residentialAddress || ''} maxLength={500} rows={3} required disabled={!editable} placeholder="街道、城市、州 / 省、邮编" />
-          </label>
+          <Textarea
+            name="residentialAddress"
+            label="居住地址 *"
+            defaultValue={person?.residentialAddress || ''}
+            maxLength={500}
+            rows={3}
+            required
+            disabled={!editable}
+            placeholder="街道、城市、州 / 省、邮编"
+          />
+          <Input
+            type="number"
+            name="ownershipPercentage"
+            label="持股比例 (%)"
+            hint="如果选择“受益所有人”，该项必须大于 0。"
+            defaultValue={person?.ownershipPercentage ?? ''}
+            min={0}
+            max={100}
+            step={0.01}
+            disabled={!editable}
+            placeholder="受益所有人必填"
+          />
 
-          <label className="field">
-            <span>持股比例 (%)</span>
-            <input type="number" name="ownershipPercentage" defaultValue={person?.ownershipPercentage ?? ''} min="0" max="100" step="0.01" disabled={!editable} placeholder="受益所有人必填" />
-            <small>如果选择“受益所有人”，该项必须大于 0。</small>
-          </label>
-
-          <div className="kyc-checkbox-stack">
-            <label className="checkbox-field">
-              <input type="checkbox" name="isPep" value="1" defaultChecked={person?.isPep || false} disabled={!editable} />
-              <span>该人员是政治公众人物（PEP）</span>
-            </label>
-            <label className="checkbox-field">
-              <input type="checkbox" name="sanctionsDeclaration" value="1" defaultChecked={person?.sanctionsDeclaration || false} disabled={!editable} />
-              <span>该人员不在制裁名单中，且声明信息真实</span>
-            </label>
+          <div className="mui-stack">
+            <Checkbox name="isPep" value="1" defaultChecked={person?.isPep || false} disabled={!editable} label="该人员是政治公众人物（PEP）" />
+            <Checkbox name="sanctionsDeclaration" value="1" defaultChecked={person?.sanctionsDeclaration || false} disabled={!editable} label="该人员不在制裁名单中，且声明信息真实" />
           </div>
 
-          <div className="template-confirm-actions">
-            <button className="quiet-button" type="button" onClick={onClose}>取消</button>
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <Button variant="secondary" type="button" onClick={onClose}>取消</Button>
             <PendingSubmitButton>{person ? '保存人员' : '添加人员'}</PendingSubmitButton>
           </div>
         </form>
-      </section>
-    </div>,
-    document.body
+      </div>
+    </Modal>
   );
 }
 
@@ -165,40 +149,39 @@ export function KycPeopleManager({
   const [editor, setEditor] = useState<{ person: KycPerson | null } | null>(null);
 
   return (
-    <section className="settings-card kyc-section-card">
-      <div className="settings-card-head">
+    <section className="mui-panel">
+      <div className="mui-panel__head">
         <div>
-          <p className="eyebrow">People & ownership</p>
-          <h2>人员与受益所有人</h2>
-          <p>补充法定代表人、董事、高管和最终受益所有人信息。提交后平台会核验证件与声明。</p>
+          <h2 className="mui-identity__title">人员与受益所有人</h2>
+          <p className="mui-tiny">补充法定代表人、董事、高管和最终受益所有人。</p>
         </div>
         {editable ? (
-          <button className="primary-button" type="button" onClick={() => setEditor({ person: null })}>
+          <Button variant="primary" type="button" onClick={() => setEditor({ person: null })}>
             新增人员
-          </button>
+          </Button>
         ) : null}
       </div>
 
-      <div className="kyc-person-list">
+      <div className="mui-panel__body mui-stack">
         {people.map(person => (
-          <article className="kyc-person-card" key={person.id}>
-            <div className="kyc-person-main">
-              <div className="kyc-person-title">
-                <span className={`kyc-role-badge ${person.role}`}>{KYC_ROLE_LABELS[person.role]}</span>
-                <strong>{person.name}</strong>
-                {person.isPep ? <span className="kyc-mini-warning">PEP</span> : null}
+          <article className="mui-stack" key={person.id} style={{ borderBottom: '1px solid var(--border-default)', paddingBottom: 12 }}>
+            <div className="mui-stack">
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span className="mui-tiny">{KYC_ROLE_LABELS[person.role]}</span>
+                <strong className="mui-identity__title">{person.name}</strong>
+                {person.isPep ? <span className="mui-tiny">PEP</span> : null}
               </div>
-              <div className="kyc-person-meta">
-                <span>{person.nationality || '未填写国籍'} · {person.residenceCountry || '未填写居住国家'}</span>
-                {person.role === 'beneficial_owner' ? <span>持股 {person.ownershipPercentage ?? 0}%</span> : null}
-                <span>出生日期 {person.dateOfBirth || '未填写'}</span>
-                <span>制裁声明 {person.sanctionsDeclaration ? '已确认' : '未确认'}</span>
-              </div>
-              <p>{person.residentialAddress || '尚未填写居住地址'}</p>
+              <p className="mui-tiny">
+                {person.nationality || '未填写国籍'} · {person.residenceCountry || '未填写居住国家'}
+                {person.role === 'beneficial_owner' ? ` · 持股 ${person.ownershipPercentage ?? 0}%` : ''}
+                {' · '}出生日期 {person.dateOfBirth || '未填写'}
+                {' · '}制裁声明 {person.sanctionsDeclaration ? '已确认' : '未确认'}
+              </p>
+              <p className="mui-muted">{person.residentialAddress || '尚未填写居住地址'}</p>
             </div>
             {editable ? (
-              <div className="kyc-person-actions">
-                <button className="quiet-button" type="button" onClick={() => setEditor({ person })}>编辑</button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <Button variant="secondary" type="button" onClick={() => setEditor({ person })}>编辑</Button>
                 <form action={deleteKycPersonAction}>
                   <input type="hidden" name="personId" value={person.id} />
                   <ConfirmSubmitButton
@@ -217,10 +200,7 @@ export function KycPeopleManager({
           </article>
         ))}
         {people.length === 0 ? (
-          <div className="kyc-empty-state">
-            <strong>还没有人员信息</strong>
-            <p>至少需要一位法定代表人和一位受益所有人才能提交审核。</p>
-          </div>
+          <EmptyState title="还没有人员信息" description="至少需要一位法定代表人和一位受益所有人才能提交审核。" />
         ) : null}
       </div>
 

@@ -1,10 +1,8 @@
-import Link from 'next/link';
-import { adminLogoutAction } from '@/app/actions/admin-auth';
 import { getCurrentAdmin } from '@/lib/admin-auth';
 import { getPendingWithdrawalCount } from '@/lib/finance';
 import { getKycQueueCounts } from '@/lib/kyc';
 import { getModerationCounts } from '@/lib/product-moderation';
-import { OpsNav } from './ops-nav';
+import { OpsShell } from './ops-shell';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,17 +19,14 @@ export default async function OpsLayout({ children }: { children: React.ReactNod
   ]);
 
   return (
-    <div className="ops-shell">
-      <aside className="ops-sidebar">
-        <Link className="ops-brand" href="/ops"><span className="brand-mark">m</span><span>morrow <b>ops</b></span></Link>
-        <OpsNav
-          pendingCount={moderation.pending}
-          kycPendingCount={kyc.pendingReview}
-          withdrawalPendingCount={withdrawalPendingCount}
-        />
-        <div className="ops-account"><span>{admin.name}</span><small>{admin.email}</small><form action={adminLogoutAction}><button type="submit">退出</button></form></div>
-      </aside>
-      <div className="ops-main">{children}</div>
-    </div>
+    <OpsShell
+      adminName={admin.name}
+      adminEmail={admin.email}
+      pendingCount={moderation.pending}
+      kycPendingCount={kyc.pendingReview}
+      withdrawalPendingCount={withdrawalPendingCount}
+    >
+      {children}
+    </OpsShell>
   );
 }

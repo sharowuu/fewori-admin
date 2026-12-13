@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { PlatformFinancePanel } from '@/app/platform-finance-panel';
+import { FinanceOverviewPanels } from '@/app/ops/finance/finance-overview-panels';
+import { ButtonLink, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
   WITHDRAWAL_STATUS_LABELS,
@@ -9,8 +12,7 @@ import {
   listFinancialEvents,
   listWithdrawals
 } from '@/lib/finance';
-import { formatFinanceDate, formatFinanceMoney, WITHDRAWAL_STATUS_CLASS } from '@/lib/finance-ui';
-import { PlatformFinancePanel } from '@/app/platform-finance-panel';
+import { formatFinanceDate, formatFinanceMoney } from '@/lib/finance-ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +23,12 @@ const auditActionLabels: Record<string, string> = {
   withdrawal_pay: '确认模拟到账',
   withdrawal_fail: '标记处理失败'
 };
+
+function withdrawalTone(status: string) {
+  if (status === 'paid' || status === 'approved') return 'success' as const;
+  if (status === 'rejected' || status === 'cancelled' || status === 'failed') return 'error' as const;
+  return 'warning' as const;
+}
 
 export default async function OpsFinancePage() {
   await requireAdmin();
@@ -33,123 +41,109 @@ export default async function OpsFinancePage() {
     listFinanceAuditLogs(8)
   ]);
 
+  const eventsNode = (
+    <div className="mui-row-list">
+      {events.events.map(event => (
+        <div className="mui-row" key={event.id}>
+          <div>
+            <p className="mui-identity__title">{event.description}</p>
+            <p className="mui-identity__sub">
+              {event.merchantName}
+              {event.orderNumber ? ` · ${event.orderNumber}` : ''}
+              {event.withdrawalNumber ? ` · ${event.withdrawalNumber}` : ''}
+              {' · '}
+              {formatFinanceDate(event.occurredAt, true)}
+            </p>
+          </div>
+          <span className="mui-money">
+            {event.direction === 'debit' ? '−' : '+'}
+            {formatFinanceMoney(event.amountCents, event.currency)}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const withdrawalsNode = (
+    <div className="mui-row-list">
+      {withdrawals.withdrawals.map(withdrawal => (
+        <Link className="mui-row" href={`/ops/finance/withdrawals/${withdrawal.id}`} key={withdrawal.id}>
+          <div>
+            <p className="mui-identity__title">{withdrawal.withdrawalNumber}</p>
+            <p className="mui-identity__sub">{withdrawal.merchantName}</p>
+          </div>
+          <StatusBadge tone={withdrawalTone(withdrawal.status)}>
+            {WITHDRAWAL_STATUS_LABELS[withdrawal.status]}
+          </StatusBadge>
+          <span className="mui-money">{formatFinanceMoney(withdrawal.amountCents, withdrawal.currency)}</span>
+        </Link>
+      ))}
+    </div>
+  );
+
+  const auditsNode = (
+    <div className="mui-row-list">
+      {auditLogs.map(log => (
+        <div className="mui-row" key={log.id}>
+          <div>
+            <p className="mui-identity__title">{auditActionLabels[log.action] || log.action}</p>
+            <p className="mui-identity__sub">{log.adminName} · {log.note || '未填写说明'}</p>
+          </div>
+          <span className="mui-tiny">{formatFinanceDate(log.createdAt, true)}</span>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
-    <main className="ops-page finance-ops-page">
-      <header className="ops-header">
-        <div>
-          <p className="eyebrow">Finance reconciliation</p>
-          <h1>财务对账</h1>
-          <p>查看 USD 沙箱平台代收、服务费及商家结算，以及独立的 CNY 模拟账。任何操作都不会发起真实银行打款。</p>
-        </div>
-        <div className="finance-page-actions">
-          <Link className="quiet-button" href="/ops/finance/transactions">查看资金流水</Link>
-          <Link className="primary-button" href="/ops/finance/withdrawals">处理提现 <span>→</span></Link>
-        </div>
-      </header>
+    <>
+      <PageHeader
+        title="财务对账"
+        actions={
+          <>
+            <ButtonLink href="/ops/finance/transactions" variant="secondary">
+              查看资金流水
+            </ButtonLink>
+            <ButtonLink href="/ops/finance/withdrawals" variant="primary">
+              处理提现
+            </ButtonLink>
+          </>
+        }
+      />
 
       <PlatformFinancePanel admin />
-      <p className="platform-description">以下为 CNY 旧模拟账；USD 代收和结算单独列账。</p>
-      <section className="finance-kpis" aria-label="平台资金概览">
-        <div className="finance-kpi primary">
-          <span>累计成交额</span>
-          <strong>{formatFinanceMoney(summary.grossRevenueCents)}</strong>
-          <small>{summary.paidOrderCount} 笔已付款订单</small>
+
+      <details className="mui-collapse">
+        <summary>对账说明</summary>
+        <div className="mui-collapse__body">
+          <p>以下为 CNY 旧模拟账；USD 代收和结算单独列账。</p>
+          <p>订单收款、佣金、支付手续费、提现冻结 / 释放、提现到账都会写入不可修改的资金流水；管理员每次审核提现都会留下独立审计记录。</p>
         </div>
-        <div className="finance-kpi">
-          <span>平台佣金</span>
-          <strong>{formatFinanceMoney(summary.platformCommissionCents)}</strong>
-          <small>按订单总额 5% 计提</small>
-        </div>
-        <div className="finance-kpi">
-          <span>商家可提现余额</span>
-          <strong>{formatFinanceMoney(summary.availableToMerchantsCents)}</strong>
-          <small>已解冻且未被提现占用</small>
-        </div>
-        <div className="finance-kpi">
-          <span>待结算商家净额</span>
-          <strong>{formatFinanceMoney(summary.awaitingSettlementCents)}</strong>
-          <small>仍在确认收货 / 冻结期内</small>
-        </div>
+      </details>
+
+      
+      <p className="mui-muted" style={{ marginBottom: 16 }}><Link className="mui-link" href="/ops/finance/direct">USD 商家直收对账</Link>（含差异标记与 CSV 导出）</p>
+<section className="mui-metrics" aria-label="平台资金概览">
+        <MetricCard title="累计成交额" value={formatFinanceMoney(summary.grossRevenueCents)} />
+        <MetricCard title="平台佣金" value={formatFinanceMoney(summary.platformCommissionCents)} />
+        <MetricCard title="商家可提现余额" value={formatFinanceMoney(summary.availableToMerchantsCents)} />
+        <MetricCard title="待审核提现" value={pendingCount} />
       </section>
+      <p className="mui-muted" style={{ marginTop: -8, marginBottom: 16 }}>
+        提现队列：待审核 {queue.requested} · 已通过 {queue.approved} · 处理中 {queue.processing} · 已到账 {queue.paid} · 冻结中 {formatFinanceMoney(summary.heldWithdrawalCents)}
+      </p>
 
-      <section className="finance-metric-strip">
-        <div><span>商家累计净收入</span><strong>{formatFinanceMoney(summary.merchantNetCents)}</strong></div>
-        <div><span>提现冻结中</span><strong>{formatFinanceMoney(summary.heldWithdrawalCents)}</strong></div>
-        <div><span>已完成提现</span><strong>{formatFinanceMoney(summary.paidWithdrawalCents)}</strong></div>
-        <div><span>待审核提现</span><strong>{pendingCount} 笔</strong></div>
-      </section>
-
-      <section className="finance-info-banner">
-        <span aria-hidden="true">i</span>
-        <p><strong>对账口径</strong> 订单收款、佣金、支付手续费、提现冻结 / 释放、提现到账都会写入不可修改的资金流水；管理员每次审核提现都会留下独立审计记录。</p>
-      </section>
-
-      <section className="ops-stats finance-queue-stats" aria-label="提现处理队列">
-        <Link href="/ops/finance/withdrawals?status=requested"><span>待审核</span><strong>{queue.requested}</strong><small>需要管理员审核</small></Link>
-        <Link href="/ops/finance/withdrawals?status=approved"><span>已通过</span><strong>{queue.approved}</strong><small>等待标记处理</small></Link>
-        <Link href="/ops/finance/withdrawals?status=processing"><span>处理中</span><strong>{queue.processing}</strong><small>等待模拟成功或失败</small></Link>
-        <Link href="/ops/finance/withdrawals?status=paid"><span>已到账</span><strong>{queue.paid}</strong><small>已完成模拟打款</small></Link>
-      </section>
-
-      <div className="finance-grid finance-ops-grid">
-        <section className="product-panel finance-panel">
-          <div className="panel-head">
-            <div className="tabs"><span className="tab active">最近资金流水 <b>{events.events.length}</b></span></div>
-            <Link href="/ops/finance/transactions">全部流水 →</Link>
-          </div>
-          <div className="finance-event-list">
-            {events.events.map(event => (
-              <div className="finance-event-row" key={event.id}>
-                <span className={`finance-event-mark ${event.direction}`} aria-hidden="true" />
-                <div>
-                  <strong>{event.description}</strong>
-                  <span>{event.merchantName}{event.orderNumber ? ` · ${event.orderNumber}` : ''}{event.withdrawalNumber ? ` · ${event.withdrawalNumber}` : ''}</span>
-                  <small>{formatFinanceDate(event.occurredAt, true)} · {event.eventNumber}</small>
-                </div>
-                <b className={event.direction === 'debit' ? 'debit' : ''}>{formatFinanceMoney(event.amountCents, event.currency)}</b>
-              </div>
-            ))}
-            {events.events.length === 0 ? <div className="finance-empty compact"><strong>暂无资金流水</strong><p>订单收款后会自动生成。</p></div> : null}
-          </div>
-        </section>
-
-        <aside className="finance-side-stack">
-          <section className="product-panel finance-panel">
-            <div className="panel-head">
-              <div className="tabs"><span className="tab active">最近提现 <b>{withdrawals.total}</b></span></div>
-              <Link href="/ops/finance/withdrawals">全部 →</Link>
-            </div>
-            <div className="finance-withdrawal-list">
-              {withdrawals.withdrawals.map(withdrawal => (
-                <Link className="finance-withdrawal-row" href={`/ops/finance/withdrawals/${withdrawal.id}`} key={withdrawal.id}>
-                  <div>
-                    <strong>{withdrawal.withdrawalNumber}</strong>
-                    <span>{withdrawal.merchantName}</span>
-                  </div>
-                  <div className="finance-withdrawal-amount">
-                    <strong>{formatFinanceMoney(withdrawal.amountCents, withdrawal.currency)}</strong>
-                    <span className={`finance-status-pill ${WITHDRAWAL_STATUS_CLASS[withdrawal.status]}`}><i />{WITHDRAWAL_STATUS_LABELS[withdrawal.status]}</span>
-                  </div>
-                </Link>
-              ))}
-              {withdrawals.withdrawals.length === 0 ? <div className="finance-empty compact"><strong>还没有提现申请</strong><p>商家提交后会进入审核队列。</p></div> : null}
-            </div>
-          </section>
-
-          <section className="product-panel finance-panel">
-            <div className="panel-head"><div className="tabs"><span className="tab active">财务审计日志</span></div></div>
-            <div className="finance-audit-list">
-              {auditLogs.map(log => (
-                <div className="finance-audit-row" key={log.id}>
-                  <div><strong>{auditActionLabels[log.action] || log.action}</strong><span>{log.adminName} · {log.note || '未填写说明'}</span></div>
-                  <time>{formatFinanceDate(log.createdAt, true)}</time>
-                </div>
-              ))}
-              {auditLogs.length === 0 ? <div className="finance-empty compact"><strong>暂无财务审计记录</strong><p>管理员处理提现后会在这里留痕。</p></div> : null}
-            </div>
-          </section>
-        </aside>
-      </div>
-    </main>
+      <FinanceOverviewPanels
+        events={eventsNode}
+        withdrawals={withdrawalsNode}
+        audits={auditsNode}
+        eventCount={events.events.length}
+        withdrawalCount={withdrawals.total}
+        auditCount={auditLogs.length}
+        eventsEmpty={events.events.length === 0}
+        withdrawalsEmpty={withdrawals.withdrawals.length === 0}
+        auditsEmpty={auditLogs.length === 0}
+      />
+    </>
   );
 }

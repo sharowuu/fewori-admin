@@ -71,8 +71,8 @@ export function EmbeddedOnboarding({ publishableKey, connected }: { publishableK
   }, [open, publishableKey]);
 
   return <div className="stripe-onboarding-form">
-    {!open ? <button className="primary-button" type="button" onClick={() => { setError(''); setState('loading'); setOpen(true); }}>
-      {connected ? '继续 Stripe 嵌入式验证' : '开始 Stripe 嵌入式开户'} <span aria-hidden="true">→</span>
+    {!open ? <button className="mui-btn mui-btn--primary" type="button" onClick={() => { setError(''); setState('loading'); setOpen(true); }}>
+      {connected ? '去补充 Stripe 资料' : '开始 Stripe 嵌入式开户'} <span aria-hidden="true">→</span>
     </button> : <>
       <button className="quiet-button" type="button" onClick={() => setOpen(false)}>关闭 Stripe 表单</button>
       {state === 'loading' ? <p role="status">正在加载 Stripe 测试表单…</p> : null}

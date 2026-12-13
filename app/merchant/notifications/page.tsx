@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { markAllNotificationsReadAction, markNotificationReadAction } from '@/app/actions/products';
-import { MerchantSidebar } from '@/app/merchant/merchant-sidebar';
+import { MerchantShell } from '@/app/merchant/merchant-shell';
+import { EmptyState, PageHeader } from '@/components/morrow-ui';
 import { requireMerchant } from '@/lib/auth';
 import {
   getUnreadNotificationCount,
@@ -35,38 +36,6 @@ const notificationFilters = [
 
 type NotificationFilterValue = (typeof notificationFilters)[number]['value'];
 
-function notificationTone(notification: MerchantNotification) {
-  if (
-    notification.type === 'product_rejected'
-    || notification.type === 'product_blocked'
-    || notification.type === 'kyc_info_required'
-    || notification.type === 'kyc_rejected'
-    || notification.type === 'kyc_suspended'
-  ) return 'warning';
-  if (
-    notification.type === 'product_approved'
-    || notification.type === 'product_restored'
-    || notification.type === 'kyc_approved'
-    || notification.type === 'kyc_restored'
-  ) return 'success';
-  return 'neutral';
-}
-
-function notificationIcon(notification: MerchantNotification) {
-  if (notification.type === 'product_approved' || notification.type === 'kyc_approved') return '✓';
-  if (notification.type === 'product_restored' || notification.type === 'kyc_restored') return '↺';
-  if (
-    notification.type === 'product_rejected'
-    || notification.type === 'product_blocked'
-    || notification.type === 'kyc_info_required'
-    || notification.type === 'kyc_rejected'
-    || notification.type === 'kyc_suspended'
-  ) return '!';
-  if (notification.type === 'kyc_review_started') return '◷';
-  if (notification.type === 'kyc_submitted') return '↑';
-  return '·';
-}
-
 function matchesNotificationFilter(notification: MerchantNotification, filter: NotificationFilterValue) {
   if (filter === 'all') return true;
   if (filter === 'unread') return !notification.readAt;
@@ -79,25 +48,6 @@ function matchesNotificationFilter(notification: MerchantNotification, filter: N
   if (filter === 'kyc_required') return notification.type === 'kyc_info_required';
   if (filter === 'kyc_approved') return notification.type === 'kyc_approved' || notification.type === 'kyc_restored';
   return notification.type === 'kyc_suspended';
-}
-
-function NotificationContent({ notification }: { notification: MerchantNotification }) {
-  return (
-    <>
-      <span className={`notification-icon ${notificationTone(notification)}`} aria-hidden="true">
-        {notificationIcon(notification)}
-      </span>
-      <span className="notification-copy">
-        <span className="notification-title-row">
-          <strong>{notification.title}</strong>
-          {!notification.readAt ? <i>未读</i> : null}
-        </span>
-        <span>{notification.body}</span>
-        <time dateTime={notification.createdAt}>{dateFormatter.format(new Date(notification.createdAt))}</time>
-      </span>
-      <span className="notification-arrow" aria-hidden="true">→</span>
-    </>
-  );
 }
 
 export default async function MerchantNotificationsPage({
@@ -118,84 +68,76 @@ export default async function MerchantNotificationsPage({
     : `/merchant/notifications?filter=${activeFilter.value}`;
 
   return (
-    <div className="app-shell">
-      <MerchantSidebar
-        merchantName={merchant.name}
-        merchantEmail={merchant.email}
-        active="notifications"
-        notificationCount={unreadCount}
-      />
-
-      <main className="main">
-        <header className="page-header notification-page-header">
-          <div>
-            <p className="eyebrow">Merchant notifications</p>
-            <h1>通知</h1>
-            <p className="page-subtitle">查看商品审核、支付资质审核和平台处理通知。</p>
-          </div>
-          <div className="notification-page-actions">
+    <MerchantShell
+      merchantName={merchant.name}
+      merchantEmail={merchant.email}
+      active="notifications"
+      notificationCount={unreadCount}
+    >
+      <PageHeader
+        title="通知"
+        actions={
+          <>
             <NotificationFilter value={activeFilter.value} options={notificationFilters} />
             {unreadCount > 0 ? (
               <form action={markAllNotificationsReadAction}>
                 <input type="hidden" name="next" value={filterPath} />
-                <button className="quiet-button" type="submit">全部标记为已读</button>
+                <button className="mui-btn mui-btn--secondary" type="submit">全部标记为已读</button>
               </form>
             ) : null}
-          </div>
-        </header>
+          </>
+        }
+      />
 
-        <section className="notification-panel">
-          <div className="notification-panel-head">
-            <div>
-              <strong>审核与平台通知</strong>
-              <span>
-                {activeFilter.value === 'all'
-                  ? unreadCount > 0 ? `${unreadCount} 条未读` : '所有通知都已阅读'
-                  : `筛选结果 ${visibleNotifications.length} 条 · ${activeFilter.label}`}
-              </span>
+      <section className="mui-panel">
+        <div className="mui-panel__head">
+          <h2 className="mui-identity__title">审核与平台通知</h2>
+          <Link
+            className="mui-link"
+            href={activeFilter.value.startsWith('kyc_') || activeFilter.value === 'payment' ? '/merchant/settings/stripe/kyc' : '/merchant/products'}
+          >
+            {activeFilter.value.startsWith('kyc_') || activeFilter.value === 'payment' ? '查看支付资质' : '前往商品列表'}
+          </Link>
+        </div>
+        <div className="mui-scroll-list--table">
+          {visibleNotifications.length > 0 ? (
+            <div className="mui-row-list">
+              {visibleNotifications.map(notification => {
+                const destination = notification.link || '/merchant/notifications';
+                const body = (
+                  <>
+                    <div>
+                      <p className="mui-identity__title">
+                        {notification.title}
+                        {!notification.readAt ? <span className="mui-tiny"> · 未读</span> : null}
+                      </p>
+                      <p className="mui-identity__sub">{notification.body}</p>
+                      <p className="mui-tiny">{dateFormatter.format(new Date(notification.createdAt))}</p>
+                    </div>
+                  </>
+                );
+                return notification.readAt ? (
+                  <Link className="mui-row" href={destination} key={notification.id}>
+                    {body}
+                  </Link>
+                ) : (
+                  <form action={markNotificationReadAction} key={notification.id}>
+                    <input type="hidden" name="id" value={notification.id} />
+                    <input type="hidden" name="next" value={destination} />
+                    <button className="mui-row" type="submit" style={{ width: '100%', border: 0, background: 'transparent', textAlign: 'left' }}>
+                      {body}
+                    </button>
+                  </form>
+                );
+              })}
             </div>
-            <Link href={activeFilter.value.startsWith('kyc_') || activeFilter.value === 'payment' ? '/merchant/settings/stripe/kyc' : '/merchant/products'}>
-              {activeFilter.value.startsWith('kyc_') || activeFilter.value === 'payment' ? '查看支付资质' : '前往商品列表'}
-            </Link>
-          </div>
-
-          <div className="notification-list">
-            {visibleNotifications.map(notification => {
-              const destination = notification.link || '/merchant/notifications';
-              return notification.readAt ? (
-                <Link className="notification-row read" href={destination} key={notification.id}>
-                  <NotificationContent notification={notification} />
-                </Link>
-              ) : (
-                <form action={markNotificationReadAction} className="notification-form" key={notification.id}>
-                  <input type="hidden" name="id" value={notification.id} />
-                  <input type="hidden" name="next" value={destination} />
-                  <button className="notification-row unread" type="submit">
-                    <NotificationContent notification={notification} />
-                  </button>
-                </form>
-              );
-            })}
-            {notifications.length === 0 ? (
-              <div className="notification-empty">
-                <strong>暂时没有通知</strong>
-                <p>商品与支付资质审核结果、平台处理信息会显示在这里。</p>
-              </div>
-            ) : visibleNotifications.length === 0 ? (
-              <div className="notification-empty">
-                <strong>当前筛选下没有通知</strong>
-                <p>可以切换到其他筛选条件，或查看全部通知。</p>
-                <Link className="quiet-button" href="/merchant/notifications">查看全部通知</Link>
-              </div>
-            ) : null}
-          </div>
-        </section>
-
-        <footer className="footer">
-          <span>Morrow · Merchant notifications</span>
-          <span>当前商家：{merchant.name}</span>
-        </footer>
-      </main>
-    </div>
+          ) : notifications.length === 0 ? (
+            <EmptyState title="暂时没有通知" description="商品与支付资质审核结果会显示在这里。" />
+          ) : (
+            <EmptyState title="当前筛选下没有通知" description="可以切换到其他筛选条件。" />
+          )}
+        </div>
+      </section>
+    </MerchantShell>
   );
 }

@@ -1,16 +1,12 @@
 import Link from 'next/link';
-import { MerchantSidebar } from '@/app/merchant/merchant-sidebar';
+import { Package } from 'lucide-react';
+import { MerchantShell } from '@/app/merchant/merchant-shell';
+import { EmptyState, PageHeader, StatusBadge } from '@/components/morrow-ui';
 import { requireMerchant } from '@/lib/auth';
 import { listOrders, type Order } from '@/lib/orders';
 import { getUnreadNotificationCount } from '@/lib/product-moderation';
 
 export const dynamic = 'force-dynamic';
-
-const money = new Intl.NumberFormat('zh-CN', {
-  style: 'currency',
-  currency: 'CNY',
-  maximumFractionDigits: 2
-});
 
 const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
   month: 'short',
@@ -22,7 +18,7 @@ const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
 const orderFilters = [
   { value: 'all', label: '全部订单' },
   { value: 'awaiting_payment', label: '待付款' },
-  { value: 'unshipped', label: '未发货' },
+  { value: 'unshipped', label: '待发货' },
   { value: 'shipped', label: '已发货' },
   { value: 'completed', label: '已完成' },
   { value: 'closed', label: '已取消/退款' }
@@ -46,6 +42,15 @@ function orderActionLabel(order: Order) {
   return '查看详情';
 }
 
+function orderStatus(order: Order): { label: string; tone: 'success' | 'warning' | 'pending' | 'error' | 'neutral' | 'highlight' } {
+  if (order.confirmedAt) return { label: '已完成', tone: 'success' };
+  if (order.fulfillmentStatus === 'fulfilled') return { label: '已发货', tone: 'highlight' };
+  if (order.status === 'paid') return { label: '待发货', tone: 'warning' };
+  if (order.status === 'cancelled') return { label: '已取消', tone: 'neutral' };
+  if (order.status === 'refunded') return { label: '已退款', tone: 'error' };
+  return { label: '待付款', tone: 'pending' };
+}
+
 export default async function OrdersPage({
   searchParams
 }: {
@@ -56,105 +61,127 @@ export default async function OrdersPage({
     listOrders(merchant.merchantId),
     getUnreadNotificationCount(merchant.merchantId)
   ]);
-  const awaitingPayment = orders.filter(order => order.status === 'awaiting_payment').length;
-  const pendingShipment = orders.filter(order => order.status === 'paid' && order.fulfillmentStatus === 'unfulfilled').length;
-  const shippedOrders = orders.filter(order => order.status === 'paid' && order.fulfillmentStatus === 'fulfilled').length;
   const requestedFilter = Array.isArray(searchParams?.status) ? searchParams.status[0] : searchParams?.status;
   const activeFilter = orderFilters.find(filter => filter.value === requestedFilter) ?? orderFilters[0];
   const visibleOrders = orders.filter(order => matchesOrderFilter(order, activeFilter.value));
 
   return (
-    <div className="app-shell">
-      <MerchantSidebar
-        merchantName={merchant.name}
-        merchantEmail={merchant.email}
-        active="orders"
-        orderCount={orders.length}
-        notificationCount={notificationCount}
-      />
+    <MerchantShell
+      merchantName={merchant.name}
+      merchantEmail={merchant.email}
+      active="orders"
+      orderCount={orders.length}
+      notificationCount={notificationCount}
+    >
+      <PageHeader title="订单" />
 
-      <main className="main">
-        <header className="page-header">
-          <div>
-            <p className="eyebrow">Order desk</p>
-            <h1>订单</h1>
-            <p className="page-subtitle">处理模拟支付后的订单：填写物流公司和单号，标记已发货。</p>
+      <section className="mui-panel mui-panel--tabs">
+        <div className="mui-panel__head">
+          <div className="mui-tabs mui-tabs-scroll" role="tablist" aria-label="订单筛选">
+            {orderFilters.map(filter => {
+              const count = orders.filter(order => matchesOrderFilter(order, filter.value)).length;
+              const active = filter.value === activeFilter.value;
+              const href = filter.value === 'all' ? '/merchant/orders' : `/merchant/orders?status=${filter.value}`;
+              return (
+                <Link
+                  key={filter.value}
+                  className={['mui-tabs__tab', active ? 'mui-tabs__tab--active' : null].filter(Boolean).join(' ')}
+                  href={href}
+                  role="tab"
+                  aria-selected={active}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {filter.label}
+                  <span className="mui-tabs__count">{count}</span>
+                </Link>
+              );
+            })}
           </div>
-          <Link className="quiet-button" href="/merchant/products">浏览商品</Link>
-        </header>
+        </div>
 
-        <section className="stats" aria-label="订单统计">
-          <div className="stat"><span>全部订单</span><strong>{orders.length}</strong><small>本地创建的测试订单</small></div>
-          <div className="stat"><span>待付款</span><strong>{awaitingPayment}</strong><small>还没有完成模拟支付</small></div>
-          <div className="stat"><span>待发货</span><strong>{pendingShipment}</strong><small>已付款但尚未发货</small></div>
-          <div className="stat"><span>已发货</span><strong>{shippedOrders}</strong><small>已经填写物流信息</small></div>
-        </section>
-
-        <section className="product-panel">
-          <div className="panel-head">
-            <nav className="tabs" aria-label="订单筛选">
-              {orderFilters.map(filter => {
-                const count = orders.filter(order => matchesOrderFilter(order, filter.value)).length;
-                const active = filter.value === activeFilter.value;
-                const href = filter.value === 'all' ? '/merchant/orders' : `/merchant/orders?status=${filter.value}`;
-
-                return (
-                  <Link
-                    className={`tab${active ? ' active' : ''}`}
-                    href={href}
-                    key={filter.value}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    {filter.label} <b>{count}</b>
-                  </Link>
-                );
-              })}
-            </nav>
+        {orders.length === 0 ? (
+          <EmptyState
+            icon={Package}
+            title="还没有订单"
+            description="打开一个已发布商品页，点击“立即购买”并提交收货信息。"
+          />
+        ) : visibleOrders.length === 0 ? (
+          <EmptyState
+            title="当前筛选下没有订单"
+            description="换一个订单状态，或查看全部订单。"
+            action={
+              <Link className="mui-btn mui-btn--secondary" href="/merchant/orders">
+                查看全部订单
+              </Link>
+            }
+          />
+        ) : (
+          <div className="mui-data-table-wrap">
+            <table className="mui-data-table">
+              <thead>
+                <tr>
+                  <th>订单</th>
+                  <th>商品</th>
+                  <th>客户</th>
+                  <th className="mui-money">金额</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleOrders.map(order => {
+                  const status = orderStatus(order);
+                  return (
+                    <tr key={order.id}>
+                      <td>
+                        <p className="mui-identity__title">{order.orderNumber}</p>
+                        <time className="mui-tiny" dateTime={order.createdAt}>
+                          {dateFormatter.format(new Date(order.createdAt))}
+                        </time>
+                      </td>
+                      <td>
+                        <div className="mui-identity">
+                          <div className="mui-identity__media">
+                            {order.productImageUrl ? (
+                              <img src={order.productImageUrl} alt={order.productTitle} />
+                            ) : (
+                              order.productTitle.slice(0, 1)
+                            )}
+                          </div>
+                          <div>
+                            <p className="mui-identity__title">{order.productTitle}</p>
+                            <p className="mui-identity__sub">数量 {order.quantity}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <p className="mui-identity__title">{order.customerName}</p>
+                        <p className="mui-identity__sub">{order.customerEmail}</p>
+                      </td>
+                      <td className="mui-money">
+                        {new Intl.NumberFormat('zh-CN', {
+                          style: 'currency',
+                          currency: order.currency
+                        }).format(order.totalCents / 100)}
+                      </td>
+                      <td>
+                        <StatusBadge tone={status.tone}>
+                          {status.label}
+                        </StatusBadge>
+                      </td>
+                      <td>
+                        <Link className="mui-link" href={`/merchant/orders/${order.id}`}>
+                          {orderActionLabel(order)}
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-
-          {orders.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-art"><span /><span /><i>✦</i></div>
-              <p className="eyebrow">Waiting for orders</p>
-              <h2>还没有订单</h2>
-              <p>打开一个已发布商品页，点击“立即购买”并提交收货信息。</p>
-              <Link className="primary-button" href="/merchant/products">查看商品 <span>→</span></Link>
-            </div>
-          ) : visibleOrders.length === 0 ? (
-            <div className="empty-state filter-empty">
-              <p className="eyebrow">No matching orders</p>
-              <h2>当前筛选下没有订单</h2>
-              <p>换一个订单状态，或查看全部订单。</p>
-              <Link className="quiet-button" href="/merchant/orders">查看全部订单</Link>
-            </div>
-          ) : (
-            <>
-              <div className="table-head order-table-head" aria-hidden="true">
-                <span>订单</span><span>商品</span><span>客户</span><span>金额</span><span>状态</span><span>操作</span>
-              </div>
-              <div className="product-list">
-                {visibleOrders.map(order => (
-                  <article className="order-row" key={order.id}>
-                    <div className="order-number-cell">
-                      <strong>{order.orderNumber}</strong>
-                      <time dateTime={order.createdAt}>{dateFormatter.format(new Date(order.createdAt))}</time>
-                    </div>
-                    <div className="order-product-cell">
-                      {order.productImageUrl ? <img src={order.productImageUrl} alt={order.productTitle} /> : <div className="order-thumb-placeholder">{order.productTitle.slice(0, 1)}</div>}
-                      <span>{order.productTitle}<small>数量 {order.quantity}</small></span>
-                    </div>
-                    <div className="order-customer-cell"><strong>{order.customerName}</strong><span>{order.customerEmail}</span></div>
-                    <strong className="order-total-cell">{new Intl.NumberFormat('zh-CN',{style:'currency',currency:order.currency}).format(order.totalCents / 100)}</strong>
-                    <span className={`order-status ${order.confirmedAt ? 'completed' : order.fulfillmentStatus === 'fulfilled' ? 'shipped' : order.status === 'paid' ? 'paid' : ''}`}><i />{order.confirmedAt ? '已完成' : order.fulfillmentStatus === 'fulfilled' ? '已发货' : order.status === 'paid' ? '待发货' : order.status === 'cancelled' ? '已取消' : order.status === 'refunded' ? '已退款' : '待付款'}</span>
-                    <Link className="row-action" href={`/merchant/orders/${order.id}`}>{orderActionLabel(order)}</Link>
-                  </article>
-                ))}
-              </div>
-            </>
-          )}
-        </section>
-
-      </main>
-    </div>
+        )}
+      </section>
+    </MerchantShell>
   );
 }

@@ -6,6 +6,7 @@ import { getSandboxCheckoutOrder, getSandboxCheckoutOverview, inspectSandboxComm
 import { SANDBOX_CHECKOUT_PATH, SANDBOX_COMMISSION_PATH } from '@/lib/stripe-sandbox-checkout-config';
 import { checkoutErrorMessage } from '../copy';
 import styles from '../checkout.module.css';
+import { MorrowUi } from '@/components/morrow-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Morrow · 沙箱订单状态', robots: { index: false, follow: false }, referrer: 'no-referrer' };
@@ -36,6 +37,7 @@ export default async function SandboxOrderPage({ params, searchParams }: {
   const dollars = (cents: number) => `${(cents / 100).toFixed(2)} USD`;
 
   return (
+    <MorrowUi as="div">
     <main className={styles.main}>
       <nav className={styles.nav} aria-label="沙箱导航">
         <Link className={styles.brand} href={SANDBOX_CHECKOUT_PATH}>MORROW</Link>
@@ -84,5 +86,6 @@ export default async function SandboxOrderPage({ params, searchParams }: {
       </section>
       <p className={styles.support}>请勿输入真实银行卡。不进行退款、转账或提现。</p>
     </main>
+    </MorrowUi>
   );
 }

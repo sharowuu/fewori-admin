@@ -1,5 +1,6 @@
 'use client';
 
+import { Notice, Select, StatusBadge } from '@/components/morrow-ui';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -12,7 +13,6 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createProductAction, updateProductAction } from '@/app/actions/products';
-import { FormSelect } from '@/app/form-select';
 
 export type ProductShippingTemplate = {
   id: string;
@@ -40,6 +40,7 @@ export type ProductFormInitial = {
   imageUrl: string | null;
   shippingTemplateId: string | null;
   refundPolicyId: string | null;
+  shippingUsdCents?: number | null;
 };
 
 export type ProductKycGate = {
@@ -49,14 +50,18 @@ export type ProductKycGate = {
   href: string;
 };
 
-const money = new Intl.NumberFormat('zh-CN', {
-  style: 'currency',
-  currency: 'CNY',
-  maximumFractionDigits: 2
-});
+function moneyFormatter(currency: 'CNY' | 'USD') {
+  return new Intl.NumberFormat('zh-CN', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 2
+  });
+}
 
-function describeTemplate(template: ProductShippingTemplate | undefined) {
+function describeTemplate(template: ProductShippingTemplate | undefined, currency: 'CNY' | 'USD' = 'CNY') {
+  const money = moneyFormatter(currency);
   if (!template) return '请选择一个运费模板';
+  if (currency === 'USD') return '沙箱结账使用下方独立 USD 运费，不按人民币模板换算';
   if (template.rateType === 'free') return '本商品包邮';
   if (template.rateType === 'free_over') {
     return template.freeOverCents === null
@@ -73,7 +78,9 @@ function ProductPagePreview({
   stock,
   imageUrl,
   shippingTemplate,
-  refundPolicy
+  refundPolicy,
+  sandboxUsd,
+  shippingUsd
 }: {
   title: string;
   description: string;
@@ -82,12 +89,16 @@ function ProductPagePreview({
   imageUrl: string;
   shippingTemplate?: ProductShippingTemplate;
   refundPolicy?: ProductRefundPolicy;
+  sandboxUsd?: boolean;
+  shippingUsd?: string;
 }) {
+  const currency = sandboxUsd ? 'USD' : 'CNY';
+  const money = moneyFormatter(currency);
   const displayTitle = title.trim() || '商品名称';
   const displayDescription = description.trim() || '填写商品描述后，买家会在这里看到商品详情。';
   const parsedPrice = Number.parseFloat(price);
   const hasPrice = price.trim() !== '' && Number.isFinite(parsedPrice);
-  const previewPrice = hasPrice ? money.format(Math.max(0, parsedPrice)) : '¥—';
+  const previewPrice = hasPrice ? money.format(Math.max(0, parsedPrice)) : (sandboxUsd ? '$—' : '¥—');
   const parsedStock = stock.trim() === '' ? null : Number.parseInt(stock, 10);
   const stockCount = parsedStock === null || Number.isNaN(parsedStock) ? null : Math.max(0, parsedStock);
   const unavailable = stockCount === null || stockCount === 0;
@@ -96,7 +107,12 @@ function ProductPagePreview({
     : stockCount > 0
       ? `现货 · ${stockCount} 件`
       : '暂时缺货';
-  const shippingDescription = describeTemplate(shippingTemplate);
+  const parsedShippingUsd = Number.parseFloat(shippingUsd || '');
+  const shippingDescription = sandboxUsd
+    ? (shippingUsd && shippingUsd.trim() !== '' && Number.isFinite(parsedShippingUsd)
+      ? `USD 测试运费 ${money.format(Math.max(0, parsedShippingUsd))}`
+      : '请填写 USD 测试运费')
+    : describeTemplate(shippingTemplate);
   const policyTitle = refundPolicy?.title || '退款政策';
   const policyWindow = refundPolicy?.returnWindowDays === null || refundPolicy?.returnWindowDays === undefined
     ? '按商家政策处理'
@@ -123,56 +139,72 @@ function ProductPagePreview({
         </section>
 
         <section className="preview-product-copy">
-          <p className="preview-eyebrow">Morrow Studio · Product</p>
+          
           <h2>{displayTitle}</h2>
           <p className="preview-description">{displayDescription}</p>
 
           <div className="preview-price-line">
             <strong>{previewPrice}</strong>
-            <span>含税</span>
+            <span>{sandboxUsd ? 'USD 沙箱测试 · 无真实资金' : '含税'}</span>
           </div>
           <p className="preview-stock"><i className={stockCount === 0 ? 'empty' : ''} />{stockLabel}</p>
 
           <span className={`preview-buy-button${unavailable ? ' disabled' : ''}`}>
-            {stockCount === null ? '库存待填写' : stockCount === 0 ? '暂时缺货' : '立即购买'} <span>{unavailable ? '—' : '→'}</span>
+            {stockCount === null ? '库存待填写' : stockCount === 0 ? '暂时缺货' : '立即购买'}
           </span>
-          <p className="preview-checkout-note">无需注册即可下单。下单后可通过手机号查询订单。</p>
+          <p className="preview-checkout-note">无需注册即可下单。下单后可通过手机号或邮箱查询订单。</p>
 
-          <div className="preview-trust">
-            <div>
-              <span>01</span>
-              <strong>{shippingTemplate?.name || '运费模板'}</strong>
-              <p>{shippingDescription}</p>
+          <div className="mui-metrics mui-public-product__facts preview-product-facts" aria-label="配送与售后">
+            <div className="mui-panel">
+              <div className="mui-panel__body">
+                <span className="mui-tiny">配送</span>
+                <p className="mui-identity__title">{shippingTemplate?.name || '运费模板'}</p>
+                <p className="mui-muted">{shippingDescription}</p>
+              </div>
             </div>
-            <div>
-              <span>02</span>
-              <strong>{refundPolicy?.returnWindowDays === null || refundPolicy?.returnWindowDays === undefined ? '退款政策' : `${refundPolicy.returnWindowDays} 天退货`}</strong>
-              <p>{policyTitle}</p>
+            <div className="mui-panel">
+              <div className="mui-panel__body">
+                <span className="mui-tiny">售后</span>
+                <p className="mui-identity__title">
+                  {refundPolicy?.returnWindowDays === null || refundPolicy?.returnWindowDays === undefined
+                    ? '退款政策'
+                    : `${refundPolicy.returnWindowDays} 天退货`}
+                </p>
+                <p className="mui-muted">{policyTitle}</p>
+              </div>
             </div>
-            <div>
-              <span>03</span>
-              <strong>客服支持</strong>
-              <p>hello@morrow.example</p>
+            <div className="mui-panel">
+              <div className="mui-panel__body">
+                <span className="mui-tiny">客服</span>
+                <p className="mui-identity__title">客服支持</p>
+                <p className="mui-muted">hello@morrow.example</p>
+              </div>
             </div>
           </div>
 
-          <div className="preview-details">
-            <div className="preview-details-head"><span>商品信息</span><span>Details</span></div>
-            <p>{displayDescription}</p>
-          </div>
-
-          <div className="preview-policy-block">
-            <div className="preview-policy-head">
-              <span>{policyTitle}</span>
-              <span>{policyWindow}</span>
+          <section className="mui-panel">
+            <div className="mui-panel__head">
+              <h3 className="mui-identity__title">商品信息</h3>
             </div>
-            <p>{policyContent}</p>
-          </div>
+            <div className="mui-panel__body">
+              <p>{displayDescription}</p>
+            </div>
+          </section>
 
-          <div className="preview-policies">
-            <span>配送 · {shippingTemplate?.name || '运费模板'}</span>
-            <span>{shippingDescription}</span>
-          </div>
+          <section className="mui-panel">
+            <div className="mui-panel__head">
+              <h3 className="mui-identity__title">{policyTitle}</h3>
+              <span className="mui-tiny">{policyWindow}</span>
+            </div>
+            <div className="mui-panel__body">
+              <details className="mui-collapse">
+                <summary>查看政策全文</summary>
+                <div className="mui-collapse__body">
+                  <p>{policyContent}</p>
+                </div>
+              </details>
+            </div>
+          </section>
         </section>
       </div>
 
@@ -191,7 +223,8 @@ export function ProductForm({
   statusLabel,
   statusTone,
   reviewMessage,
-  kyc
+  kyc,
+  sandboxUsd = false
 }: {
   initial?: ProductFormInitial;
   shippingTemplates: ProductShippingTemplate[];
@@ -200,6 +233,7 @@ export function ProductForm({
   statusTone?: 'new' | 'draft' | 'pending_review' | 'rejected' | 'published' | 'offline' | 'blocked';
   reviewMessage?: string;
   kyc: ProductKycGate;
+  sandboxUsd?: boolean;
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -207,7 +241,10 @@ export function ProductForm({
   const [previewUrl, setPreviewUrl] = useState(initial?.imageUrl || '');
   const [title, setTitle] = useState(initial?.title || '');
   const [description, setDescription] = useState(initial?.description || '');
-  const [price, setPrice] = useState(initial ? (initial.priceCents / 100).toFixed(2) : '');
+  const [price, setPrice] = useState(initial && initial.priceCents > 0 ? (initial.priceCents / 100).toFixed(2) : '');
+  const [shippingUsd, setShippingUsd] = useState(
+    initial?.shippingUsdCents != null ? (initial.shippingUsdCents / 100).toFixed(2) : (sandboxUsd ? '0.00' : '')
+  );
   const [stock, setStock] = useState(initial ? String(initial.stock) : '');
   const [shippingTemplateId, setShippingTemplateId] = useState(
     initial?.shippingTemplateId || shippingTemplates.find(template => template.isDefault)?.id || shippingTemplates[0]?.id || ''
@@ -265,6 +302,18 @@ export function ProductForm({
       setError(`支付资质${kyc.statusLabel}，请先完成支付资质审核后再提交商品审核。`);
       return;
     }
+    if (sandboxUsd) {
+      const parsedPrice = Number.parseFloat(price);
+      const parsedShipping = Number.parseFloat(shippingUsd);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0.5 || parsedPrice > 10000) {
+        setError('请填写 0.50–10000 之间的 USD 售价');
+        return;
+      }
+      if (!Number.isFinite(parsedShipping) || parsedShipping < 0 || parsedShipping > 10000) {
+        setError('请填写 0–10000 之间的 USD 运费');
+        return;
+      }
+    }
 
     startTransition(async () => {
       const result = initial
@@ -288,29 +337,31 @@ export function ProductForm({
   return (
     <div className="product-editor-layout">
       <section className="product-editor-form-panel">
-        <div className="product-editor-panel-head">
-          <div>
-            <p className="eyebrow">{editing ? 'Product editor' : 'New product'}</p>
-            <h1>{editing ? '编辑商品' : '新建商品'}</h1>
-            <p>在左侧配置商品内容，右侧会同步展示买家最终看到的商品页。</p>
-          </div>
-          <span className={`product-editor-status ${displayedStatusTone}`}>
-            <i />{displayedStatusLabel}
-          </span>
+        <div style={{ marginBottom: 12 }}>
+          <StatusBadge tone={
+            displayedStatusTone === 'rejected' || displayedStatusTone === 'blocked'
+              ? 'error'
+              : displayedStatusTone === 'pending_review'
+                ? 'warning'
+                : displayedStatusTone === 'offline'
+                  ? 'neutral'
+                  : 'pending'
+          }>
+            {displayedStatusLabel}
+          </StatusBadge>
         </div>
 
         <form ref={formRef} className="product-form" onSubmit={handleSubmit}>
-          {initial ? <input type="hidden" name="productId" value={initial.id} /> : null}
-          {reviewMessage ? <div className="review-message-banner" role="status"><span>!</span><p>{reviewMessage}</p></div> : null}
+          {initial ? <input className="mui-input" type="hidden" name="productId" value={initial.id} /> : null}
+          {reviewMessage ? <Notice tone="warning" role="status"><p>{reviewMessage}</p></Notice> : null}
           {error ? <div className="form-error" role="alert">{error}</div> : null}
           {!kyc.approved ? (
-            <div className="notice-banner warning product-kyc-gate" role="status">
-              <span>!</span>
-              <p>
+            <Notice tone="warning" role="status" className="product-kyc-gate">
+<p>
                 <strong>支付资质{kyc.statusLabel}：</strong>{kyc.message}{' '}
-                <Link href={kyc.href}>去完成支付资质 →</Link>
+                <Link href={kyc.href}>去完成支付资质</Link>
               </p>
-            </div>
+</Notice>
           ) : null}
 
           <label className="image-upload-field">
@@ -338,9 +389,9 @@ export function ProductForm({
             </span>
           </label>
 
-          <label className="field">
+          <label className="mui-field">
             <span>商品名称</span>
-            <input
+            <input className="mui-input"
               name="title"
               type="text"
               maxLength={80}
@@ -353,9 +404,9 @@ export function ProductForm({
             <small>页面标题和商品列表都会使用这个名称。</small>
           </label>
 
-          <label className="field">
+          <label className="mui-field">
             <span>商品描述</span>
-            <textarea
+            <textarea className="mui-input"
               name="description"
               rows={6}
               maxLength={5000}
@@ -366,16 +417,17 @@ export function ProductForm({
             />
           </label>
 
-          <div className="field-grid">
-            <label className="field">
-              <span>售价</span>
+          <div className="field-grid mui-field-grid">
+            <label className="mui-field">
+              <span>{sandboxUsd ? '售价（USD）' : '售价'}</span>
               <div className="input-with-prefix">
-                <b>¥</b>
-                <input
+                <b>{sandboxUsd ? '$' : '¥'}</b>
+                <input className="mui-input"
                   name="price"
                   type="number"
                   inputMode="decimal"
-                  min="0.01"
+                  min={sandboxUsd ? '0.50' : '0.01'}
+                  max={sandboxUsd ? '10000' : undefined}
                   step="0.01"
                   required
                   value={price}
@@ -383,11 +435,33 @@ export function ProductForm({
                   placeholder="0.00"
                 />
               </div>
+              {sandboxUsd ? <small>沙箱直收美元售价，最低 0.50，最高 10000，不从人民币换算。</small> : null}
             </label>
-            <label className="field">
+            {sandboxUsd ? (
+              <label className="mui-field">
+                <span>运费（USD）</span>
+                <div className="input-with-prefix">
+                  <b>$</b>
+                  <input className="mui-input"
+                    name="shippingUsd"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    max="10000"
+                    step="0.01"
+                    required
+                    value={shippingUsd}
+                    onChange={event => setShippingUsd(event.target.value)}
+                    placeholder="0.00"
+                  />
+                </div>
+                <small>可以为 0，最高 10000。结账使用这笔独立 USD 运费。</small>
+              </label>
+            ) : null}
+            <label className="mui-field">
               <span>库存</span>
               <div className="input-with-suffix">
-                <input
+                <input className="mui-input"
                   name="stock"
                   type="number"
                   inputMode="numeric"
@@ -404,43 +478,39 @@ export function ProductForm({
           </div>
 
           <div className="shipping-choice-field">
-            <label className="field">
-              <span>运费模板</span>
-              <FormSelect
-                name="shippingTemplateId"
-                required
-                value={shippingTemplateId}
-                onChange={setShippingTemplateId}
-                options={shippingTemplates.map(template => ({
-                  value: template.id,
-                  label: `${template.name}${template.isDefault ? '（默认）' : ''}`
-                }))}
-              />
-            </label>
+            <Select
+              name="shippingTemplateId"
+              label="运费模板"
+              required
+              value={shippingTemplateId}
+              onChange={event => setShippingTemplateId(event.target.value)}
+              options={shippingTemplates.map(template => ({
+                value: template.id,
+                label: `${template.name}${template.isDefault ? '（默认）' : ''}`
+              }))}
+            />
             <div className="shipping-choice-summary">
               <div>
                 <span>买家看到的配送规则</span>
-                <strong>{describeTemplate(selectedTemplate)}</strong>
+                <strong>{describeTemplate(selectedTemplate, sandboxUsd ? 'USD' : 'CNY')}</strong>
               </div>
               <Link href="/merchant/settings/shipping" target="_blank">管理运费模板</Link>
             </div>
           </div>
 
           <div className="shipping-choice-field">
-            <label className="field">
-              <span>退款政策</span>
-              <FormSelect
-                name="refundPolicyId"
-                value={refundPolicyId}
-                onChange={setRefundPolicyId}
-                options={refundPolicies.length > 0
-                  ? refundPolicies.flatMap(policy => policy.id ? [{
-                      value: policy.id,
-                      label: `${policy.title}${policy.isDefault ? '（默认）' : ''}`
-                    }] : [])
-                  : [{ value: '', label: '安全默认文案（尚未配置具体政策）' }]}
-              />
-            </label>
+            <Select
+              name="refundPolicyId"
+              label="退款政策"
+              value={refundPolicyId}
+              onChange={event => setRefundPolicyId(event.target.value)}
+              options={refundPolicies.length > 0
+                ? refundPolicies.flatMap(policy => policy.id ? [{
+                    value: policy.id,
+                    label: `${policy.title}${policy.isDefault ? '（默认）' : ''}`
+                  }] : [])
+                : [{ value: '', label: '安全默认文案（尚未配置具体政策）' }]}
+            />
             <div className="shipping-choice-summary">
               <div>
                 <span>买家看到的售后政策</span>
@@ -454,15 +524,20 @@ export function ProductForm({
             </div>
           </div>
 
-          <div className="form-note">
-            <span className="note-dot" />
-            <p>{editing ? '不选择新图片时会保留当前封面。保存草稿不会送审；提交审核前必须已通过支付资质审核，送审后在管理员处理前不能继续修改。' : '商品和封面图会先保存为草稿。你可以继续编辑；支付资质审核通过后，才能提交平台人工审核。'}</p>
-          </div>
+          <p className="mui-tiny" style={{ marginBottom: 12 }}>
+            {sandboxUsd
+              ? (editing
+                ? '不选新图则保留封面。沙箱保存草稿也需填写 USD 售价和运费；提交审核需已通过支付资质。'
+                : '沙箱需直接填写 USD 售价和运费；支付资质通过后才能提交审核。')
+              : (editing
+                ? '不选新图则保留封面。保存草稿不送审；提交审核需已通过支付资质。'
+                : '先保存为草稿；支付资质通过后才能提交审核。')}
+          </p>
 
           <div className="form-actions product-review-actions">
-            <button className="quiet-button product-review-cancel" type="button" onClick={() => router.push('/merchant/products')} disabled={isPending}>取消</button>
+            <button className="mui-btn mui-btn--secondary product-review-cancel" type="button" onClick={() => router.push('/merchant/products')} disabled={isPending}>取消</button>
             <div className="product-review-submit-group">
-              <button className="quiet-button product-review-save-draft" type="submit" name="intent" value="draft" disabled={isPending}>
+              <button className="mui-btn mui-btn--secondary product-review-save-draft" type="submit" name="intent" value="draft" disabled={isPending}>
                 {isPending ? '正在保存…' : '保存草稿'}
               </button>
               <span
@@ -472,13 +547,13 @@ export function ProductForm({
                 aria-describedby={!kyc.approved ? submitReviewTooltipId : undefined}
               >
                 <button
-                  className="primary-button product-review-submit"
+                  className="mui-btn mui-btn--primary product-review-submit"
                   type="submit"
                   name="intent"
                   value="submit"
                   disabled={isPending || !kyc.approved}
                 >
-                  {isPending ? '处理中…' : '保存并提交审核'} <span>→</span>
+                  {isPending ? '处理中…' : '保存并提交审核'}
                 </button>
                 {!kyc.approved ? (
                   <span id={submitReviewTooltipId} className="submit-review-tooltip-text" role="tooltip">
@@ -505,6 +580,8 @@ export function ProductForm({
             imageUrl={previewUrl}
             shippingTemplate={selectedTemplate}
             refundPolicy={selectedRefundPolicy}
+            sandboxUsd={sandboxUsd}
+            shippingUsd={shippingUsd}
           />
         </div>
       </aside>

@@ -1,7 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { type ReactNode, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import {
   approveWithdrawalAction,
@@ -11,6 +10,7 @@ import {
   rejectWithdrawalAction
 } from '@/app/ops/finance-actions';
 import type { WithdrawalStatus } from '@/lib/finance';
+import { Button, Modal, Textarea } from '@/components/morrow-ui';
 
 type WithdrawalAction = 'approve' | 'reject' | 'process' | 'pay' | 'fail';
 
@@ -23,18 +23,13 @@ function PendingSubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      className={danger ? 'template-confirm-danger' : 'template-confirm-primary'}
-      type="submit"
-      disabled={pending}
-    >
+    <Button variant={danger ? 'danger' : 'primary'} type="submit" loading={pending} disabled={pending}>
       {pending ? '处理中…' : children}
-    </button>
+    </Button>
   );
 }
 
 const actionCopy: Record<WithdrawalAction, {
-  eyebrow: string;
   title: string;
   description: string;
   submit: string;
@@ -46,7 +41,6 @@ const actionCopy: Record<WithdrawalAction, {
   className: string;
 }> = {
   approve: {
-    eyebrow: 'Approve withdrawal',
     title: '通过这笔提现申请？',
     description: '通过后商家端会看到审核结果，冻结金额继续保留。下一步需要管理员标记为“处理中”。',
     submit: '确认通过',
@@ -58,7 +52,6 @@ const actionCopy: Record<WithdrawalAction, {
     className: 'approve'
   },
   reject: {
-    eyebrow: 'Reject withdrawal',
     title: '驳回这笔提现申请？',
     description: '驳回后冻结金额会立即释放回商家可提现余额，并通知商家。原因会展示给商家。',
     submit: '确认驳回',
@@ -70,7 +63,6 @@ const actionCopy: Record<WithdrawalAction, {
     className: 'reject'
   },
   process: {
-    eyebrow: 'Start processing',
     title: '标记为处理中？',
     description: '标记后资金仍保持冻结，等待下一步确认模拟成功或处理失败。',
     submit: '标记处理中',
@@ -82,7 +74,6 @@ const actionCopy: Record<WithdrawalAction, {
     className: 'process'
   },
   pay: {
-    eyebrow: 'Confirm payout',
     title: '确认模拟到账？',
     description: '确认后会产生一笔提现到账流水，商家状态变为“已到账”。当前仅模拟，不会真的向银行卡打款。',
     submit: '确认模拟到账',
@@ -94,7 +85,6 @@ const actionCopy: Record<WithdrawalAction, {
     className: 'pay'
   },
   fail: {
-    eyebrow: 'Mark failed',
     title: '标记为处理失败？',
     description: '失败后冻结金额会释放回商家可提现余额，并通知商家。原因会展示给商家。',
     submit: '确认处理失败',
@@ -123,33 +113,7 @@ export function WithdrawalActionBar({
   status: WithdrawalStatus;
 }) {
   const [activeAction, setActiveAction] = useState<WithdrawalAction | null>(null);
-  const dialogRef = useRef<HTMLElement>(null);
-  const titleId = useId();
-  const descriptionId = useId();
   const availableActions = actionForStatus[status] || [];
-
-  useEffect(() => {
-    if (!activeAction) return;
-
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    const focusFrame = window.requestAnimationFrame(() => {
-      dialogRef.current?.querySelector<HTMLElement>('textarea, .template-confirm-primary, .template-confirm-danger')?.focus();
-    });
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setActiveAction(null);
-    }
-
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.cancelAnimationFrame(focusFrame);
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKeyDown);
-      previousFocus?.focus();
-    };
-  }, [activeAction]);
 
   function closeAfterSubmit() {
     setActiveAction(null);
@@ -191,62 +155,34 @@ export function WithdrawalActionBar({
         </div>
       </div>
 
-      {activeAction && copy ? createPortal(
-        <div
-          className="template-confirm-overlay"
-          onClick={event => {
-            if (event.target === event.currentTarget) setActiveAction(null);
-          }}
-        >
-          <section
-            ref={dialogRef}
-            className="template-confirm-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={descriptionId}
-          >
-            <div className="template-confirm-heading">
-              <div>
-                <p className="eyebrow">{copy.eyebrow}</p>
-                <h2 id={titleId}>{copy.title}</h2>
-              </div>
-              <button
-                className="moderation-decision-close"
-                type="button"
-                aria-label="关闭弹窗"
-                onClick={() => setActiveAction(null)}
-              >
-                ×
-              </button>
-            </div>
-            <p id={descriptionId} className="template-confirm-description">{copy.description}</p>
+      {activeAction && copy ? (
+        <Modal open onClose={() => setActiveAction(null)} title={copy.title} size="md">
+          <div className="mui-stack">
+            <p className="mui-muted" style={{ margin: 0 }}>{copy.description}</p>
 
-            <form action={action} className="moderation-decision-form" onSubmit={closeAfterSubmit}>
+            <form action={action} className="mui-stack" onSubmit={closeAfterSubmit}>
               <input type="hidden" name="withdrawalId" value={withdrawalId} />
               <div className="moderation-record-reference">
                 <span>提现编号</span>
                 <code>{withdrawalNumber}</code>
               </div>
-              <label className="moderation-decision-field">
-                <span>{copy.noteLabel} <small>{copy.required ? '必填 · 商家可见' : '选填 · 仅平台内部可见'}</small></span>
-                <textarea
-                  name="note"
-                  rows={4}
-                  maxLength={1000}
-                  minLength={copy.required ? 2 : undefined}
-                  required={copy.required}
-                  placeholder={copy.notePlaceholder}
-                />
-              </label>
-              <div className="template-confirm-actions">
-                <button className="quiet-button" type="button" onClick={() => setActiveAction(null)}>取消</button>
+              <Textarea
+                name="note"
+                label={copy.noteLabel}
+                hint={copy.required ? '必填 · 商家可见' : '选填 · 仅平台内部可见'}
+                rows={4}
+                maxLength={1000}
+                minLength={copy.required ? 2 : undefined}
+                required={copy.required}
+                placeholder={copy.notePlaceholder}
+              />
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                <Button variant="secondary" type="button" onClick={() => setActiveAction(null)}>取消</Button>
                 <PendingSubmitButton danger={copy.danger}>{copy.submit}</PendingSubmitButton>
               </div>
             </form>
-          </section>
-        </div>,
-        document.body
+          </div>
+        </Modal>
       ) : null}
     </>
   );

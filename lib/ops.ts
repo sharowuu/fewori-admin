@@ -114,7 +114,7 @@ export async function getMerchantDetail(id: string) {
     FROM products WHERE merchant_id = ? ORDER BY created_at DESC
   `, [id]);
   const orders = queryAll(database, `
-    SELECT id, order_number, product_title, total_cents, currency, status, fulfillment_status,
+    SELECT id, order_number, public_token, product_title, total_cents, currency, status, fulfillment_status,
            confirmed_at, settlement_available_at, created_at
     FROM orders WHERE merchant_id = ? ORDER BY created_at DESC
   `, [id]);
@@ -143,6 +143,7 @@ export async function getMerchantDetail(id: string) {
     })),
     orders: orders.map(order => ({
       id: String(order.id), orderNumber: String(order.order_number),
+      publicToken: String(order.public_token),
       productTitle: String(order.product_title), totalCents: Number(order.total_cents), currency: String(order.currency || 'CNY'),
       status: String(order.status), fulfillmentStatus: String(order.fulfillment_status),
       confirmedAt: order.confirmed_at ? String(order.confirmed_at) : null,

@@ -3,6 +3,7 @@
 import { type FormEvent, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { buyerLoginAction, buyerRegisterAction } from '@/app/actions/buyer-auth';
+import { Button, Input } from '@/components/morrow-ui';
 
 export function BuyerAuthForm({ mode }: { mode: 'login' | 'register' }) {
   const router = useRouter();
@@ -31,39 +32,53 @@ export function BuyerAuthForm({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit}>
+    <form className="auth-form mui-stack" onSubmit={handleSubmit}>
       {error ? <div className="form-error" role="alert">{error}</div> : null}
 
       {isRegister ? (
-        <label className="field">
-          <span>姓名</span>
-          <input name="name" type="text" required maxLength={80} placeholder="你的名字" autoFocus />
-        </label>
+        <Input name="name" label="姓名" type="text" required maxLength={80} placeholder="你的名字" autoFocus />
       ) : null}
 
-      <label className="field">
-        <span>邮箱</span>
-        <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" autoFocus={!isRegister} />
-      </label>
+      <Input
+        name="email"
+        label="邮箱"
+        type="email"
+        required
+        autoComplete="email"
+        placeholder="you@example.com"
+        autoFocus={!isRegister}
+      />
 
-      <label className="field">
-        <span>密码</span>
-        <input name="password" type="password" required minLength={8} maxLength={128} autoComplete={isRegister ? 'new-password' : 'current-password'} placeholder="至少 8 位" />
-      </label>
+      <Input
+        name="password"
+        label="密码"
+        type="password"
+        required
+        minLength={8}
+        maxLength={128}
+        autoComplete={isRegister ? 'new-password' : 'current-password'}
+        placeholder="至少 8 位"
+      />
 
       {isRegister ? (
-        <label className="field">
-          <span>确认密码</span>
-          <input name="confirmPassword" type="password" required minLength={8} maxLength={128} autoComplete="new-password" placeholder="再次输入密码" />
-        </label>
+        <Input
+          name="confirmPassword"
+          label="确认密码"
+          type="password"
+          required
+          minLength={8}
+          maxLength={128}
+          autoComplete="new-password"
+          placeholder="再次输入密码"
+        />
       ) : null}
 
-      <button className="primary-button auth-submit" type="submit" disabled={isPending}>
-        {isPending ? '请稍候…' : isRegister ? '创建买家账号' : '登录买家账号'} <span>→</span>
-      </button>
+      <Button className="auth-submit" variant="primary" size="lg" type="submit" loading={isPending} style={{ width: '100%' }}>
+        {isRegister ? '创建买家账号' : '登录买家账号'}
+      </Button>
 
       {!isRegister ? (
-        <div className="demo-account">
+        <div className="demo-account mui-auth-demo">
           <span>演示买家</span>
           <code>buyer@morrow.local</code>
           <code>buyer1234</code>

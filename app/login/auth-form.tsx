@@ -3,6 +3,7 @@
 import { type FormEvent, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginAction, registerAction } from '@/app/actions/auth';
+import { Button, Input } from '@/components/morrow-ui';
 
 export function AuthForm({ mode, sandbox = false }: { mode: 'login' | 'register'; sandbox?: boolean }) {
   const router = useRouter();
@@ -31,40 +32,62 @@ export function AuthForm({ mode, sandbox = false }: { mode: 'login' | 'register'
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit}>
+    <form className="auth-form mui-stack" onSubmit={handleSubmit}>
       {error ? <div className="form-error" role="alert">{error}</div> : null}
 
       {isRegister ? (
-        <label className="field">
-          <span>商家名称</span>
-          <input name="merchantName" type="text" required maxLength={80} placeholder="例如：Morrow Studio" autoFocus />
-          <small>会显示在商家后台和后续商品页中。</small>
-        </label>
+        <Input
+          name="merchantName"
+          label="商家名称"
+          hint="会显示在商家后台和后续商品页中。"
+          type="text"
+          required
+          maxLength={80}
+          placeholder="例如：Morrow Studio"
+          autoFocus
+        />
       ) : null}
 
-      <label className="field">
-        <span>邮箱</span>
-        <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" autoFocus={!isRegister} />
-      </label>
+      <Input
+        name="email"
+        label="邮箱"
+        type="email"
+        required
+        autoComplete="email"
+        placeholder="you@example.com"
+        autoFocus={!isRegister}
+      />
 
-      <label className="field">
-        <span>密码</span>
-        <input name="password" type="password" required minLength={8} maxLength={128} autoComplete={isRegister ? 'new-password' : 'current-password'} placeholder="至少 8 位" />
-      </label>
+      <Input
+        name="password"
+        label="密码"
+        type="password"
+        required
+        minLength={8}
+        maxLength={128}
+        autoComplete={isRegister ? 'new-password' : 'current-password'}
+        placeholder="至少 8 位"
+      />
 
       {isRegister ? (
-        <label className="field">
-          <span>确认密码</span>
-          <input name="confirmPassword" type="password" required minLength={8} maxLength={128} autoComplete="new-password" placeholder="再次输入密码" />
-        </label>
+        <Input
+          name="confirmPassword"
+          label="确认密码"
+          type="password"
+          required
+          minLength={8}
+          maxLength={128}
+          autoComplete="new-password"
+          placeholder="再次输入密码"
+        />
       ) : null}
 
-      <button className="primary-button auth-submit" type="submit" disabled={isPending}>
-        {isPending ? '请稍候…' : isRegister ? '创建商家账号' : '登录商家后台'} <span>→</span>
-      </button>
+      <Button className="auth-submit" variant="primary" size="lg" type="submit" loading={isPending} style={{ width: '100%' }}>
+        {isRegister ? '创建商家账号' : '登录商家后台'}
+      </Button>
 
       {!isRegister ? (
-        <div className="demo-account">
+        <div className="demo-account mui-auth-demo">
           <span>{sandbox ? 'Stripe 沙箱专用测试账号' : '演示账号'}</span>
           <code>{sandbox ? 'sandbox-merchant@example.com' : 'demo@morrow.local'}</code>
           <code>{sandbox ? 'sandbox1234' : 'morrow1234'}</code>

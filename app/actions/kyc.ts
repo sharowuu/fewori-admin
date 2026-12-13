@@ -116,6 +116,98 @@ export async function saveKycBusinessAction(formData: FormData) {
   redirect(`${kycPath}?saved=business`);
 }
 
+// Draft saves accept half-filled forms: no required/format minimums, only length caps
+// and known option values. Empty selects stay empty; empty amounts are stored as 0.
+// Submission checks (missingItems / submitMerchantKyc) are unchanged.
+const draftText = (max: number, message: string) =>
+  z.preprocess(value => (value == null ? '' : value), z.string().trim().max(max, message));
+const draftChoice = <T extends [string, ...string[]]>(values: T) =>
+  z.preprocess(value => (value == null ? '' : value), z.union([z.literal(''), z.enum(values)]));
+const draftAmount = (message: string) =>
+  z.preprocess(
+    value => (value == null || String(value).trim() === '' ? 0 : value),
+    z.coerce.number().min(0, message).max(1_000_000_000)
+  );
+const businessDraftSchema = z.object({
+  legalName: draftText(160, '企业名称过长'),
+  tradingName: draftText(160, '经营名称过长'),
+  entityType: draftChoice(['llc', 'corporation', 'sole_proprietorship', 'other']),
+  registrationNumber: draftText(100, '注册编号过长'),
+  incorporationDate: optionalDate,
+  registeredAddress: draftText(500, '注册地址过长'),
+  operatingAddress: draftText(500, '经营地址过长'),
+  contactName: draftText(100, '联系人姓名过长'),
+  contactEmail: draftText(200, '邮箱过长'),
+  contactPhone: draftText(60, '电话过长'),
+  website: draftText(300, '网站地址过长'),
+  industry: draftText(120, '行业名称过长'),
+  businessDescription: draftText(2000, '业务说明过长'),
+  expectedMonthlyVolume: draftAmount('预计月交易额不能为负数'),
+  averageOrderValue: draftAmount('平均客单价不能为负数'),
+  salesCountries: draftText(500, '销售地区过长'),
+  fulfillmentModel: draftChoice(['self_fulfilled', 'platform_3pl', 'dropshipping', 'digital'])
+});
+
+/** Soft draft save for autosave / secondary button: same validation & permissions, no redirect. */
+export async function saveKycBusinessDraftAction(
+  formData: FormData
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const merchant = await requireMerchant();
+  if (formData.get('taxId')) return { ok: false, error: '税号请在 Stripe 表单中提交。' };
+  const parsed = businessDraftSchema.safeParse({
+    legalName: formData.get('legalName'),
+    tradingName: formData.get('tradingName'),
+    entityType: formData.get('entityType'),
+    registrationNumber: formData.get('registrationNumber'),
+    incorporationDate: formData.get('incorporationDate') || null,
+    registeredAddress: formData.get('registeredAddress'),
+    operatingAddress: formData.get('operatingAddress'),
+    contactName: formData.get('contactName'),
+    contactEmail: formData.get('contactEmail'),
+    contactPhone: formData.get('contactPhone'),
+    website: formData.get('website'),
+    industry: formData.get('industry'),
+    businessDescription: formData.get('businessDescription'),
+    expectedMonthlyVolume: formData.get('expectedMonthlyVolume'),
+    averageOrderValue: formData.get('averageOrderValue'),
+    salesCountries: formData.get('salesCountries'),
+    fulfillmentModel: formData.get('fulfillmentModel')
+  });
+  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+
+  let result;
+  try {
+    result = await saveMerchantKycBusiness(merchant.merchantId, {
+      legalName: parsed.data.legalName,
+      tradingName: parsed.data.tradingName,
+      entityType: parsed.data.entityType,
+      registrationNumber: parsed.data.registrationNumber,
+      incorporationDate: parsed.data.incorporationDate,
+      registeredAddress: parsed.data.registeredAddress,
+      operatingAddress: parsed.data.operatingAddress,
+      contactName: parsed.data.contactName,
+      contactEmail: parsed.data.contactEmail,
+      contactPhone: parsed.data.contactPhone,
+      website: parsed.data.website,
+      industry: parsed.data.industry,
+      businessDescription: parsed.data.businessDescription,
+      expectedMonthlyVolumeCents: Math.round(parsed.data.expectedMonthlyVolume * 100),
+      averageOrderValueCents: Math.round(parsed.data.averageOrderValue * 100),
+      salesCountries: parsed.data.salesCountries,
+      fulfillmentModel: parsed.data.fulfillmentModel
+    });
+  } catch (error) {
+    console.error('Failed to autosave merchant KYC business profile', error);
+    return { ok: false, error: '企业资料保存失败，请稍后重试' };
+  }
+
+  if (result === 'not_editable') return { ok: false, error: '当前审核状态下不能修改企业资料' };
+  if (result === 'not_found') return { ok: false, error: '没有找到 KYC 企业资料' };
+
+  revalidateKyc();
+  return { ok: true };
+}
+
 // Retain the legacy action names for existing clients, but never accept new identity data.
 export async function addKycPersonAction(_formData: FormData): Promise<void> {
   await requireMerchant();
@@ -202,24 +294,24 @@ export async function deleteKycDocumentAction(formData: FormData) {
   redirect(`${kycPath}?saved=${result.storageKey ? 'document-deleted' : 'document-archived'}`);
 }
 
-export async function submitKycAction(formData: FormData) {
+export async function submitKycAction(formData: FormData): Promise<{ error: string } | void> {
   const merchant = await requireMerchant();
   if (formData.get('termsAccepted') !== '1') {
-    redirectWithError('请先确认合规与隐私声明');
+    return { error: '请先确认合规与隐私声明' };
   }
 
   let result;
   try {
     result = await submitMerchantKyc(merchant.merchantId, merchant.userId, true);
   } catch {
-    redirectWithError('提交审核失败，请稍后重试');
+    return { error: '提交审核失败，请稍后重试' };
   }
 
   if (!result.ok) {
     const message = result.reason === 'not_editable'
       ? '当前审核状态下不能重复提交'
       : `资料尚未完整：${(result.missingItems || []).slice(0, 4).join('、')}`;
-    redirectWithError(message);
+    return { error: message };
   }
 
   revalidateKyc();

@@ -7,13 +7,18 @@ import {
 } from '@/lib/kyc';
 import { getMerchantRefundPolicies, getMerchantShippingTemplates } from '@/lib/shipping';
 import { ProductForm } from './product-form';
+import { MerchantShell } from '@/app/merchant/merchant-shell';
+import { PageHeader } from '@/components/morrow-ui';
+import { getUnreadNotificationCount } from '@/lib/product-moderation';
+import { platformPaymentsEnabled } from '@/lib/platform-payments';
 
 export default async function NewProductPage() {
   const merchant = await requireMerchant();
-  const [shippingTemplates, refundPolicies, kyc] = await Promise.all([
+  const [shippingTemplates, refundPolicies, kyc, notificationCount] = await Promise.all([
     getMerchantShippingTemplates(merchant.merchantId),
     getMerchantRefundPolicies(merchant.merchantId),
-    getMerchantKycEligibility(merchant.merchantId)
+    getMerchantKycEligibility(merchant.merchantId),
+    getUnreadNotificationCount(merchant.merchantId)
   ]);
   const kycGate = {
     approved: kyc.approved,
@@ -22,25 +27,19 @@ export default async function NewProductPage() {
     href: '/merchant/settings/stripe/kyc'
   };
   return (
-    <main className="form-page product-editor-page">
-      <header className="form-topbar">
-        <Link className="brand" href="/merchant/products">
-          <span className="brand-mark">m</span>
-          <span>morrow</span>
-        </Link>
-        <div className="breadcrumbs">
-          <Link href="/merchant/products">商品</Link>
-          <span>/</span>
-          <span>新建商品</span>
-        </div>
-        <Link className="quiet-button back-navigation-button" href="/merchant/products">返回列表</Link>
-      </header>
-
+    <MerchantShell merchantName={merchant.name} merchantEmail={merchant.email} active="products" notificationCount={notificationCount}>
+      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+        <Link href="/merchant/products">商品</Link>
+        <span>/</span>
+        <span>新建商品</span>
+      </div>
+      <PageHeader title="新建商品" />
       <ProductForm
         shippingTemplates={shippingTemplates}
         refundPolicies={refundPolicies}
         kyc={kycGate}
+        sandboxUsd={platformPaymentsEnabled()}
       />
-    </main>
+    </MerchantShell>
   );
 }

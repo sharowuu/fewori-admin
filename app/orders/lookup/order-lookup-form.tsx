@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { type FormEvent, useState, useTransition } from 'react';
 import { lookupOrdersAction } from '@/app/actions/orders';
 import type { OrderSummary } from '@/lib/orders';
+import { Button, Input } from '@/components/morrow-ui';
 
 const money = new Intl.NumberFormat('zh-CN', {
   style: 'currency',
@@ -30,7 +31,7 @@ function statusText(order: OrderSummary) {
 export function OrderLookupForm({ showTestCode, testCode }: { showTestCode: boolean; testCode: string }) {
   const [error, setError] = useState('');
   const [orders, setOrders] = useState<OrderSummary[]>([]);
-  const [maskedPhone, setMaskedPhone] = useState('');
+  const [maskedContact, setMaskedContact] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -38,7 +39,7 @@ export function OrderLookupForm({ showTestCode, testCode }: { showTestCode: bool
     event.preventDefault();
     setError('');
     setOrders([]);
-    setMaskedPhone('');
+    setMaskedContact('');
     setHasSearched(false);
     const formData = new FormData(event.currentTarget);
 
@@ -50,33 +51,32 @@ export function OrderLookupForm({ showTestCode, testCode }: { showTestCode: bool
       }
 
       setOrders(result.orders);
-      setMaskedPhone(result.maskedPhone);
+      setMaskedContact(result.maskedContact);
       setHasSearched(true);
     });
   }
 
   return (
-    <section className="checkout-section order-access-card">
+    <section className="mui-panel order-access-card">
       <form className="order-access-form" onSubmit={handleSubmit}>
         {error ? <div className="form-error" role="alert">{error}</div> : null}
 
         <div className="order-access-fields">
-          <label className="field">
-            <span>下单手机号</span>
-            <input
-              name="customerPhone"
-              type="tel"
+          <label className="mui-field">
+            <span>下单手机号或邮箱</span>
+            <input className="mui-input"
+              name="contact"
+              type="text"
               required
-              maxLength={30}
-              placeholder="例如：13800138000"
-              autoComplete="tel"
-              inputMode="tel"
+              maxLength={254}
+              placeholder="大陆手机号、+ 开头海外号，或邮箱"
+              autoComplete="username"
               autoFocus
             />
           </label>
-          <label className="field">
+          <label className="mui-field">
             <span>测试验证码</span>
-            <input
+            <input className="mui-input"
               name="verificationCode"
               type="text"
               required
@@ -89,8 +89,8 @@ export function OrderLookupForm({ showTestCode, testCode }: { showTestCode: bool
         </div>
 
         <div className="order-access-submit">
-          <button className="primary-button" type="submit" disabled={isPending}>
-            {isPending ? '正在查询…' : '查询订单'} <span>→</span>
+          <button className="mui-btn mui-btn--primary" type="submit" disabled={isPending}>
+            {isPending ? '正在查询…' : '查询订单'}
           </button>
           {showTestCode ? (
             <p>本地测试验证码：<code>{testCode}</code></p>
@@ -107,13 +107,13 @@ export function OrderLookupForm({ showTestCode, testCode }: { showTestCode: bool
               <span>查询结果</span>
               <h2>{orders.length > 0 ? `${orders.length} 笔订单` : '没有找到订单'}</h2>
             </div>
-            <p>{maskedPhone}</p>
+            <p>{maskedContact}</p>
           </div>
 
           {orders.length === 0 ? (
             <div className="order-lookup-empty">
-              <p>这个手机号下暂无订单。</p>
-              <span>请确认手机号与下单时填写的一致，或使用下单后生成的订单链接查看。</span>
+              <p>这个手机号或邮箱下暂无订单。</p>
+              <span>请确认手机号/邮箱与下单时填写的一致，或使用下单后生成的订单链接查看。</span>
             </div>
           ) : (
             <div className="order-lookup-list">
@@ -136,7 +136,7 @@ export function OrderLookupForm({ showTestCode, testCode }: { showTestCode: bool
                     {order.trackingNumber ? <small>{order.carrier || '物流'} · {order.trackingNumber}</small> : null}
                   </div>
                   <strong className="order-lookup-total">{new Intl.NumberFormat('zh-CN', { style: 'currency', currency: order.currency }).format(order.totalCents / 100)}</strong>
-                  <span className="order-lookup-arrow">→</span>
+                  
                 </Link>
               ))}
             </div>

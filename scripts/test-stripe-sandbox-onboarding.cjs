@@ -142,7 +142,9 @@ async function main() {
     assert.equal(payload.business_profile.url, 'https://example.com/store');
     assert.doesNotMatch(JSON.stringify(payload), /DO_NOT_FORWARD|MORROW-FAKE-ONLY|tax_id|tos_acceptance|external_account|document/);
     assert.deepEqual(sessionCalls[0], { account: 'acct_FICTIONALA', components: { account_onboarding: { enabled: true } } });
-    assert.equal((await connect.getStripeOnboardingStatus('acct_FICTIONALA')).dueCount, 1);
+    const status = await connect.getStripeOnboardingStatus('acct_FICTIONALA');
+    assert.equal(status.dueCount, 1);
+    assert.deepEqual(status.dueItems, ['身份证明文件']);
   });
   await check('Existing bindings are not recreated; wrong-account or live sessions are not returned', async () => {
     sessionOverride = { account: 'acct_WRONG' };

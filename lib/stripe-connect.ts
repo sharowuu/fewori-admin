@@ -2,6 +2,11 @@ import { randomUUID } from 'node:crypto';
 import type Stripe from 'stripe';
 import { getDatabase, persistDatabase, queryOne } from './db';
 import { assertSandboxAccountOwnership, StripeSandboxError } from './stripe-sandbox';
+import {
+  labelStripeRequirementFields,
+  parseRequirementLabels,
+  serializeRequirementLabels
+} from './stripe-requirement-labels';
 
 export type MerchantStripeAccount = {
   merchantId: string;
@@ -36,11 +41,17 @@ export async function getMerchantStripeAccount(merchantId: string): Promise<Merc
 export async function getStripeOnboardingStatus(accountId: string | null | undefined) {
   if (!accountId || process.env.MORROW_STRIPE_SANDBOX !== '1') return null;
   const database = await getDatabase();
-  const row = queryOne(database, 'SELECT due_count, overdue_count, pending_count, disabled_reason, card_payments_active FROM stripe_sandbox_onboarding_status WHERE stripe_account_id = ?', [accountId]);
+  const row = queryOne(
+    database,
+    'SELECT due_count, overdue_count, pending_count, disabled_reason, card_payments_active, due_items, pending_items FROM stripe_sandbox_onboarding_status WHERE stripe_account_id = ?',
+    [accountId]
+  );
   return row ? {
     dueCount: Number(row.due_count || 0),
     overdueCount: Number(row.overdue_count || 0),
     pendingCount: Number(row.pending_count || 0),
+    dueItems: parseRequirementLabels(row.due_items),
+    pendingItems: parseRequirementLabels(row.pending_items),
     restricted: Boolean(row.disabled_reason),
     cardPaymentsActive: row.card_payments_active == null ? null : Number(row.card_payments_active) === 1
   } : null;
@@ -91,14 +102,20 @@ export async function syncMerchantStripeAccount(account: Stripe.Account, merchan
     if (account.requirements) {
       const requirements = account.requirements;
       const reason = requirements.disabled_reason;
+      const dueFields = [...new Set([...(requirements.currently_due ?? []), ...(requirements.past_due ?? [])])];
+      const pendingFields = [...new Set([...(requirements.pending_verification ?? [])])];
+      const dueItems = serializeRequirementLabels(labelStripeRequirementFields(dueFields));
+      const pendingItems = serializeRequirementLabels(labelStripeRequirementFields(pendingFields));
       database.run(`INSERT INTO stripe_sandbox_onboarding_status
-        (stripe_account_id, due_count, overdue_count, pending_count, disabled_reason, synced_at, card_payments_active) VALUES (?, ?, ?, ?, ?, ?, ?)
+        (stripe_account_id, due_count, overdue_count, pending_count, disabled_reason, synced_at, card_payments_active, due_items, pending_items) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(stripe_account_id) DO UPDATE SET due_count = excluded.due_count,
           overdue_count = excluded.overdue_count, pending_count = excluded.pending_count,
-          disabled_reason = excluded.disabled_reason, synced_at = excluded.synced_at, card_payments_active = excluded.card_payments_active`, [
+          disabled_reason = excluded.disabled_reason, synced_at = excluded.synced_at, card_payments_active = excluded.card_payments_active,
+          due_items = excluded.due_items, pending_items = excluded.pending_items`, [
         account.id, requirements.currently_due?.length || 0, requirements.past_due?.length || 0,
         requirements.pending_verification?.length || 0, reason && /^[a-z_.]{1,80}$/.test(reason) ? reason : null, now,
-        account.capabilities?.card_payments === 'active' ? 1 : 0
+        account.capabilities?.card_payments === 'active' ? 1 : 0,
+        dueItems, pendingItems
       ]);
     } else if (process.env.MORROW_STRIPE_SANDBOX === '1') {
       database.run('DELETE FROM stripe_sandbox_onboarding_status WHERE stripe_account_id = ?', [account.id]);

@@ -7,6 +7,7 @@ import { getSandboxCheckoutOverview, inspectSandboxPaymentReadiness } from '@/li
 import { isSandboxCheckoutEnabled, SANDBOX_CHECKOUT_PATH, SANDBOX_COMMISSION_PRODUCT as product } from '@/lib/stripe-sandbox-checkout-config';
 import { checkoutErrorMessage } from '../copy';
 import styles from '../checkout.module.css';
+import { MorrowUi } from '@/components/morrow-ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Morrow · 2% 沙箱抽佣', robots: { index: false, follow: false }, referrer: 'no-referrer' };
@@ -21,7 +22,7 @@ export default async function CommissionPage({ searchParams }: { searchParams?: 
   }
   const canCreate = readiness?.ready && overview.configuration.webhookConfigured && overview.stock > 0;
   const error = checkoutErrorMessage(searchParams?.error);
-  return <main className={styles.main}>
+  return <MorrowUi as="div"><main className={styles.main}>
     <nav className={styles.nav} aria-label="抽佣测试导航">
       <Link className={styles.brand} href={SANDBOX_CHECKOUT_PATH}>MORROW</Link>
       <span className={styles.flag}>Stripe 沙箱 · 无真实扣款</span>
@@ -60,5 +61,5 @@ export default async function CommissionPage({ searchParams }: { searchParams?: 
       </div>
     </section>
     <p className={styles.support}>付款成功与佣金到账分别核对；未收到应用费/余额交易时显示待核对，不按估算显示实收。争议中心、完整对账和退款另行开发。</p>
-  </main>;
+  </main></MorrowUi>;
 }

@@ -81,6 +81,8 @@ stripe.checkout.sessions.create = async (params, opts) => {
   return { ...s };
 };
 stripe.checkout.sessions.retrieve = async (id, opts) => { assert.equal(opts.stripeAccount, account.id); return { ...sessions.get(id) }; };
+stripe.checkout.sessions.expire = async (id, opts) => { assert.equal(opts.stripeAccount, account.id); const s = sessions.get(id); assert.ok(s); s.status = 'expired'; s.payment_status = 'unpaid'; return { ...s }; };
+stripe.checkout.sessions.list = async (params, opts) => { assert.equal(opts.stripeAccount, account.id); return { data: [...sessions.values()].map(s => ({ ...s })) }; };
 stripe.paymentIntents.retrieve = async (id, opts) => { assert.equal(opts.stripeAccount, account.id); return { ...intents.get(id) }; };
 stripe.transfers.create = async () => { throw Error('Must not transfer'); };
 const buyer = { customerEmail: 'fixture@example.com', customerName: 'Fictional buyer', customerPhone: '13800000000',
@@ -203,7 +205,7 @@ async function main() {
   });
   await check('paused merchant, wrong sandbox and unavailable callback block payment creation', async () => {
     db.run("UPDATE merchants SET status='suspended' WHERE id=?",[merchant]);
-    await assert.rejects(order, /不能接受/);
+    await assert.rejects(order, /不能接受|已被暂停/);
     db.run("UPDATE merchants SET status='active' WHERE id=?",[merchant]);
     wrongPlatform=true; await assert.rejects(order, /不匹配/); wrongPlatform=false;
     const secret=process.env.STRIPE_WEBHOOK_SECRET; delete process.env.STRIPE_WEBHOOK_SECRET;
@@ -260,6 +262,80 @@ async function main() {
     assert.equal(await direct.reconcileMerchantDirectPayment(next.publicToken), 'expired');
     assert.equal(await direct.reconcileMerchantDirectPayment(next.publicToken), 'expired');
     assert.equal((await send('checkout.session.expired', session)).status, 200);
+    assert.equal(stock(), before);
+    assert.equal((await orders.getOrderByToken(next.publicToken)).status, 'cancelled');
+  });
+  await check('buyer cancel closes open session and releases reserved stock once', async () => {
+    const next = await order(), before = stock();
+    await direct.startMerchantDirectCheckout(next.publicToken);
+    const sessionId = (await direct.getMerchantDirectOrder(next.id)).session_id;
+    const result = await direct.cancelMerchantDirectAwaitingOrder(next.publicToken);
+    assert.equal(result.ok, true);
+    assert.equal((await orders.getOrderByToken(next.publicToken)).status, 'cancelled');
+    assert.equal((await direct.getMerchantDirectOrder(next.id)).inventory_state, 'released');
+    assert.equal(sessions.get(sessionId).status, 'expired');
+    assert.equal(stock(), before);
+    const again = await direct.cancelMerchantDirectAwaitingOrder(next.publicToken);
+    assert.equal(again.ok, true);
+    assert.equal(again.alreadyCancelled, true);
+    assert.equal(stock(), before);
+  });
+  await check('buyer cancel without bound session keeps reserved stock for review', async () => {
+    const next = await order(), before = stock();
+    dropSessionResponse = true;
+    await assert.rejects(() => direct.startMerchantDirectCheckout(next.publicToken));
+    dropSessionResponse = false;
+    const row = await direct.getMerchantDirectOrder(next.id);
+    assert.equal(row.session_id, null);
+    assert.equal(row.inventory_state, 'reserved');
+    const result = await direct.cancelMerchantDirectAwaitingOrder(next.publicToken);
+    assert.equal(result.ok, false);
+    assert.equal(result.needsReview, true);
+    assert.equal((await orders.getOrderByToken(next.publicToken)).status, 'awaiting_payment');
+    assert.equal(stock(), before - 1);
+  });
+  await check('admin stuck review keeps reserved stock when Stripe list is empty', async () => {
+    const next = await order(), before = stock();
+    dropSessionResponse = true;
+    await assert.rejects(() => direct.startMerchantDirectCheckout(next.publicToken));
+    dropSessionResponse = false;
+    // Dropped HTTP response still created a remote object in the mock; remove it to model "list finds nothing".
+    sessions.delete('cs_test_' + sessionCalls);
+    assert.equal((await direct.getMerchantDirectOrder(next.id)).session_id, null);
+    const reviewed = await direct.reviewMerchantDirectOrderForAdmin(next.id);
+    assert.equal(reviewed.ok, true);
+    assert.equal(reviewed.result, 'waiting');
+    assert.match(reviewed.message, /不足以确认/);
+    assert.equal((await orders.getOrderByToken(next.publicToken)).status, 'awaiting_payment');
+    assert.equal((await direct.getMerchantDirectOrder(next.id)).inventory_state, 'reserved');
+    assert.equal(stock(), before - 1);
+  });
+  await check('admin stuck review recovers orphaned open session then expires and releases once', async () => {
+    const next = await order(), before = stock();
+    dropSessionResponse = true;
+    await assert.rejects(() => direct.startMerchantDirectCheckout(next.publicToken));
+    dropSessionResponse = false;
+    const orphanId = 'cs_test_' + sessionCalls;
+    assert.equal((await direct.getMerchantDirectOrder(next.id)).session_id, null);
+    assert.ok(sessions.get(orphanId));
+    const reviewed = await direct.reviewMerchantDirectOrderForAdmin(next.id);
+    assert.equal(reviewed.ok, true);
+    assert.equal(reviewed.result, 'expired');
+    assert.equal((await orders.getOrderByToken(next.publicToken)).status, 'cancelled');
+    assert.equal((await direct.getMerchantDirectOrder(next.id)).inventory_state, 'released');
+    assert.equal(sessions.get(orphanId).status, 'expired');
+    assert.equal(stock(), before);
+    const again = await direct.reviewMerchantDirectOrderForAdmin(next.id);
+    assert.equal(again.ok, true);
+    assert.equal(again.result, 'expired');
+    assert.equal(stock(), before);
+  });
+  await check('merchant reconcile of bound expired session releases stock without buyer or webhook', async () => {
+    const next = await order(), before = stock();
+    await direct.startMerchantDirectCheckout(next.publicToken);
+    const session = sessions.get((await direct.getMerchantDirectOrder(next.id)).session_id);
+    session.status = 'expired'; session.payment_status = 'unpaid';
+    assert.equal(await direct.reconcileMerchantDirectPaymentForMerchant(next.id, merchant), 'expired');
     assert.equal(stock(), before);
     assert.equal((await orders.getOrderByToken(next.publicToken)).status, 'cancelled');
   });

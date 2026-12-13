@@ -14,16 +14,19 @@ export function DateInput({
   onChange,
   onFocus,
   onBlur,
+  className,
   ...props
 }: DateInputProps) {
   const [value, setValue] = useState(defaultValue);
   const [focused, setFocused] = useState(false);
   const showPlaceholder = !value && !focused;
+  const inputClassName = ['mui-input', className].filter(Boolean).join(' ');
 
   return (
     <span className={`date-input-shell${showPlaceholder ? ' empty' : ''}${focused ? ' focused' : ''}`}>
       <input
         {...props}
+        className={inputClassName}
         type="date"
         value={value}
         onChange={event => {
