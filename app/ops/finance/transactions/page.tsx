@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Notice, EmptyState, MetricCard, PageHeader } from '@/components/morrow-ui';
+import { Notice, EmptyState, MetricCard, PageHeader } from '@/components/fewori-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
   FINANCIAL_DIRECTION_LABELS,

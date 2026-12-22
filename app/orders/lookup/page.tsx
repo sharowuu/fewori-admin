@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getTestVerificationCode, isTestVerificationEnabled } from '@/lib/test-verification';
 import { OrderLookupForm } from './order-lookup-form';
-import { Notice, MorrowUi } from '@/components/morrow-ui';
+import { Notice, FeworiUi } from '@/components/fewori-ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,10 +9,10 @@ export default function OrderLookupPage() {
   const showTestCode = process.env.NODE_ENV !== 'production' && isTestVerificationEnabled();
 
   return (
-    <MorrowUi as="div">
+    <FeworiUi as="div">
     <main className="checkout-page order-lookup-page">
       <header className="checkout-nav mui-public-top">
-        <span className="public-logo mui-public-logo">MORROW<span>®</span></span>
+        <span className="public-logo mui-public-logo">FEWORI<span>®</span></span>
         <div className="checkout-nav-right">
           <Link href="/buyer/login">买家登录</Link>
           <span>·</span>
@@ -36,6 +36,6 @@ export default function OrderLookupPage() {
         />
       </div>
     </main>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

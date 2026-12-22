@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MerchantDetailActions } from '@/app/ops/merchants/merchant-detail-actions';
 import { platformRateAction } from '@/app/actions/platform-payments';
-import { Notice, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { Notice, MetricCard, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import { getMerchantKycEligibility, KYC_ELIGIBILITY_LABELS } from '@/lib/kyc';
 import { merchantDirectEnabled } from '@/lib/merchant-direct-config';
@@ -233,7 +233,7 @@ export default async function OpsMerchantDetailPage({
             </div>
             <div className="mui-panel__body mui-stack">
               <div>
-                <span className="mui-tiny">Morrow 平台审核</span>
+                <span className="mui-tiny">Fewori 平台审核</span>
                 <p className="mui-identity__title">{KYC_ELIGIBILITY_LABELS[kyc.status]}</p>
               </div>
               <Link className="mui-link" href={kycHref}>

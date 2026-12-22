@@ -2,13 +2,13 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
-if (process.cwd() !== root) throw new Error('Run from morrow-app');
+if (process.cwd() !== root) throw new Error('Run from fewori-app');
 if (!process.stdout.isTTY) {
   console.error('Run sandbox:listen yourself in a local Terminal. The webhook signing secret must not appear in assistant logs.');
   process.exit(1);
 }
-process.env.MORROW_STRIPE_SANDBOX = '1';
-process.env.MORROW_STRIPE_SANDBOX_CHECKOUT = '1';
+process.env.FEWORI_STRIPE_SANDBOX = '1';
+process.env.FEWORI_STRIPE_SANDBOX_CHECKOUT = '1';
 require('@next/env').loadEnvConfig(root, true, { info() {}, error() {} });
 require('./load-local-typescript.cjs')();
 const { getStripe } = require('../lib/stripe.ts');
@@ -17,7 +17,7 @@ const { SANDBOX_CHECKOUT_PLATFORM_ID } = require('../lib/stripe-sandbox-checkout
 (async () => {
   const account = await getStripe().accounts.retrieve();
   if (account.id !== SANDBOX_CHECKOUT_PLATFORM_ID) throw new Error('wrong_sandbox');
-  console.log('Forwarding only sandbox account and Checkout events to Morrow on port 3002.');
+  console.log('Forwarding only sandbox account and Checkout events to Fewori on port 3002.');
   console.log('Keep this Terminal open. Copy the whsec_ value yourself to STRIPE_WEBHOOK_SECRET in .env.local, then restart sandbox:dev.');
   const child = spawn('stripe', [
     'listen', '--skip-update',

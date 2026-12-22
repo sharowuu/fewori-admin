@@ -3,7 +3,7 @@
 import { MoreHorizontal } from 'lucide-react';
 import { setMerchantStatusAction } from '@/app/ops/actions';
 import { ConfirmSubmitButton } from '@/app/confirm-submit-button';
-import { DropdownMenu, Icon, MenuItem } from '@/components/morrow-ui';
+import { DropdownMenu, Icon, MenuItem } from '@/components/fewori-ui';
 
 export function MerchantDetailActions({
   merchantId,

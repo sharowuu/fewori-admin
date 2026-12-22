@@ -39,7 +39,7 @@ export async function getMerchantStripeAccount(merchantId: string): Promise<Merc
 }
 
 export async function getStripeOnboardingStatus(accountId: string | null | undefined) {
-  if (!accountId || process.env.MORROW_STRIPE_SANDBOX !== '1') return null;
+  if (!accountId || process.env.FEWORI_STRIPE_SANDBOX !== '1') return null;
   const database = await getDatabase();
   const row = queryOne(
     database,
@@ -117,7 +117,7 @@ export async function syncMerchantStripeAccount(account: Stripe.Account, merchan
         account.capabilities?.card_payments === 'active' ? 1 : 0,
         dueItems, pendingItems
       ]);
-    } else if (process.env.MORROW_STRIPE_SANDBOX === '1') {
+    } else if (process.env.FEWORI_STRIPE_SANDBOX === '1') {
       database.run('DELETE FROM stripe_sandbox_onboarding_status WHERE stripe_account_id = ?', [account.id]);
     }
     if (eventId) database.run('INSERT OR IGNORE INTO stripe_sandbox_webhook_events (event_id, stripe_account_id, processed_at) VALUES (?, ?, ?)', [eventId, account.id, now]);

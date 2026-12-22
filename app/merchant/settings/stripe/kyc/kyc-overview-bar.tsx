@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { Drawer, Icon, MetricCard } from '@/components/morrow-ui';
+import { Drawer, Icon, MetricCard } from '@/components/fewori-ui';
 
 export type KycOverviewMetric = {
   title: string;

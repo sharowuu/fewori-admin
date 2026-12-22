@@ -9,7 +9,7 @@ import {
   restoreProductAction
 } from '@/app/ops/product-actions';
 import { MoreHorizontal } from 'lucide-react';
-import { Button, DropdownMenu, Icon, Modal, Textarea } from '@/components/morrow-ui';
+import { Button, DropdownMenu, Icon, Modal, Textarea } from '@/components/fewori-ui';
 
 type ModerationAction = 'approve' | 'reject' | 'block' | 'restore';
 

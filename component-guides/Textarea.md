@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Textarea } from '@/components/morrow-ui';
+import { Textarea } from '@/components/fewori-ui';
 ```
 
 ## Props 表（继承 `TextareaHTMLAttributes<HTMLTextAreaElement>`）
@@ -19,7 +19,7 @@ import { Textarea } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { Textarea } from '@/components/morrow-ui';
+import { Textarea } from '@/components/fewori-ui';
 
 <Textarea
   label="退货政策正文 *"

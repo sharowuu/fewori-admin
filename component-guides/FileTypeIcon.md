@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { FileTypeIcon } from '@/components/morrow-ui'; // 'use client'
+import { FileTypeIcon } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表
@@ -19,7 +19,7 @@ import { FileTypeIcon } from '@/components/morrow-ui'; // 'use client'
 
 ## 最小可运行示例
 ```tsx
-import { FileTypeIcon } from '@/components/morrow-ui';
+import { FileTypeIcon } from '@/components/fewori-ui';
 
 <FileTypeIcon mimeType="application/pdf" filename="business-license.pdf" size={40} />
 ```

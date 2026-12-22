@@ -100,8 +100,8 @@ export async function getVerifiedOnboardingAccount(merchantId: string, allowCrea
     ...buildOnboardingBusinessPrefill(approved.profile),
     capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
     settings: { payouts: { schedule: { interval: 'manual' } } },
-    metadata: { merchant_id: merchantId, morrow_environment: 'sandbox' }
-  }, { idempotencyKey: `morrow-sandbox-account-${onboardingKey}` });
+    metadata: { merchant_id: merchantId, fewori_environment: 'sandbox' }
+  }, { idempotencyKey: `fewori-sandbox-account-${onboardingKey}` });
   await saveMerchantStripeAccount(merchantId, account);
   await syncMerchantStripeAccount(account, merchantId);
   return account;

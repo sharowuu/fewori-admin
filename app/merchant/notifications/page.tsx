@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { markAllNotificationsReadAction, markNotificationReadAction } from '@/app/actions/products';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
-import { EmptyState, PageHeader } from '@/components/morrow-ui';
+import { EmptyState, PageHeader } from '@/components/fewori-ui';
 import { requireMerchant } from '@/lib/auth';
 import {
   getUnreadNotificationCount,

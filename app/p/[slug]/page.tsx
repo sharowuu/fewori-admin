@@ -5,7 +5,7 @@ import { getPublishedProductBySlug, getMerchantTradingStatus } from '@/lib/produ
 import { getApprovedProductOfferDetails } from '@/lib/product-moderation';
 import { getPlatformPrice } from '@/lib/platform-payments';
 import { getProductDisplayImageUrl } from '@/lib/product-intro';
-import { MorrowUi } from '@/components/morrow-ui';
+import { FeworiUi } from '@/components/fewori-ui';
 import { ProductIntroView } from '@/components/product-intro-view';
 
 export const dynamic = 'force-dynamic';
@@ -16,10 +16,10 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const product = await getPublishedProductBySlug(decodeURIComponent(params.slug));
-  if (!product) return { title: '商品页不可用 — Morrow' };
+  if (!product) return { title: '商品页不可用 — Fewori' };
 
   return {
-    title: `${product.title} — Morrow`,
+    title: `${product.title} — Fewori`,
     description: (product.intro?.summary || product.description).slice(0, 150)
   };
 }
@@ -65,10 +65,10 @@ export default async function PublicProductPage({
         };
 
   return (
-    <MorrowUi as="div">
+    <FeworiUi as="div">
       <main className="mui-public-page">
         <header className="mui-public-top">
-          <span className="mui-public-logo">MORROW<span>®</span></span>
+          <span className="mui-public-logo">FEWORI<span>®</span></span>
           <div className="mui-public-top__actions">
             <Link className="mui-link" href="/orders/lookup">查询订单</Link>
             <span className="mui-tiny">独立商品页</span>
@@ -91,6 +91,6 @@ export default async function PublicProductPage({
           cta={cta}
         />
       </main>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

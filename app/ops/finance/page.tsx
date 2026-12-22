@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { PlatformFinancePanel } from '@/app/platform-finance-panel';
 import { FinanceOverviewPanels } from '@/app/ops/finance/finance-overview-panels';
-import { ButtonLink, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { ButtonLink, MetricCard, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
   WITHDRAWAL_STATUS_LABELS,

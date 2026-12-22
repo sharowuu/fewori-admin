@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { PageHeader } from '@/components/morrow-ui';
+import { PageHeader } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -19,7 +19,7 @@ import { PageHeader } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { PageHeader, ButtonLink } from '@/components/morrow-ui';
+import { PageHeader, ButtonLink } from '@/components/fewori-ui';
 
 <PageHeader
   title="运费与售后政策"

@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Upload } from '@/components/morrow-ui'; // 'use client'
+import { Upload } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表（继承 `Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange' | 'value'>`）
@@ -21,7 +21,7 @@ import { Upload } from '@/components/morrow-ui'; // 'use client'
 
 ## 最小可运行示例
 ```tsx
-import { Upload } from '@/components/morrow-ui';
+import { Upload } from '@/components/fewori-ui';
 
 <Upload
   label="营业执照扫描件 *"

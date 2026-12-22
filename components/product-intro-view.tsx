@@ -88,7 +88,7 @@ function ProductFactsStrip({
         <div className="mui-panel__body">
           <span className="mui-tiny">客服</span>
           <p className="mui-identity__title">客服支持</p>
-          <p className="mui-muted">hello@morrow.example</p>
+          <p className="mui-muted">hello@fewori.example</p>
         </div>
       </div>
     </div>

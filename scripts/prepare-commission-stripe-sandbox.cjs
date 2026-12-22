@@ -1,7 +1,7 @@
 const path = require('node:path');
 const net = require('node:net');
 const root = path.resolve(__dirname, '..');
-if (process.cwd() !== root) throw new Error('Run from morrow-app');
+if (process.cwd() !== root) throw new Error('Run from fewori-app');
 if (process.argv[2] !== '--confirmed-test-only') {
   console.error('This prepares a separate Standard sandbox account. Explicit test-only confirmation required.');
   process.exit(1);
@@ -16,8 +16,8 @@ if (process.argv[2] !== '--confirmed-test-only') {
   });
   if (listening) throw new Error('stop_sandbox_first');
   require('@next/env').loadEnvConfig(root, true, { info() {}, error() {} });
-  Object.assign(process.env, { MORROW_STRIPE_SANDBOX: '1', MORROW_STRIPE_SANDBOX_CHECKOUT: '1',
-    MORROW_DB_PATH: path.join(root, 'data/stripe-sandbox.db'), NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3002' });
+  Object.assign(process.env, { FEWORI_STRIPE_SANDBOX: '1', FEWORI_STRIPE_SANDBOX_CHECKOUT: '1',
+    FEWORI_DB_PATH: path.join(root, 'data/stripe-sandbox.db'), NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3002' });
   require('./load-local-typescript.cjs')();
   const { getStripe } = require('../lib/stripe.ts');
   const { assertSandboxAccountOwnership } = require('../lib/stripe-sandbox.ts');
@@ -30,7 +30,7 @@ if (process.argv[2] !== '--confirmed-test-only') {
   const db = await getDatabase();
   const legacySql = "SELECT * FROM merchant_stripe_sandbox_accounts WHERE merchant_id <> 'mer_stripe_sandbox_commission';SELECT * FROM stripe_sandbox_checkout_orders WHERE product_id <> 'stripe_sandbox_commission_usd10';SELECT * FROM stripe_sandbox_checkout_products WHERE id <> 'stripe_sandbox_commission_usd10';SELECT * FROM stripe_sandbox_checkout_receipts;";
   const legacy = JSON.stringify(db.exec(legacySql));
-  db.run('INSERT OR IGNORE INTO merchants (id, name, created_at) VALUES (?, ?, ?)', [product.merchantId, 'Morrow Standard 2% 沙箱商家（虚构）', new Date().toISOString()]);
+  db.run('INSERT OR IGNORE INTO merchants (id, name, created_at) VALUES (?, ?, ?)', [product.merchantId, 'Fewori Standard 2% 沙箱商家（虚构）', new Date().toISOString()]);
   initializeSandboxCheckout(db); persistDatabase(db);
   const binding = await prepareMerchantStripeOnboarding(product.merchantId);
   let account;
@@ -40,7 +40,7 @@ if (process.argv[2] !== '--confirmed-test-only') {
     let examined = 0;
     for await (const item of stripe.accounts.list({ limit: 100 })) {
       if (++examined > 1000) throw new Error('reconciliation_limit');
-      if (item.metadata?.merchant_id === product.merchantId && item.metadata?.morrow_fixture === SANDBOX_COMMISSION_FIXTURE) found.push(item);
+      if (item.metadata?.merchant_id === product.merchantId && item.metadata?.fewori_fixture === SANDBOX_COMMISSION_FIXTURE) found.push(item);
     }
     if (found.length > 1) throw new Error('ambiguous_fixture');
     if (found.length === 1) account = found[0];
@@ -51,12 +51,12 @@ if (process.argv[2] !== '--confirmed-test-only') {
       account = await stripe.accounts.create({
         type: 'standard', country: 'US', default_currency: 'usd', business_type: 'individual',
         email: 'sandbox-commission@example.com',
-        metadata: { merchant_id: product.merchantId, morrow_environment: 'sandbox', morrow_fixture: SANDBOX_COMMISSION_FIXTURE, fictitious_data: 'true' },
-        business_profile: { name: 'Morrow Commission Sandbox', url: 'https://accessible.stripe.com', mcc: '5399', product_description: 'Fictional merchandise for a local ten dollar commission test.' },
+        metadata: { merchant_id: product.merchantId, fewori_environment: 'sandbox', fewori_fixture: SANDBOX_COMMISSION_FIXTURE, fictitious_data: 'true' },
+        business_profile: { name: 'Fewori Commission Sandbox', url: 'https://accessible.stripe.com', mcc: '5399', product_description: 'Fictional merchandise for a local ten dollar commission test.' },
         individual: { first_name: 'Jenny', last_name: 'Rosen', email: 'sandbox-commission@example.com', phone: '0000000000',
           dob: { day: 1, month: 1, year: 1902 }, id_number: '222222222',
           address: { line1: 'address_full_match', city: 'San Francisco', state: 'CA', postal_code: '94103', country: 'US' } }
-      }, { idempotencyKey: `morrow-standard-commission-${binding.onboardingKey}` });
+      }, { idempotencyKey: `fewori-standard-commission-${binding.onboardingKey}` });
     }
     assertSandboxAccountOwnership(account, product.merchantId);
     await saveMerchantStripeAccount(product.merchantId, account);

@@ -10,7 +10,7 @@ import {
   rejectWithdrawalAction
 } from '@/app/ops/finance-actions';
 import type { WithdrawalStatus } from '@/lib/finance';
-import { Button, Modal, Textarea } from '@/components/morrow-ui';
+import { Button, Modal, Textarea } from '@/components/fewori-ui';
 
 type WithdrawalAction = 'approve' | 'reject' | 'process' | 'pay' | 'fail';
 

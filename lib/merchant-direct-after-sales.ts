@@ -10,9 +10,9 @@ import { DirectPaymentError, getMerchantDirectOrder } from './merchant-direct-pa
 export class AfterSaleError extends Error {}
 function fail(message: string): never { throw new AfterSaleError(message); }
 
-const locks = globalThis as typeof globalThis & { morrowMerchantDirectLocks?: Map<string, Promise<unknown>> };
+const locks = globalThis as typeof globalThis & { feworiMerchantDirectLocks?: Map<string, Promise<unknown>> };
 async function locked<T>(orderId: string, run: () => Promise<T>) {
-  const map = locks.morrowMerchantDirectLocks ??= new Map();
+  const map = locks.feworiMerchantDirectLocks ??= new Map();
   const next = (map.get(orderId) ?? Promise.resolve()).catch(() => {}).then(run);
   map.set(orderId, next);
   try { return await next; } finally { if (map.get(orderId) === next) map.delete(orderId); }
@@ -27,7 +27,7 @@ function atomic(db: Database, run: () => void) {
 async function stripeForDirect() {
   assertStripeSandboxConfiguration();
   const stripe = getStripe();
-  if ((await stripe.accounts.retrieve()).id !== SANDBOX_CHECKOUT_PLATFORM_ID) fail('Stripe 测试配置与 Morrow 沙箱不匹配。');
+  if ((await stripe.accounts.retrieve()).id !== SANDBOX_CHECKOUT_PLATFORM_ID) fail('Stripe 测试配置与 Fewori 沙箱不匹配。');
   return stripe;
 }
 
@@ -370,7 +370,7 @@ export async function decideDirectAfterSale(input: {
           ? (input.actor.role === 'admin' ? '平台已代为同意售后' : '你已同意售后')
           : (input.actor.role === 'admin' ? '平台已代为拒绝售后' : '你已拒绝售后'),
         body: input.approve
-          ? `订单 ${order.orderNumber}：请到 Stripe 后台完成退款，再回到 Morrow 刷新退款状态。`
+          ? `订单 ${order.orderNumber}：请到 Stripe 后台完成退款，再回到 Fewori 刷新退款状态。`
           : `订单 ${order.orderNumber}：${rejectReason}`,
         link: `/merchant/orders/${order.id}`
       });
@@ -396,7 +396,7 @@ export async function decideDirectAfterSale(input: {
 }
 
 /**
- * Scheme A: never create a Stripe refund from Morrow.
+ * Scheme A: never create a Stripe refund from Fewori.
  * Re-read the bound charge on the connected account and sync refunded_cents / fees.
  * Only mark the local order refunded after Stripe confirms a full refund.
  */
@@ -404,7 +404,7 @@ export async function syncMerchantDirectRefundFromStripe(
   orderId: string,
   event?: Stripe.Event
 ): Promise<'refunded' | 'partial' | 'none' | 'pending_fee' | 'not_applicable'> {
-  if (process.env.MORROW_STRIPE_SANDBOX !== '1') return 'not_applicable';
+  if (process.env.FEWORI_STRIPE_SANDBOX !== '1') return 'not_applicable';
   return locked(orderId, async () => {
     const db = await getDatabase();
     const direct = queryOne(db, `
@@ -430,7 +430,7 @@ export async function syncMerchantDirectRefundFromStripe(
       || charge.currency !== 'usd'
       || charge.amount !== Number(direct.amount_cents)
       || objId(charge.payment_intent) !== direct.payment_intent_id
-      || charge.metadata?.morrow_flow !== MERCHANT_DIRECT_FLOW
+      || charge.metadata?.fewori_flow !== MERCHANT_DIRECT_FLOW
       || charge.metadata?.order_id !== orderId
     ) {
       fail('无法核验 Stripe 付款归属');
@@ -539,7 +539,7 @@ export async function syncMerchantDirectRefundFromStripe(
       if (refundedCents > Number(fresh.refunded_cents || 0)) {
         const title = fullyRefunded ? '退款已到账（Stripe）' : 'Stripe 已登记部分退款';
         const body = fullyRefunded
-          ? `订单 ${direct.order_number} 已在 Stripe 全额退款，Morrow 已同步为已退款。`
+          ? `订单 ${direct.order_number} 已在 Stripe 全额退款，Fewori 已同步为已退款。`
           : `订单 ${direct.order_number} 已退 ${(refundedCents / 100).toFixed(2)} USD（累计）。`;
         insertMerchantNotice(db, {
           merchantId: String(direct.merchant_id),
@@ -594,7 +594,7 @@ export async function refreshMerchantDirectRefundForAdmin(orderId: string) {
 }
 
 export async function applyMerchantDirectRefundEvent(event: Stripe.Event) {
-  if (process.env.MORROW_STRIPE_SANDBOX !== '1' || event.livemode !== false) return 'ignored';
+  if (process.env.FEWORI_STRIPE_SANDBOX !== '1' || event.livemode !== false) return 'ignored';
   if (!['charge.refunded', 'refund.updated', 'charge.updated'].includes(event.type)) return 'ignored';
 
   const db = await getDatabase();
@@ -606,7 +606,7 @@ export async function applyMerchantDirectRefundEvent(event: Stripe.Event) {
     chargeId = objId(obj.charge);
   } else {
     chargeId = obj.id;
-    orderIdFromMeta = obj.metadata?.morrow_flow === MERCHANT_DIRECT_FLOW ? obj.metadata.order_id : undefined;
+    orderIdFromMeta = obj.metadata?.fewori_flow === MERCHANT_DIRECT_FLOW ? obj.metadata.order_id : undefined;
   }
 
   let row = chargeId

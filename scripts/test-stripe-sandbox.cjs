@@ -8,7 +8,7 @@ const initSqlJs = require('sql.js');
 const Stripe = require('stripe');
 
 const root = path.resolve(__dirname, '..');
-if (process.cwd() !== root) throw new Error('Run this command from morrow-app');
+if (process.cwd() !== root) throw new Error('Run this command from fewori-app');
 require('./load-local-typescript.cjs')();
 // Only fictional test values. Never load .env.local or make external requests.
 for (const name of ['STRIPE_SECRET_KEY', 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'STRIPE_WEBHOOK_SECRET']) delete process.env[name];
@@ -18,9 +18,9 @@ function check(name, run) { run(); passed += 1; console.log(`PASS ${name}`); }
 async function asyncCheck(name, run) { await run(); passed += 1; console.log(`PASS ${name}`); }
 
 async function main() {
-  process.env.MORROW_STRIPE_SANDBOX = '0';
+  process.env.FEWORI_STRIPE_SANDBOX = '0';
   check('Explicit opt-in required', () => assert.equal(sandbox.getStripeSandboxConfiguration().status, 'disabled'));
-  process.env.MORROW_STRIPE_SANDBOX = '1';
+  process.env.FEWORI_STRIPE_SANDBOX = '1';
   check('Missing key blocks requests', () => assert.throws(sandbox.assertStripeSandboxConfiguration, /not_configured/));
   process.env.STRIPE_SECRET_KEY = 'sk_live_FICTIONAL';
   check('Live key rejected', () => assert.throws(sandbox.assertStripeSandboxConfiguration, /test_key_required/));
@@ -56,21 +56,21 @@ async function main() {
     assert.equal(sandbox.hasUnexpiredKyc({ approved: false, expiresAt: null }), false);
     assert.equal(sandbox.hasUnexpiredKyc({ approved: true, expiresAt: null }), true);
   });
-  const account = { id: 'acct_FAKE', type: 'express', metadata: { merchant_id: 'mer_1', morrow_environment: 'sandbox' }, details_submitted: true, charges_enabled: true, payouts_enabled: true, settings: { payouts: { schedule: { interval: 'manual' } } } };
+  const account = { id: 'acct_FAKE', type: 'express', metadata: { merchant_id: 'mer_1', fewori_environment: 'sandbox' }, details_submitted: true, charges_enabled: true, payouts_enabled: true, settings: { payouts: { schedule: { interval: 'manual' } } } };
   check('Cross-merchant and legacy accounts rejected', () => {
     assert.throws(() => sandbox.assertSandboxAccountOwnership(account, 'mer_2'), /account_mismatch/);
     assert.throws(() => sandbox.assertSandboxAccountOwnership({ ...account, metadata: {} }, 'mer_1'), /account_mismatch/);
   });
   check('Sandbox cannot use original database', () => {
-    const child = spawnSync(process.execPath, ['-e', "require('./scripts/load-local-typescript.cjs')(); require('./lib/db.ts')"], { cwd: root, env: { ...process.env, MORROW_DB_PATH: path.join(root, 'data/morrow.db') }, encoding: 'utf8' });
+    const child = spawnSync(process.execPath, ['-e', "require('./scripts/load-local-typescript.cjs')(); require('./lib/db.ts')"], { cwd: root, env: { ...process.env, FEWORI_DB_PATH: path.join(root, 'data/fewori.db') }, encoding: 'utf8' });
     assert.notEqual(child.status, 0);
     assert.match(child.stderr, /dedicated/);
   });
 
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'morrow-sandbox-tests-'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'fewori-sandbox-tests-'));
   // Load DB with a scratch path while disabled, then inject an in-memory test DB.
-  process.env.MORROW_STRIPE_SANDBOX = '0';
-  process.env.MORROW_DB_PATH = path.join(temp, 'isolated.db');
+  process.env.FEWORI_STRIPE_SANDBOX = '0';
+  process.env.FEWORI_DB_PATH = path.join(temp, 'isolated.db');
   const SQL = await initSqlJs({ locateFile: () => path.join(root, 'node_modules/sql.js/dist/sql-wasm.wasm') });
   const database = new SQL.Database();
   database.run(`CREATE TABLE merchant_stripe_sandbox_accounts (merchant_id TEXT PRIMARY KEY, stripe_account_id TEXT UNIQUE, onboarding_key TEXT NOT NULL UNIQUE, details_submitted INTEGER DEFAULT 0, charges_enabled INTEGER DEFAULT 0, payouts_enabled INTEGER DEFAULT 0, payout_schedule TEXT DEFAULT 'unknown', synced_at TEXT, created_at TEXT);
@@ -78,9 +78,9 @@ async function main() {
     CREATE TABLE stripe_sandbox_onboarding_status (stripe_account_id TEXT PRIMARY KEY, due_count INTEGER, overdue_count INTEGER, pending_count INTEGER, disabled_reason TEXT, synced_at TEXT);
     CREATE TABLE merchants (id TEXT PRIMARY KEY, stripe_account_id TEXT);
     INSERT INTO merchants VALUES ('mer_1', 'acct_LEGACY');`);
-  globalThis.morrowDatabasePromise = Promise.resolve(database);
+  globalThis.feworiDatabasePromise = Promise.resolve(database);
   require('../lib/db.ts');
-  process.env.MORROW_STRIPE_SANDBOX = '1';
+  process.env.FEWORI_STRIPE_SANDBOX = '1';
   const connect = require('../lib/stripe-connect.ts');
   await asyncCheck('Onboarding key persists across retries', async () => {
     const first = await connect.prepareMerchantStripeOnboarding('mer_1');

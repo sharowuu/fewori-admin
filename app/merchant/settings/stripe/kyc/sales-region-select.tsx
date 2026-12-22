@@ -1,11 +1,11 @@
 'use client';
 
-import { renderFieldLabel } from '@/components/morrow-ui/field-label';
+import { renderFieldLabel } from '@/components/fewori-ui/field-label';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, X } from 'lucide-react';
-import { Icon } from '@/components/morrow-ui/Icon';
+import { Icon } from '@/components/fewori-ui/Icon';
 
 export const SALES_REGION_OPTIONS = [
   { value: '美国', label: '美国' },
@@ -220,7 +220,7 @@ export function SalesRegionSelect({
             <div
               ref={panelRef}
               id={listboxId}
-              className="morrow-ui mui-menu mui-select-panel mui-sales-region-panel"
+              className="fewori-ui mui-menu mui-select-panel mui-sales-region-panel"
               role="listbox"
               aria-multiselectable="true"
               style={{

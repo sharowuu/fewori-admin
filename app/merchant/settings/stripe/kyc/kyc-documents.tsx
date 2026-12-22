@@ -3,7 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { uploadKycDocumentAction } from '@/app/actions/kyc';
-import { Notice, Select, Upload } from '@/components/morrow-ui';
+import { Notice, Select, Upload } from '@/components/fewori-ui';
 import { KycFileCard } from './kyc-file-card';
 
 const documentTypeOptions = [

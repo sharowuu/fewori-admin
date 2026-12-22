@@ -300,7 +300,7 @@ export async function submitProductForReview(
   const reviewId = `rev_${randomUUID().replaceAll('-', '').slice(0, 20)}`;
   const now = new Date().toISOString();
   const previousLifecycle = product.status;
-  if (process.env.MORROW_STRIPE_SANDBOX === '1') {
+  if (process.env.FEWORI_STRIPE_SANDBOX === '1') {
     const price = queryOne(database, 'SELECT usd_cents, shipping_usd_cents FROM platform_product_prices WHERE product_id=? AND merchant_id=?', [product.id, merchantId]);
     if (!price || Number(price.usd_cents) < 50) {
       return { ok: false, reason: 'usd_price_required' };
@@ -431,7 +431,7 @@ export async function approveProductReview(
       database.run('ROLLBACK');
       return { ok: false, reason: 'not_pending' };
     }
-    if (process.env.MORROW_STRIPE_SANDBOX === '1') {
+    if (process.env.FEWORI_STRIPE_SANDBOX === '1') {
       const price = queryOne(database, 'SELECT usd_cents, shipping_usd_cents FROM platform_product_prices WHERE product_id=? AND merchant_id=?', [review.productId, review.merchantId]);
       const snap = review.snapshot.sandboxUsdPrice;
       if ((price && (!snap || price.usd_cents !== snap.priceCents || price.shipping_usd_cents !== snap.shippingCents)) || (!price && snap)) {

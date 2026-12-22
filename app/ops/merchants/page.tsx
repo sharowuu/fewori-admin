@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { EmptyState, PageHeader, StatusBadge, DataTableRow } from '@/components/morrow-ui';
+import { EmptyState, PageHeader, StatusBadge, DataTableRow } from '@/components/fewori-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import { listMerchantSummaries } from '@/lib/ops';
 

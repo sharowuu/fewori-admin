@@ -9,9 +9,9 @@ import { getPlatformPrice } from './platform-payments';
 
 export class DirectPaymentError extends Error {}
 function fail(message: string): never { throw new DirectPaymentError(message); }
-const locks = globalThis as typeof globalThis & { morrowMerchantDirectLocks?: Map<string, Promise<unknown>> };
+const locks = globalThis as typeof globalThis & { feworiMerchantDirectLocks?: Map<string, Promise<unknown>> };
 async function locked<T>(orderId: string, run: () => Promise<T>) {
-  const map = locks.morrowMerchantDirectLocks ??= new Map();
+  const map = locks.feworiMerchantDirectLocks ??= new Map();
   const next = (map.get(orderId) ?? Promise.resolve()).catch(() => {}).then(run);
   map.set(orderId, next);
   try { return await next; } finally { if (map.get(orderId) === next) map.delete(orderId); }
@@ -29,7 +29,7 @@ export function directCardReady(account: Stripe.Account) {
 async function stripeForDirect() {
   assertStripeSandboxConfiguration();
   const stripe = getStripe();
-  if ((await stripe.accounts.retrieve()).id !== SANDBOX_CHECKOUT_PLATFORM_ID) fail('Stripe 测试配置与 Morrow 沙箱不匹配。');
+  if ((await stripe.accounts.retrieve()).id !== SANDBOX_CHECKOUT_PLATFORM_ID) fail('Stripe 测试配置与 Fewori 沙箱不匹配。');
   return stripe;
 }
 function binding(db: Database, merchantId: string) {
@@ -95,15 +95,15 @@ const base = `SELECT d.*,o.status,o.product_id,o.product_title,o.quantity,o.publ
   FROM sandbox_merchant_direct_orders d JOIN orders o ON o.id=d.order_id AND o.merchant_id=d.merchant_id AND o.currency='USD'`;
 function orderById(db: Database, orderId: string) { return queryOne(db, `${base} WHERE d.order_id=?`, [orderId]); }
 export async function getMerchantDirectOrder(orderId: string, merchantId?: string) {
-  if (process.env.MORROW_STRIPE_SANDBOX !== '1') return null;
+  if (process.env.FEWORI_STRIPE_SANDBOX !== '1') return null;
   const db = await getDatabase();
   return queryOne(db, `${base} WHERE d.order_id=? AND (?='' OR d.merchant_id=?)`, [orderId, merchantId || '', merchantId || '']) || null;
 }
 type Row = NonNullable<ReturnType<typeof orderById>>;
-const meta = (row: Row) => ({ morrow_flow: MERCHANT_DIRECT_FLOW, order_id: String(row.order_id), merchant_id: String(row.merchant_id) });
+const meta = (row: Row) => ({ fewori_flow: MERCHANT_DIRECT_FLOW, order_id: String(row.order_id), merchant_id: String(row.merchant_id) });
 const objId = (value: string | { id: string } | null) => typeof value === 'string' ? value : value?.id;
 function sameMetadata(metadata: Stripe.Metadata | null, row: Row) {
-  return metadata?.morrow_flow === MERCHANT_DIRECT_FLOW && metadata.order_id === row.order_id && metadata.merchant_id === row.merchant_id;
+  return metadata?.fewori_flow === MERCHANT_DIRECT_FLOW && metadata.order_id === row.order_id && metadata.merchant_id === row.merchant_id;
 }
 function validSession(session: Stripe.Checkout.Session, row: Row) {
   return /^cs_test_[A-Za-z0-9_]+$/.test(session.id) && session.livemode === false && session.mode === 'payment'
@@ -226,7 +226,7 @@ async function verifiedPaidIntent(stripe: Stripe, session: Stripe.Checkout.Sessi
 // Return and manual lookup use only the order's already-bound Session, never an identifier from the browser.
 // This is a server-to-server read of Stripe with the same idempotent local update as the signed event.
 export async function reconcileMerchantDirectPayment(token: string): Promise<'paid' | 'expired' | 'waiting' | 'not_applicable'> {
-  if (process.env.MORROW_STRIPE_SANDBOX !== '1' || !/^[a-f0-9]{32}$/.test(token)) return 'not_applicable';
+  if (process.env.FEWORI_STRIPE_SANDBOX !== '1' || !/^[a-f0-9]{32}$/.test(token)) return 'not_applicable';
   const db = await getDatabase();
   const initial = queryOne(db, `${base} WHERE o.public_token=?`, [token]);
   if (!initial) return 'not_applicable';
@@ -273,10 +273,10 @@ export async function reconcileMerchantDirectPayment(token: string): Promise<'pa
 
 // The route verifies the raw signature. Re-read objects in the connected-account scope.
 export async function applyMerchantDirectEvent(event: Stripe.Event) {
-  if (process.env.MORROW_STRIPE_SANDBOX !== '1' || event.livemode !== false
+  if (process.env.FEWORI_STRIPE_SANDBOX !== '1' || event.livemode !== false
     || !['checkout.session.completed','checkout.session.expired'].includes(event.type)) return 'ignored';
   const snapshot = event.data.object as Stripe.Checkout.Session;
-  if (snapshot.metadata?.morrow_flow !== MERCHANT_DIRECT_FLOW) return 'ignored';
+  if (snapshot.metadata?.fewori_flow !== MERCHANT_DIRECT_FLOW) return 'ignored';
   const orderId = snapshot.metadata.order_id || '';
   const db = await getDatabase();
   return locked(orderId, async () => {
@@ -435,7 +435,7 @@ function sessionMatchesOrder(session: Stripe.Checkout.Session, row: Row) {
  * An empty Stripe list is NOT treated as proof that no session was created.
  */
 export async function reviewMerchantDirectOrderForAdmin(orderId: string): Promise<AdminReviewResult> {
-  if (process.env.MORROW_STRIPE_SANDBOX !== '1') {
+  if (process.env.FEWORI_STRIPE_SANDBOX !== '1') {
     return { ok: false, error: '当前未启用商家直收沙箱，无法向 Stripe 核实' };
   }
   const db = await getDatabase();

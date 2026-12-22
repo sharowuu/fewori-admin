@@ -1,4 +1,4 @@
-# Morrow 组件使用路由与组合规范（USAGE.md）
+# Fewori 组件使用路由与组合规范（USAGE.md）
 
 > **本文档告诉开发者与 AI Coding Agent：什么场景必须用哪个组件、不能用什么替代、如何组合出完整页面。**
 > 开发具体组件前，请先查阅本文档定位组件，再按需打开对应的 `component-guides/<Name>.md`。
@@ -11,25 +11,25 @@
 
 ```tsx
 // ✅ 正确
-import { Button, ButtonLink, Input, Textarea, Select, Notice, PageHeader } from '@/components/morrow-ui';
+import { Button, ButtonLink, Input, Textarea, Select, Notice, PageHeader } from '@/components/fewori-ui';
 
 // ❌ 禁止
-import { Button } from '@/components/morrow-ui/Button';
+import { Button } from '@/components/fewori-ui/Button';
 ```
 
-> **Server / Client 边界提示**：`Button`、`ButtonLink`、`Input`、`Textarea`、`Checkbox`、`StatusBadge`、`MetricCard`、`Table` 家族、`Tabs`、`FilterChip`、`EmptyState`、`PageHeader`、`Notice`、`ErrorPages`、`Icon`、`FieldLabel`、`MorrowUi` 均为无状态组件，可直接在 Next.js Server Component 中使用；含交互浮层或状态管理的组件（`Select`、`Modal`、`Drawer`、`Menu` / `DropdownMenu`、`Toast`、`EphemeralToast`、`Sidebar` / `AppShell`、`Steps`、`Upload`、`DataTableRow`、`FileTypeIcon`）已声明 `'use client'`，可被 Server Component 导入并在客户端水合。
+> **Server / Client 边界提示**：`Button`、`ButtonLink`、`Input`、`Textarea`、`Checkbox`、`StatusBadge`、`MetricCard`、`Table` 家族、`Tabs`、`FilterChip`、`EmptyState`、`PageHeader`、`Notice`、`ErrorPages`、`Icon`、`FieldLabel`、`FeworiUi` 均为无状态组件，可直接在 Next.js Server Component 中使用；含交互浮层或状态管理的组件（`Select`、`Modal`、`Drawer`、`Menu` / `DropdownMenu`、`Toast`、`EphemeralToast`、`Sidebar` / `AppShell`、`Steps`、`Upload`、`DataTableRow`、`FileTypeIcon`）已声明 `'use client'`，可被 Server Component 导入并在客户端水合。
 
 ---
 
 ## 2. 全量 27 组件模块路由表
 
-下表覆盖 `components/morrow-ui/index.ts` 导出的全部 27 个组件模块（按职能分组）：
+下表覆盖 `components/fewori-ui/index.ts` 导出的全部 27 个组件模块（按职能分组）：
 
 ### 2.1 布局与容器（Layout）
 
 | 组件模块 | 导出符号 | 适用场景（When to Use） | 不适用场景（When NOT to Use） | 单组件指南 |
 |---|---|---|---|---|
-| **MorrowUi** | `MorrowUi` | 页面/布局根节点，提供 `.morrow-ui` Token 与字体作用域 | 已有 `MerchantShell` / `OpsShell` / `AccountShell` 包裹的子页面无需重复包裹 | [MorrowUi.md](component-guides/MorrowUi.md) |
+| **FeworiUi** | `FeworiUi` | 页面/布局根节点，提供 `.fewori-ui` Token 与字体作用域 | 已有 `MerchantShell` / `OpsShell` / `AccountShell` 包裹的子页面无需重复包裹 | [FeworiUi.md](component-guides/FeworiUi.md) |
 | **Sidebar** | `Sidebar`, `AppShell` | 后台左侧固定导航栏与响应式中后台壳层 | 面向买家的独立商品页、结算页、登录页 | [Sidebar.md](component-guides/Sidebar.md) |
 | **PageHeader** | `PageHeader` | 页面顶部主标题、副标题与右侧主操作按钮区 | 卡片/面板内部小标题（应使用 `.mui-panel__head`） | [PageHeader.md](component-guides/PageHeader.md) |
 | **ErrorPages** | `NotFoundView`, `ForbiddenView` | 404 页面不存在、403 无权限访问整页兜底 | 列表无数据（应用 `EmptyState`）或表单校验报错（应用 `Notice`） | [ErrorPages.md](component-guides/ErrorPages.md) |
@@ -84,7 +84,7 @@ import { Button } from '@/components/morrow-ui/Button';
 
 ---
 
-## 3. 历史写法 → Morrow UI 替换对照表
+## 3. 历史写法 → Fewori UI 替换对照表
 
 在改造存量页面或审查 AI 生成代码时，按以下规则替换：
 
@@ -103,7 +103,7 @@ import { Button } from '@/components/morrow-ui/Button';
 
 ---
 
-## 4. Morrow 典型页面组合范式
+## 4. Fewori 典型页面组合范式
 
 ### 4.1 列表与筛选页（如商品列表、订单列表、平台审核列表）
 

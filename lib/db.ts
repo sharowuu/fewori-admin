@@ -9,14 +9,14 @@ import { isSandboxCheckoutEnabled } from './stripe-sandbox-checkout-config';
 import { initializeSandboxCheckout } from './stripe-sandbox-checkout-schema';
 import { initializePlatformPayments } from './platform-payments-schema';
 
-const databasePath = path.resolve(process.env.MORROW_DB_PATH || path.join(process.cwd(), 'data/morrow.db'));
-if (process.env.MORROW_STRIPE_SANDBOX === '1' && databasePath !== path.resolve(process.cwd(), 'data/stripe-sandbox.db')) {
+const databasePath = path.resolve(process.env.FEWORI_DB_PATH || path.join(process.cwd(), 'data/fewori.db'));
+if (process.env.FEWORI_STRIPE_SANDBOX === '1' && databasePath !== path.resolve(process.cwd(), 'data/stripe-sandbox.db')) {
   throw new Error('Stripe sandbox must use its dedicated data/stripe-sandbox.db database');
 }
 const wasmPath = path.join(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm');
 
 const globalForDatabase = globalThis as unknown as {
-  morrowDatabasePromise?: Promise<Database>;
+  feworiDatabasePromise?: Promise<Database>;
 };
 
 export function persistDatabase(database: Database) {
@@ -598,7 +598,7 @@ async function createDatabase() {
 
   `);
 
-  if (process.env.MORROW_STRIPE_SANDBOX === '1') {
+  if (process.env.FEWORI_STRIPE_SANDBOX === '1') {
     database.run(`
       CREATE TABLE IF NOT EXISTS stripe_sandbox_onboarding_prefills (
         merchant_id TEXT PRIMARY KEY REFERENCES merchants(id),
@@ -900,7 +900,7 @@ async function createDatabase() {
   database.run(`
     INSERT OR IGNORE INTO merchants (id, name, created_at)
     VALUES (?, ?, ?)
-  `, ['mer_1', 'Morrow Studio', new Date().toISOString()]);
+  `, ['mer_1', 'Fewori Studio', new Date().toISOString()]);
 
   const demoUser = database.prepare(`
     SELECT id FROM merchant_users WHERE merchant_id = 'mer_1' LIMIT 1
@@ -916,15 +916,15 @@ async function createDatabase() {
     `, [
       'usr_demo_merchant',
       'mer_1',
-      'demo@morrow.local',
-      hashPassword('morrow1234'),
-      'Morrow 演示商家',
+      'demo@fewori.local',
+      hashPassword('fewori1234'),
+      'Fewori 演示商家',
       now
     ]);
   }
 
   const demoAdmin = database.prepare(`
-    SELECT id FROM admin_users WHERE email = 'admin@morrow.local' LIMIT 1
+    SELECT id FROM admin_users WHERE email = 'admin@fewori.local' LIMIT 1
   `);
   const hasDemoAdmin = demoAdmin.step();
   demoAdmin.free();
@@ -936,15 +936,15 @@ async function createDatabase() {
       VALUES (?, ?, ?, ?, ?)
     `, [
       'adm_demo_platform',
-      'admin@morrow.local',
+      'admin@fewori.local',
       hashPassword('admin1234'),
-      'Morrow 平台管理员',
+      'Fewori 平台管理员',
       now
     ]);
   }
 
   const demoBuyer = database.prepare(`
-    SELECT id FROM buyer_users WHERE email = 'buyer@morrow.local' LIMIT 1
+    SELECT id FROM buyer_users WHERE email = 'buyer@fewori.local' LIMIT 1
   `);
   const hasDemoBuyer = demoBuyer.step();
   demoBuyer.free();
@@ -956,21 +956,21 @@ async function createDatabase() {
       VALUES (?, ?, ?, ?, ?)
     `, [
       'buy_demo_buyer',
-      'buyer@morrow.local',
+      'buyer@fewori.local',
       hashPassword('buyer1234'),
-      'Morrow 演示买家',
+      'Fewori 演示买家',
       now
     ]);
   }
 
   if (isSandboxCheckoutEnabled()) initializeSandboxCheckout(database);
-  if (process.env.MORROW_STRIPE_SANDBOX === '1') initializePlatformPayments(database);
+  if (process.env.FEWORI_STRIPE_SANDBOX === '1') initializePlatformPayments(database);
   persistDatabase(database);
   return database;
 }
 
 function ensureSandboxOnboardingItemColumns(database: Database) {
-  if (process.env.MORROW_STRIPE_SANDBOX !== '1') return;
+  if (process.env.FEWORI_STRIPE_SANDBOX !== '1') return;
   const tables = database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stripe_sandbox_onboarding_status'")[0]?.values || [];
   if (!tables.length) return;
   const onboardingColumns = database.exec('PRAGMA table_info(stripe_sandbox_onboarding_status)')[0]?.values || [];
@@ -988,10 +988,10 @@ function ensureSandboxOnboardingItemColumns(database: Database) {
 }
 
 export async function getDatabase() {
-  if (!globalForDatabase.morrowDatabasePromise) {
-    globalForDatabase.morrowDatabasePromise = createDatabase();
+  if (!globalForDatabase.feworiDatabasePromise) {
+    globalForDatabase.feworiDatabasePromise = createDatabase();
   }
-  const database = await globalForDatabase.morrowDatabasePromise;
+  const database = await globalForDatabase.feworiDatabasePromise;
   // Dev servers keep the opened sql.js database on globalThis across hot reloads.
   // A process started before these columns existed would otherwise query them and fail.
   ensureSandboxOnboardingItemColumns(database);

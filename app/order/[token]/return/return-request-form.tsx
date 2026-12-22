@@ -1,7 +1,7 @@
 'use client';
 
 import { applyDirectRefundRequestAction } from '@/app/actions/orders';
-import { Button, ButtonLink } from '@/components/morrow-ui';
+import { Button, ButtonLink } from '@/components/fewori-ui';
 
 const RETURN_REASONS = [
   '不想要了',
@@ -84,7 +84,7 @@ export function ReturnRequestForm({
             <p className="mui-tiny" style={{ margin: 0 }}>{quantity} 件商品</p>
             <p className="mui-muted" style={{ margin: 0 }}>
               {isReturn
-                ? '提交后等待商家处理。同意后仍由商家完成退款；Morrow 只读回状态。'
+                ? '提交后等待商家处理。同意后仍由商家完成退款；Fewori 只读回状态。'
                 : '提交后等待商家处理。商家同意后需完成退款；读回成功后才更新状态。'}
             </p>
             <div className="mui-order-return-form__actions">

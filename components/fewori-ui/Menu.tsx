@@ -223,7 +223,7 @@ export function DropdownMenu({ trigger, triggerProps, children, align = 'start',
           motion={entered ? 'open' : 'closed'}
           motionPlacement={placement}
           motionLeaving={leaving}
-          className="morrow-ui mui-menu--portal"
+          className="fewori-ui mui-menu--portal"
           style={{
             position: 'fixed',
             top: coords.top,

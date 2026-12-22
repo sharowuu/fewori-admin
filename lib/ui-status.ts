@@ -1,4 +1,4 @@
-import type { StatusBadgeTone } from '@/components/morrow-ui';
+import type { StatusBadgeTone } from '@/components/fewori-ui';
 
 /** Shared buyer/merchant/public order status labels (§7.6 / §10). Display only. */
 export function getOrderStatusLabel(status: string, fulfillmentStatus: string, confirmedAt: string | null) {

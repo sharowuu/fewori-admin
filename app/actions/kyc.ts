@@ -9,7 +9,7 @@ import {
   deleteMerchantKycDocument,
   deleteMerchantKycPerson,
   getOrCreateMerchantKycCase,
-  MORROW_COMPANY_DOCUMENT_TYPES,
+  FEWORI_COMPANY_DOCUMENT_TYPES,
   saveMerchantKycBusiness,
   submitMerchantKyc
 } from '@/lib/kyc';
@@ -241,7 +241,7 @@ export async function deleteKycPersonAction(formData: FormData) {
 
 export async function uploadKycDocumentAction(formData: FormData) {
   const merchant = await requireMerchant();
-  const parsed = z.enum(MORROW_COMPANY_DOCUMENT_TYPES).safeParse(formData.get('documentType'));
+  const parsed = z.enum(FEWORI_COMPANY_DOCUMENT_TYPES).safeParse(formData.get('documentType'));
   if (!parsed.success || formData.get('personId')) redirectWithError('只接受企业注册文件或经营许可证；请在 Stripe 提交个人证件。');
   const file = formData.get('file');
   const kycCase = await getOrCreateMerchantKycCase(merchant.merchantId);

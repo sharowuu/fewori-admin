@@ -222,7 +222,7 @@ export function Select({
     <ul
       ref={panelRef}
       id={listboxId}
-      className="morrow-ui mui-menu mui-select-panel mui-motion-pop"
+      className="fewori-ui mui-menu mui-select-panel mui-motion-pop"
       role="listbox"
       data-motion={entered ? 'open' : 'closed'}
       data-placement={dropUp ? 'top' : 'bottom'}

@@ -57,7 +57,7 @@ import {
   MenuItem,
   MenuDivider,
   DropdownMenu
-} from '@/components/morrow-ui';
+} from '@/components/fewori-ui';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -93,7 +93,7 @@ export function Showcase() {
       <AppShell
         sidebar={
           <Sidebar
-            brand={<span>Morrow UI</span>}
+            brand={<span>Fewori UI</span>}
             groups={[
               {
                 id: 'merchant',
@@ -125,7 +125,7 @@ export function Showcase() {
       >
         <PageHeader
           title="组件库展示"
-          subtitle="仅本地开发可见 · 对照 Morrow 改版规范 §2–§8 验收 · 不读写业务数据"
+          subtitle="仅本地开发可见 · 对照 Fewori 改版规范 §2–§8 验收 · 不读写业务数据"
           actions={
             <>
               <Button variant="secondary" icon={Download}>

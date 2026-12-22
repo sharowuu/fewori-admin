@@ -1,5 +1,5 @@
-export { MorrowUi } from './MorrowUi';
-export { morrowUiFontClassName, interVariable } from './fonts';
+export { FeworiUi } from './FeworiUi';
+export { feworiUiFontClassName, interVariable } from './fonts';
 export { Icon, MUI_ICON_STROKE } from './Icon';
 export type { IconProps } from './Icon';
 export { Button, ButtonLink } from './Button';

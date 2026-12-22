@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { Steps } from '@/components/morrow-ui';
+import { Steps } from '@/components/fewori-ui';
 
 const STEP_ITEMS = [
   { id: 'business', label: '企业信息' },

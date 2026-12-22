@@ -7,8 +7,8 @@ import { getMerchantKycEligibility } from './kyc';
 import { SANDBOX_CHECKOUT_PLATFORM_ID } from './stripe-sandbox-checkout-config';
 import { merchantDirectEnabled } from './merchant-direct-config';
 
-export const PLATFORM_PAYMENT_FLOW = 'morrow_platform_usd_v1';
-export const platformPaymentsEnabled = () => process.env.MORROW_STRIPE_SANDBOX === '1';
+export const PLATFORM_PAYMENT_FLOW = 'fewori_platform_usd_v1';
+export const platformPaymentsEnabled = () => process.env.FEWORI_STRIPE_SANDBOX === '1';
 export const usd = (cents: number | null | undefined) => cents == null ? '待核对' : new Intl.NumberFormat('zh-CN', { style:'currency', currency:'USD' }).format(cents / 100);
 export function serviceFee(amount: number, bps: number) {
   if(!Number.isSafeInteger(amount)||amount<0||amount>2000000||!Number.isSafeInteger(bps)||bps<0||bps>10000) throw new PlatformPaymentError('金额或费率无效');
@@ -28,9 +28,9 @@ function ledger(db: Database, orderId: string, kind: string, amount: number, ref
 function audit(db: Database, merchantId: string, adminId: string, action: string, before: string | null, after: string | null, reason: string, orderId: string | null = null) {
   db.run('INSERT INTO platform_payment_audits VALUES (?,?,?,?,?,?,?,?,?)', [randomUUID(),merchantId,orderId,adminId,action,before,after,reason,new Date().toISOString()]);
 }
-const locks = globalThis as unknown as { morrowPlatformLocks?: Map<string,Promise<unknown>> };
+const locks = globalThis as unknown as { feworiPlatformLocks?: Map<string,Promise<unknown>> };
 async function locked<T>(key: string, run: () => Promise<T>): Promise<T> {
-  const map = locks.morrowPlatformLocks ||= new Map();
+  const map = locks.feworiPlatformLocks ||= new Map();
   const previous = map.get(key) || Promise.resolve();
   const next = previous.catch(()=>{}).then(run);
   map.set(key,next);
@@ -42,7 +42,7 @@ export async function verifiedPlatform() {
   const platform = await stripe.accounts.retrieve();
   if(platform.id !== SANDBOX_CHECKOUT_PLATFORM_ID) fail('测试密钥对应的平台账户不匹配');
   if(platform.country !== 'US' || platform.default_currency !== 'usd') fail('当前平台地区或结算币种不满足首版美国 USD 代收条件，未创建收款或转账');
-  if(!platform.charges_enabled) fail('Morrow 平台沙箱收款尚未启用');
+  if(!platform.charges_enabled) fail('Fewori 平台沙箱收款尚未启用');
   return stripe;
 }
 async function verifiedMerchant(merchantId: string, expected?: string) {
@@ -123,9 +123,9 @@ export async function getPlatformOrder(orderId: string, merchantId?: string) {
   if(!platformPaymentsEnabled()) return null;
   return queryOne(await getDatabase(),`SELECT p.*,o.order_number,o.public_token,o.product_title,o.status,o.fulfillment_status,o.confirmed_at,o.settlement_available_at,m.name AS merchant_name,m.status AS merchant_status,t.transfer_id,t.status AS transfer_status,t.requested_at AS transfer_requested_at,t.reversed_cents FROM platform_payment_orders p JOIN orders o ON o.id=p.order_id JOIN merchants m ON m.id=p.merchant_id LEFT JOIN platform_settlement_transfers t ON t.order_id=p.order_id WHERE p.order_id=? AND (?='' OR p.merchant_id=?)`,[orderId,merchantId||'',merchantId||'']) || null;
 }
-function metadata(order: Record<string,unknown>) { return { morrow_flow:PLATFORM_PAYMENT_FLOW, order_id:String(order.order_id), merchant_id:String(order.merchant_id) }; }
+function metadata(order: Record<string,unknown>) { return { fewori_flow:PLATFORM_PAYMENT_FLOW, order_id:String(order.order_id), merchant_id:String(order.merchant_id) }; }
 function validSession(s: Stripe.Checkout.Session, o: Record<string,unknown>) {
-  return s.livemode===false && s.mode==='payment' && s.currency==='usd' && s.amount_total===Number(o.amount_cents) && s.client_reference_id===o.order_id && s.metadata?.morrow_flow===PLATFORM_PAYMENT_FLOW && s.metadata?.order_id===o.order_id && s.metadata?.merchant_id===o.merchant_id;
+  return s.livemode===false && s.mode==='payment' && s.currency==='usd' && s.amount_total===Number(o.amount_cents) && s.client_reference_id===o.order_id && s.metadata?.fewori_flow===PLATFORM_PAYMENT_FLOW && s.metadata?.order_id===o.order_id && s.metadata?.merchant_id===o.merchant_id;
 }
 function checkoutUrl(session: Stripe.Checkout.Session) {
   if(!session.url) fail('收银台地址缺失');
@@ -186,7 +186,7 @@ async function applyPlatformSession(session: Stripe.Checkout.Session, order: Rec
     const intentId = objectId(session.payment_intent);
     if(!intentId) fail('PaymentIntent 缺失');
     intent = await stripe.paymentIntents.retrieve(intentId);
-    if(intent.livemode!==false||intent.status!=='succeeded'||intent.currency!=='usd'||intent.amount_received!==Number(order.amount_cents)||intent.amount!==Number(order.amount_cents)||objectId(intent.on_behalf_of)!==order.connected_account_id||intent.transfer_group!==order.order_id||intent.application_fee_amount||intent.transfer_data||intent.metadata?.order_id!==order.order_id||intent.metadata?.morrow_flow!==PLATFORM_PAYMENT_FLOW||intent.metadata?.merchant_id!==order.merchant_id) fail('平台收款核验失败');
+    if(intent.livemode!==false||intent.status!=='succeeded'||intent.currency!=='usd'||intent.amount_received!==Number(order.amount_cents)||intent.amount!==Number(order.amount_cents)||objectId(intent.on_behalf_of)!==order.connected_account_id||intent.transfer_group!==order.order_id||intent.application_fee_amount||intent.transfer_data||intent.metadata?.order_id!==order.order_id||intent.metadata?.fewori_flow!==PLATFORM_PAYMENT_FLOW||intent.metadata?.merchant_id!==order.merchant_id) fail('平台收款核验失败');
   } else if(session.status!=='expired'||session.payment_status!=='unpaid') return 'ignored';
   atomic(db,()=>{
     if(eventId && queryOne(db,'SELECT event_id FROM platform_payment_events WHERE event_id=?',[eventId])) return;
@@ -217,7 +217,7 @@ export async function applyPlatformEvent(event: Stripe.Event) {
   if(queryOne(db,'SELECT event_id FROM platform_payment_events WHERE event_id=?',[event.id])) return 'duplicate';
   if(event.type==='checkout.session.completed'||event.type==='checkout.session.expired'||event.type==='checkout.session.async_payment_succeeded') {
     const snap = event.data.object as Stripe.Checkout.Session;
-    if(snap.metadata?.morrow_flow!==PLATFORM_PAYMENT_FLOW) return 'ignored';
+    if(snap.metadata?.fewori_flow!==PLATFORM_PAYMENT_FLOW) return 'ignored';
     if (!/^cs_test_[A-Za-z0-9_]+$/.test(snap.id)) fail('订单回调绑定不匹配');
     const order = await getPlatformOrder(snap.metadata.order_id || '');
     if(!order || !validSession(snap,order) || (order.session_id && order.session_id!==snap.id)) fail('订单回调绑定不匹配');
@@ -270,7 +270,7 @@ async function reconcileFromStripe(orderId: string) {
     objectId(refund.charge)!==charge.id || !['succeeded','failed','canceled'].includes(refund.status || '')
   ) || refunds.data.filter(refund=>refund.status==='succeeded').reduce((sum,refund)=>sum+refund.amount,0)>charge.amount_refunded;
   const db = await getDatabase();
-  const base = charge.livemode===false&&charge.paid&&charge.captured&&charge.status==='succeeded'&&charge.currency==='usd'&&charge.amount===Number(order.amount_cents)&&charge.amount_captured===Number(order.amount_cents)&&objectId(charge.payment_intent)===order.payment_intent_id&&objectId(charge.on_behalf_of)===order.connected_account_id&&!charge.application_fee_amount&&!charge.transfer_data&&charge.metadata?.order_id===orderId&&charge.metadata?.morrow_flow===PLATFORM_PAYMENT_FLOW;
+  const base = charge.livemode===false&&charge.paid&&charge.captured&&charge.status==='succeeded'&&charge.currency==='usd'&&charge.amount===Number(order.amount_cents)&&charge.amount_captured===Number(order.amount_cents)&&objectId(charge.payment_intent)===order.payment_intent_id&&objectId(charge.on_behalf_of)===order.connected_account_id&&!charge.application_fee_amount&&!charge.transfer_data&&charge.metadata?.order_id===orderId&&charge.metadata?.fewori_flow===PLATFORM_PAYMENT_FLOW;
   const tx = typeof charge.balance_transaction==='object' ? charge.balance_transaction : null;
   const costMatched = tx && tx.currency==='usd'&&tx.amount===Number(order.amount_cents)&&objectId(tx.source)===charge.id&&tx.net===tx.amount-tx.fee&&Number.isSafeInteger(tx.fee)&&tx.fee>=0&&tx.fee_details.every(d=>d.currency==='usd'&&d.type==='stripe_fee')&&tx.fee_details.reduce((n,d)=>n+d.amount,0)===tx.fee;
   const net = costMatched ? Number(order.amount_cents)-tx!.fee-Number(order.service_fee_cents) : null;
@@ -315,7 +315,7 @@ export async function setPlatformHold(orderId: string, adminId: string, hold: bo
   atomic(db,()=>{db.run('UPDATE platform_payment_orders SET manual_hold=? WHERE order_id=?',[hold?reason.trim():null,orderId]);audit(db,String(order.merchant_id),adminId,hold?'hold':'release_hold',String(order.manual_hold||''),hold?reason.trim():null,reason.trim(),orderId);});
 }
 function validTransfer(t: Stripe.Transfer, request: Record<string,unknown>) {
-  return t.livemode===false&&t.currency==='usd'&&t.amount===Number(request.amount_cents)&&objectId(t.destination)===request.destination&&objectId(t.source_transaction)===request.source_charge&&t.transfer_group===request.transfer_group&&t.metadata?.morrow_flow===PLATFORM_PAYMENT_FLOW&&t.metadata?.order_id===request.order_id;
+  return t.livemode===false&&t.currency==='usd'&&t.amount===Number(request.amount_cents)&&objectId(t.destination)===request.destination&&objectId(t.source_transaction)===request.source_charge&&t.transfer_group===request.transfer_group&&t.metadata?.fewori_flow===PLATFORM_PAYMENT_FLOW&&t.metadata?.order_id===request.order_id;
 }
 async function recordTransfer(t: Stripe.Transfer, request: Record<string,unknown>) {
   const db = await getDatabase();
@@ -356,7 +356,7 @@ export async function settlePlatformOrder(orderId: string, adminId: string, mode
     if(settlementState(check)!=='可结算'||Number(order.net_cents)<=0) fail('订单未满足结算条件');
     await verifiedMerchant(String(order.merchant_id),String(order.connected_account_id));
     const balance = await stripe.balance.retrieve();
-    if(balance.livemode!==false||balance.available.filter(x=>x.currency==='usd').reduce((n,x)=>n+x.amount,0)<Number(order.net_cents)) fail('Morrow 可用 USD 余额不足');
+    if(balance.livemode!==false||balance.available.filter(x=>x.currency==='usd').reduce((n,x)=>n+x.amount,0)<Number(order.net_cents)) fail('Fewori 可用 USD 余额不足');
     order = (await getPlatformOrder(orderId))!;
     const finalNet = Number(order.net_cents);
     const availableUsd = balance.available.filter(x=>x.currency==='usd').reduce((n,x)=>n+x.amount,0);
@@ -372,7 +372,7 @@ export async function settlePlatformOrder(orderId: string, adminId: string, mode
       request = queryOne(db,'SELECT * FROM platform_settlement_transfers WHERE order_id=?',[orderId])!;
     }
     try {
-      const transfer = await stripe.transfers.create({amount:Number(request.amount_cents),currency:'usd',destination:String(request.destination),source_transaction:String(request.source_charge),transfer_group:String(request.transfer_group),metadata:{morrow_flow:PLATFORM_PAYMENT_FLOW,order_id:orderId}},{idempotencyKey:String(request.request_key)});
+      const transfer = await stripe.transfers.create({amount:Number(request.amount_cents),currency:'usd',destination:String(request.destination),source_transaction:String(request.source_charge),transfer_group:String(request.transfer_group),metadata:{fewori_flow:PLATFORM_PAYMENT_FLOW,order_id:orderId}},{idempotencyKey:String(request.request_key)});
       return await recordTransfer(transfer,request);
     } catch(error) {
       db.run("UPDATE platform_settlement_transfers SET status='unknown',updated_at=? WHERE order_id=? AND transfer_id IS NULL AND status!='mismatch'",[new Date().toISOString(),orderId]);persistDatabase(db);throw error;

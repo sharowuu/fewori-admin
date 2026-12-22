@@ -1,14 +1,14 @@
 // Isolated integration tests: no real configuration, credentials or network.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const Module=require('node:module');const {randomUUID}=require('node:crypto');const Stripe=require('stripe');
-const root=path.resolve(__dirname,'..');if(process.cwd()!==root)throw Error('Run from morrow-app');
+const root=path.resolve(__dirname,'..');if(process.cwd()!==root)throw Error('Run from fewori-app');
 require('./load-local-typescript.cjs')();const resolve=Module._resolveFilename;Module._resolveFilename=function(r,p,...a){return resolve.call(this,r.startsWith('@/')?path.join(root,r.slice(2)):r,p,...a);};
-const temp=fs.mkdtempSync(path.join(os.tmpdir(),'morrow-platform-tests-'));
-Object.assign(process.env,{MORROW_DB_PATH:path.join(temp,'isolated.db'),MORROW_STRIPE_SANDBOX:'0',MORROW_STRIPE_SANDBOX_CHECKOUT:'0',STRIPE_SECRET_KEY:'sk_test_FICTIONAL',STRIPE_WEBHOOK_SECRET:'whsec_FICTIONAL_PLATFORM_ONLY',NEXT_PUBLIC_APP_URL:'http://127.0.0.1:3002',NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:''});
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'fewori-platform-tests-'));
+Object.assign(process.env,{FEWORI_DB_PATH:path.join(temp,'isolated.db'),FEWORI_STRIPE_SANDBOX:'0',FEWORI_STRIPE_SANDBOX_CHECKOUT:'0',STRIPE_SECRET_KEY:'sk_test_FICTIONAL',STRIPE_WEBHOOK_SECRET:'whsec_FICTIONAL_PLATFORM_ONLY',NEXT_PUBLIC_APP_URL:'http://127.0.0.1:3002',NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:''});
 const {getDatabase,queryOne}=require('../lib/db.ts');const {initializePlatformPayments}=require('../lib/platform-payments-schema.ts');const pay=require('../lib/platform-payments.ts');const orders=require('../lib/orders.ts');const products=require('../lib/products.ts');const shipping=require('../lib/shipping.ts');const finance=require('../lib/finance.ts');const {getStripe}=require('../lib/stripe.ts');const {POST}=require('../app/api/stripe/webhook/route.ts');const {SANDBOX_CHECKOUT_PLATFORM_ID}=require('../lib/stripe-sandbox-checkout-config.ts');
 let passed=0;async function check(name,run){await run();passed++;console.log('PASS '+name);}
 let db,stripe,priceId;const sessions=new Map(),intents=new Map(),charges=new Map(),transfers=new Map();let creates=0,transferCreates=0,unknownTransfer=false,balance=100000;
-const account={id:'acct_FICTIONAL_EXPRESS',type:'express',country:'US',default_currency:'usd',details_submitted:true,charges_enabled:true,capabilities:{card_payments:'active',transfers:'active'},metadata:{merchant_id:'mer_1',morrow_environment:'sandbox'}};
+const account={id:'acct_FICTIONAL_EXPRESS',type:'express',country:'US',default_currency:'usd',details_submitted:true,charges_enabled:true,capabilities:{card_payments:'active',transfers:'active'},metadata:{merchant_id:'mer_1',fewori_environment:'sandbox'}};
 let platform={id:SANDBOX_CHECKOUT_PLATFORM_ID,country:'US',default_currency:'usd',charges_enabled:true};
 function send(type,object,{accountId,live=false,valid=true,id='evt_'+randomUUID()}={}){const payload=JSON.stringify({id,type,livemode:live,...(accountId?{account:accountId}:{}),data:{object}});const sig=Stripe.webhooks.generateTestHeaderString({payload,secret:valid?process.env.STRIPE_WEBHOOK_SECRET:'whsec_WRONG'});return POST(new Request('http://127.0.0.1:3002/api/stripe/webhook',{method:'POST',body:payload,headers:{'stripe-signature':sig}}));}
 async function newOrder(){return orders.createOrderFromProduct({productSlug:(await products.getProductById(priceId,'mer_1')).slug,customerEmail:'sandbox@example.com',customerName:'Fictional buyer',customerPhone:'13800000000',shippingCountry:'US',shippingProvince:'CA',shippingCity:'San Francisco',shippingAddress:'address_full_match'});}
@@ -16,7 +16,7 @@ function markPaid(order){const p=queryOne(db,'SELECT * FROM platform_payment_ord
 async function payOrder(o){await pay.startPlatformCheckout(o.publicToken);const s=markPaid(o);assert.equal((await send('checkout.session.completed',s)).status,200);return s;}
 function makeEligible(o){const confirmed=new Date(Date.now()-21*86400000).toISOString();db.run("UPDATE orders SET confirmed_at=?,settlement_available_at=?,fulfillment_status='fulfilled' WHERE id=?",[confirmed,new Date(Date.parse(confirmed)+20*86400000).toISOString(),o.id]);}
 async function main(){
- db=await getDatabase();await check('ordinary initialization has no platform tables',()=>assert.equal(queryOne(db,"SELECT name FROM sqlite_master WHERE name='platform_payment_orders'"),undefined));initializePlatformPayments(db);process.env.MORROW_STRIPE_SANDBOX='1';
+ db=await getDatabase();await check('ordinary initialization has no platform tables',()=>assert.equal(queryOne(db,"SELECT name FROM sqlite_master WHERE name='platform_payment_orders'"),undefined));initializePlatformPayments(db);process.env.FEWORI_STRIPE_SANDBOX='1';
  db.run("INSERT OR IGNORE INTO merchant_kyc_cases(id,merchant_id,status,created_at,updated_at) VALUES ('kyc_FICTIONAL','mer_1','approved',?,?)",[new Date().toISOString(),new Date().toISOString()]);
  db.run("UPDATE merchant_kyc_cases SET status='approved' WHERE merchant_id='mer_1'");db.run("INSERT INTO merchant_stripe_sandbox_accounts(merchant_id,stripe_account_id,onboarding_key,created_at) VALUES ('mer_1',?,?,?)",[account.id,randomUUID(),new Date().toISOString()]);
  await shipping.ensureMerchantShippingDefaults('mer_1');

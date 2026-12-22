@@ -11,7 +11,7 @@ import {
 } from '@/app/actions/shipping';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
 import { NewShippingPanel, ShippingItemCard } from '@/app/merchant/settings/shipping/shipping-item-card';
-import { Button, Checkbox, EmptyState, Input, Notice, PageHeader, Select, Textarea } from '@/components/morrow-ui';
+import { Button, Checkbox, EmptyState, Input, Notice, PageHeader, Select, Textarea } from '@/components/fewori-ui';
 import { requireMerchant } from '@/lib/auth';
 import { getUnreadNotificationCount } from '@/lib/product-moderation';
 import {

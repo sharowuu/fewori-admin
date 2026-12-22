@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { StatusBadge } from '@/components/morrow-ui';
+import { StatusBadge } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -19,7 +19,7 @@ import { StatusBadge } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { StatusBadge } from '@/components/morrow-ui';
+import { StatusBadge } from '@/components/fewori-ui';
 
 <StatusBadge tone="success">已通过</StatusBadge>
 <StatusBadge tone="warning">审核中</StatusBadge>

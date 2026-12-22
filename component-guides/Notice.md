@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Notice } from '@/components/morrow-ui';
+import { Notice } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -20,7 +20,7 @@ import { Notice } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { Notice } from '@/components/morrow-ui';
+import { Notice } from '@/components/fewori-ui';
 
 <Notice tone="warning">
   当前处于本地模拟模式，余额和打款均为测试数据，不会发起真实银行转账。

@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Table, THead, TBody, TR, TH, TD, TableSub, TableChevron } from '@/components/morrow-ui';
+import { Table, THead, TBody, TR, TH, TD, TableSub, TableChevron } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -22,7 +22,7 @@ import { Table, THead, TBody, TR, TH, TD, TableSub, TableChevron } from '@/compo
 
 ## 最小可运行示例
 ```tsx
-import { Table, THead, TBody, TR, TH, TD, TableSub, TableChevron, StatusBadge } from '@/components/morrow-ui';
+import { Table, THead, TBody, TR, TH, TD, TableSub, TableChevron, StatusBadge } from '@/components/fewori-ui';
 
 <Table>
   <THead>

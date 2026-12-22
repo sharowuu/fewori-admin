@@ -24,7 +24,7 @@ import { logStripeSandboxError } from '@/lib/stripe-sandbox';
 import { merchantDirectEnabled } from '@/lib/merchant-direct-config';
 import { platformCheckoutAction, buyerPaymentRefreshAction } from '@/app/actions/platform-payments';
 import { matchCarrierTracking } from '@/lib/carrier-tracking';
-import { Notice, MorrowUi, ButtonLink } from '@/components/morrow-ui';
+import { Notice, FeworiUi, ButtonLink } from '@/components/fewori-ui';
 import { CopyTrackingButton } from './copy-tracking';
 
 export const dynamic = 'force-dynamic';
@@ -177,10 +177,10 @@ export default async function OrderConfirmationPage({
     : Math.max(0, order.totalCents - refundedCents);
 
   return (
-    <MorrowUi as="div">
+    <FeworiUi as="div">
       <main className="mui-public-page mui-order-page">
         <header className="mui-public-top">
-          <span className="mui-public-logo">MORROW<span>®</span></span>
+          <span className="mui-public-logo">FEWORI<span>®</span></span>
           <div className="mui-public-top__actions">
             <span className="mui-tiny">订单状态</span>
             <Link className="mui-link" href="/orders/lookup">通过手机号或邮箱查询订单</Link>
@@ -540,6 +540,6 @@ export default async function OrderConfirmationPage({
         ) : null}
         </div>
       </main>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

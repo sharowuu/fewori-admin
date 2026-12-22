@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Notice, EmptyState, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { Notice, EmptyState, MetricCard, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin-auth';
 import {

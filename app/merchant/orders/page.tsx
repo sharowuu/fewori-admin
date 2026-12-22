@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Package } from 'lucide-react';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
-import { EmptyState, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { EmptyState, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireMerchant } from '@/lib/auth';
 import { listOrders, type Order } from '@/lib/orders';
 import { getUnreadNotificationCount } from '@/lib/product-moderation';

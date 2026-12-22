@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Sidebar, AppShell } from '@/components/morrow-ui'; // 'use client'
+import { Sidebar, AppShell } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表
@@ -30,12 +30,12 @@ import { Sidebar, AppShell } from '@/components/morrow-ui'; // 'use client'
 ## 最小可运行示例
 ```tsx
 import { Package, Receipt } from 'lucide-react';
-import { AppShell, Sidebar } from '@/components/morrow-ui';
+import { AppShell, Sidebar } from '@/components/fewori-ui';
 
 <AppShell
   sidebar={
     <Sidebar
-      brand="Morrow"
+      brand="Fewori"
       groups={[
         {
           id: 'main',

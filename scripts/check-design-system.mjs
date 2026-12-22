@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Morrow Design System Guardrail Script
+// Fewori Design System Guardrail Script
 // Zero-dependency ESM script scanning app/**/*.tsx (excluding app/dev/ui/**).
 //
 // Usage:
@@ -185,7 +185,7 @@ function scanAll() {
 }
 
 function printReport(scan) {
-  console.log('Morrow Design System Report');
+  console.log('Fewori Design System Report');
   console.log('===========================');
   console.log(`Scanned TSX files (excluding app/dev/ui): ${scan.scannedFiles}`);
   console.log(`Total violations: ${scan.total}`);
@@ -272,7 +272,7 @@ if (regressions.length > 0) {
       console.error(`    ${reg.file}:${loc.line}  ${loc.snippet}`);
     }
   }
-  console.error('\nFix violations using @/components/morrow-ui and DESIGN.md tokens.');
+  console.error('\nFix violations using @/components/fewori-ui and DESIGN.md tokens.');
   process.exit(1);
 }
 

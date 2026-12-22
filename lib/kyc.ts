@@ -256,9 +256,9 @@ const KYC_DOCUMENT_STATUS_LABELS: Record<KycDocumentStatus, string> = {
 
 const editableStatuses = new Set<KycStatus>(['draft', 'info_required', 'rejected']);
 const reviewableStatuses = new Set<KycStatus>(['pending_review', 'in_review']);
-export const MORROW_COMPANY_DOCUMENT_TYPES = ['business_registration', 'business_license'] as const;
-export function isMorrowCompanyDocument(type: string): boolean {
-  return MORROW_COMPANY_DOCUMENT_TYPES.some(value => value === type);
+export const FEWORI_COMPANY_DOCUMENT_TYPES = ['business_registration', 'business_license'] as const;
+export function isFeworiCompanyDocument(type: string): boolean {
+  return FEWORI_COMPANY_DOCUMENT_TYPES.some(value => value === type);
 }
 
 function id(prefix: string) {
@@ -845,7 +845,7 @@ export type AddKycDocumentInput = {
 };
 
 export async function addMerchantKycDocument(merchantId: string, input: AddKycDocumentInput) {
-  if (!isMorrowCompanyDocument(input.documentType) || input.personId) return 'invalid_document' as const;
+  if (!isFeworiCompanyDocument(input.documentType) || input.personId) return 'invalid_document' as const;
   const kycCase = await ensureKycCase(merchantId);
   const database = await getDatabase();
   const current = queryOne(database, 'SELECT status FROM merchant_kyc_cases WHERE id = ?', [kycCase.id]);
@@ -964,7 +964,7 @@ export async function submitMerchantKyc(
     capturedAt: now,
     businessProfile: { ...profile, taxId: null, taxIdMasked: null, termsAcceptedAt: now },
     people: [],
-    documents: documents.filter(document => !document.personId && isMorrowCompanyDocument(document.documentType)
+    documents: documents.filter(document => !document.personId && isFeworiCompanyDocument(document.documentType)
       && document.status !== 'replaced' && document.status !== 'rejected')
       .map(({ storageKey: _storageKey, ...document }) => document)
   };
@@ -1315,7 +1315,7 @@ export async function approveKyc(
   if (!reviewableStatuses.has(kycCase.status)) return { ok: false, reason: 'invalid_state' };
   const autoProvision = merchantDirectEnabled();
   const visibleReason = reason?.trim() || (autoProvision
-    ? 'Morrow 审核已通过。系统将创建或复用 Stripe 测试子账户，请在 Stripe 收款页查看进度。'
+    ? 'Fewori 审核已通过。系统将创建或复用 Stripe 测试子账户，请在 Stripe 收款页查看进度。'
     : '支付资质审核已通过，可继续完成 Stripe 开户。');
   const now = new Date().toISOString();
   database.run('BEGIN');

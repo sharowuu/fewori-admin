@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getOrderByToken } from '@/lib/orders';
 import { getMerchantDirectOrder } from '@/lib/merchant-direct-payments';
 import { getOpenAfterSale } from '@/lib/merchant-direct-after-sales';
-import { MorrowUi, Notice } from '@/components/morrow-ui';
+import { FeworiUi, Notice } from '@/components/fewori-ui';
 import { ReturnRequestForm } from './return-request-form';
 
 export const dynamic = 'force-dynamic';
@@ -44,10 +44,10 @@ export default async function OrderReturnRequestPage({
   const backHref = '/order/' + encodeURIComponent(order.publicToken);
 
   return (
-    <MorrowUi as="div">
+    <FeworiUi as="div">
       <main className="mui-public-page mui-order-page mui-order-return-page">
         <header className="mui-public-top">
-          <span className="mui-public-logo">MORROW<span>®</span></span>
+          <span className="mui-public-logo">FEWORI<span>®</span></span>
           <div className="mui-public-top__actions">
             <Link className="mui-link" href={backHref}>返回订单</Link>
           </div>
@@ -73,6 +73,6 @@ export default async function OrderReturnRequestPage({
               cancelHref={backHref}
             />
       </main>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

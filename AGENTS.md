@@ -1,4 +1,4 @@
-# Morrow Project Agent Instructions
+# Fewori Project Agent Instructions
 
 ## Project
 
@@ -13,8 +13,8 @@ Core product:
 
 Repository layout:
 
-- App root: `morrow-app/`
-- Database: `data/morrow.db`
+- App root: `fewori-app/`
+- Database: `data/fewori.db`
 - Product uploads: `data/uploads/`
 - KYC uploads: `data/kyc-uploads/`
 - Main code: `app/`, `lib/`, `scripts/`
@@ -23,7 +23,7 @@ Do not run `create-next-app` or replace the existing application.
 
 ## First Commands
 
-Run every npm command from `morrow-app/`:
+Run every npm command from `fewori-app/`:
 
 ```bash
 npm run typecheck
@@ -33,12 +33,12 @@ npm run build
 Run locally:
 
 ```bash
-MORROW_SECURE_COOKIE=0 npm run dev -- -H localhost -p 3001
+FEWORI_SECURE_COOKIE=0 npm run dev -- -H localhost -p 3001
 ```
 
 Default URL for this independent copy: `http://localhost:3001`.
 
-Do not run two app processes against the same `data/morrow.db`. The database uses `sql.js` and is a single-process local store.
+Do not run two app processes against the same `data/fewori.db`. The database uses `sql.js` and is a single-process local store.
 
 ## Source Of Truth
 
@@ -98,9 +98,9 @@ API and file routes:
 
 Do not mix these systems:
 
-- Merchant session: `morrow_session`, table `merchant_users` + `sessions`
-- Buyer session: `morrow_buyer_session`, table `buyer_users` + `buyer_sessions`
-- Admin session: `morrow_admin_session`, table `admin_users` + `admin_sessions`
+- Merchant session: `fewori_session`, table `merchant_users` + `sessions`
+- Buyer session: `fewori_buyer_session`, table `buyer_users` + `buyer_sessions`
+- Admin session: `fewori_admin_session`, table `admin_users` + `admin_sessions`
 
 Authorization helpers:
 
@@ -174,7 +174,7 @@ All balances and payouts are simulated. Never call a real Payout or bank API.
 - Never expose Stripe secret keys or webhook secrets to client code.
 - Do not call real PaymentIntent, Payout, or financial endpoints.
 - Use Stripe test mode only, after explicit approval.
-- Do not commit `data/morrow.db`, `data/uploads/`, `data/kyc-uploads/`, `.next/`, or `node_modules/`.
+- Do not commit `data/fewori.db`, `data/uploads/`, `data/kyc-uploads/`, `.next/`, or `node_modules/`.
 - Do not upload KYC files to public storage.
 - Fixed verification code `123456` is a local MVP-only fallback; never call it production-ready.
 
@@ -206,11 +206,11 @@ All balances and payouts are simulated. Never call a real Payout or bank API.
 3. `component-guides/<Component>.md`（按需读取本次要用到的单组件 Props 与约束，避免上下文膨胀）
 
 ### 2. 组件与样式硬规则
-- **统一入口引入**：必须从 `@/components/morrow-ui` 引入组件，禁止深层路径引入。
-- **禁止裸 HTML 控件**：在 `app/**/*.tsx` 中禁止直接编写 `<button>`、`<input>`（`type="hidden"` 及组件库内部文件输入除外）、`<textarea>`、`<select>`、`<table>`，必须使用对应的 Morrow UI 组件（`Button` / `ButtonLink`、`Input`、`Textarea`、`Select`、`Checkbox`、`Upload`、`Table` 家族）。
-- **禁止内联样式**：禁止在 TSX 中使用 `style={{ ... }}` 编写布局、间距、圆角、边框、阴影、字号或颜色；优先复用 `components/morrow-ui/components.css` 中的布局类与 `tokens.css` 的语义 CSS 变量。
+- **统一入口引入**：必须从 `@/components/fewori-ui` 引入组件，禁止深层路径引入。
+- **禁止裸 HTML 控件**：在 `app/**/*.tsx` 中禁止直接编写 `<button>`、`<input>`（`type="hidden"` 及组件库内部文件输入除外）、`<textarea>`、`<select>`、`<table>`，必须使用对应的 Fewori UI 组件（`Button` / `ButtonLink`、`Input`、`Textarea`、`Select`、`Checkbox`、`Upload`、`Table` 家族）。
+- **禁止内联样式**：禁止在 TSX 中使用 `style={{ ... }}` 编写布局、间距、圆角、边框、阴影、字号或颜色；优先复用 `components/fewori-ui/components.css` 中的布局类与 `tokens.css` 的语义 CSS 变量。
 - **禁止硬编码色值**：禁止在 TSX 中出现 `#RGB` / `#RRGGBB` 等字面量色值。
-- **禁止向旧样式表追加规则**：`app/globals.css` 与 `components/morrow-ui/legacy-in-mui.css` 均已冻结，禁止向其中添加新样式或在新代码里使用历史类名（如 `primary-button`、`quiet-button`、`platform-table`）。
+- **禁止向旧样式表追加规则**：`app/globals.css` 与 `components/fewori-ui/legacy-in-mui.css` 均已冻结，禁止向其中添加新样式或在新代码里使用历史类名（如 `primary-button`、`quiet-button`、`platform-table`）。
 
 ### 3. 强制验证门禁
 每次修改 UI 或页面代码后，必须运行并通过以下两条命令（缺一不可）：

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
-import { EmptyState, MetricCard, Notice, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { EmptyState, MetricCard, Notice, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireMerchant } from '@/lib/auth';
 import { getUnreadNotificationCount } from '@/lib/product-moderation';
 import {

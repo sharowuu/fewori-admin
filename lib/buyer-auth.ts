@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getDatabase, queryOne, writeDatabase } from './db';
 
-export const BUYER_SESSION_COOKIE = process.env.MORROW_STRIPE_SANDBOX === '1' ? 'morrow_sandbox_buyer_session' : 'morrow_buyer_session';
+export const BUYER_SESSION_COOKIE = process.env.FEWORI_STRIPE_SANDBOX === '1' ? 'fewori_sandbox_buyer_session' : 'fewori_buyer_session';
 const SESSION_DAYS = 7;
 
 export type CurrentBuyer = {
@@ -76,7 +76,7 @@ export async function createBuyerSession(buyerId: string) {
   cookieStore.set(BUYER_SESSION_COOKIE, rawToken, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.MORROW_SECURE_COOKIE === '1',
+    secure: process.env.FEWORI_SECURE_COOKIE === '1',
     path: '/',
     expires: expiresAt
   });

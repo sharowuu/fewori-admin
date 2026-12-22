@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Input } from '@/components/morrow-ui';
+import { Input } from '@/components/fewori-ui';
 ```
 
 ## Props 表（继承 `InputHTMLAttributes<HTMLInputElement>`）
@@ -20,7 +20,7 @@ import { Input } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { Input } from '@/components/morrow-ui';
+import { Input } from '@/components/fewori-ui';
 
 <Input
   label="提现金额（CNY）*"

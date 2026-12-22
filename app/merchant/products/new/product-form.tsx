@@ -1,6 +1,6 @@
 'use client';
 
-import { Notice, Select, StatusBadge } from '@/components/morrow-ui';
+import { Notice, Select, StatusBadge } from '@/components/fewori-ui';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -164,7 +164,7 @@ function ProductPagePreview({
   return (
     <div className="preview-public-shell">
       <header className="preview-public-top">
-        <span className="preview-public-logo">MORROW<span>®</span></span>
+        <span className="preview-public-logo">FEWORI<span>®</span></span>
         <span className="preview-public-tag">{getIntroTemplateLabel(template)}</span>
       </header>
 
@@ -190,7 +190,7 @@ function ProductPagePreview({
       />
 
       <footer className="preview-public-footer">
-        <span className="preview-public-logo small">MORROW<span>®</span></span>
+        <span className="preview-public-logo small">FEWORI<span>®</span></span>
         <span>Everyday objects, made to last.</span>
       </footer>
     </div>
@@ -596,7 +596,7 @@ export function ProductForm({
               required
               value={title}
               onChange={event => setTitle(event.target.value)}
-              placeholder="例如：Morrow Carryall 01"
+              placeholder="例如：Fewori Carryall 01"
               autoFocus
             />
             <small>页面标题和商品列表都会使用这个名称。AI 标题建议不会在您确认前覆盖此处内容。</small>

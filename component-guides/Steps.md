@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Steps } from '@/components/morrow-ui'; // 'use client'
+import { Steps } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表
@@ -19,7 +19,7 @@ import { Steps } from '@/components/morrow-ui'; // 'use client'
 
 ## 最小可运行示例
 ```tsx
-import { Steps } from '@/components/morrow-ui';
+import { Steps } from '@/components/fewori-ui';
 
 <Steps
   value="docs"

@@ -14,9 +14,9 @@ import { adminLogoutAction } from '@/app/actions/admin-auth';
 import {
   AppShell,
   DropdownMenu,
-  MorrowUi,
+  FeworiUi,
   Sidebar
-} from '@/components/morrow-ui';
+} from '@/components/fewori-ui';
 
 type OpsShellProps = {
   adminName: string;
@@ -85,7 +85,7 @@ export function OpsShell({
   ];
 
   return (
-    <MorrowUi className="mui-app-root" as="div">
+    <FeworiUi className="mui-app-root" as="div">
       <AppShell
         sidebar={
           <Sidebar
@@ -93,7 +93,7 @@ export function OpsShell({
               <>
                 <span aria-hidden="true">M</span>
                 <span>
-                  Morrow <b style={{ fontWeight: 480 }}>ops</b>
+                  Fewori <b style={{ fontWeight: 480 }}>ops</b>
                 </span>
               </>
             }
@@ -130,6 +130,6 @@ export function OpsShell({
       >
         {children}
       </AppShell>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

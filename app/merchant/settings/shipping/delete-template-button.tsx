@@ -1,7 +1,7 @@
 'use client';
 
 import { type MouseEvent, useRef, useState, type ReactNode } from 'react';
-import { Button, Modal } from '@/components/morrow-ui';
+import { Button, Modal } from '@/components/fewori-ui';
 
 type DeleteAction = (formData: FormData) => void | Promise<void>;
 

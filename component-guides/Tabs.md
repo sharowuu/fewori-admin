@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Tabs } from '@/components/morrow-ui';
+import { Tabs } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -19,7 +19,7 @@ import { Tabs } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { Tabs } from '@/components/morrow-ui';
+import { Tabs } from '@/components/fewori-ui';
 
 <Tabs
   value="pending"

@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { NotFoundView, ForbiddenView } from '@/components/morrow-ui';
+import { NotFoundView, ForbiddenView } from '@/components/fewori-ui';
 ```
 
 ## Props 表（`ErrorPageProps`）
@@ -20,7 +20,7 @@ import { NotFoundView, ForbiddenView } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { ForbiddenView } from '@/components/morrow-ui';
+import { ForbiddenView } from '@/components/fewori-ui';
 
 <ForbiddenView
   title="无法查看该商品"

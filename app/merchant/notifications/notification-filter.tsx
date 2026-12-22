@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Select } from '@/components/morrow-ui';
+import { Select } from '@/components/fewori-ui';
 
 type NotificationFilterProps = {
   value: string;

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
 import { FinancePanels } from '@/app/merchant/finance/finance-panels';
 import { PlatformFinancePanel } from '@/app/platform-finance-panel';
-import { Notice, ButtonLink, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { Notice, ButtonLink, MetricCard, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireMerchant } from '@/lib/auth';
 import {
   FINANCIAL_DIRECTION_LABELS,

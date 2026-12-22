@@ -7,9 +7,9 @@ import { buyerLogoutAction } from '@/app/actions/buyer-auth';
 import {
   AppShell,
   Button,
-  MorrowUi,
+  FeworiUi,
   Sidebar
-} from '@/components/morrow-ui';
+} from '@/components/fewori-ui';
 
 type AccountShellProps = {
   buyerName: string;
@@ -51,13 +51,13 @@ export function AccountShell({ buyerName, buyerEmail, orderCount, children }: Ac
   ];
 
   return (
-    <MorrowUi className="mui-app-root" as="div">
+    <FeworiUi className="mui-app-root" as="div">
       <AppShell
         sidebar={
           <Sidebar
             brand={
               <a href="/account" className="mui-public-logo">
-                MORROW<span>®</span>
+                FEWORI<span>®</span>
               </a>
             }
             groups={groups}
@@ -82,6 +82,6 @@ export function AccountShell({ buyerName, buyerEmail, orderCount, children }: Ac
       >
         {children}
       </AppShell>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

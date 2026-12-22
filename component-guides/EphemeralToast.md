@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { EphemeralToast } from '@/components/morrow-ui'; // 'use client'
+import { EphemeralToast } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表
@@ -18,7 +18,7 @@ import { EphemeralToast } from '@/components/morrow-ui'; // 'use client'
 
 ## 最小可运行示例
 ```tsx
-import { EphemeralToast } from '@/components/morrow-ui';
+import { EphemeralToast } from '@/components/fewori-ui';
 
 {searchParams?.saved ? <EphemeralToast message="运费模板已保存" tone="success" /> : null}
 ```

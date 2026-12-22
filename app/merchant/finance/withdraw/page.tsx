@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
 import { requestWithdrawalAction } from '@/app/actions/finance';
-import { Button, ButtonLink, Input, Notice, PageHeader, Textarea } from '@/components/morrow-ui';
+import { Button, ButtonLink, Input, Notice, PageHeader, Textarea } from '@/components/fewori-ui';
 import { requireMerchant } from '@/lib/auth';
 import { getFinanceSummary, MIN_WITHDRAWAL_CENTS, WITHDRAWAL_FEE_CENTS } from '@/lib/finance';
 import { formatFinanceMoney } from '@/lib/finance-ui';

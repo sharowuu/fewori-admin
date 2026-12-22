@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentBuyer } from '@/lib/buyer-auth';
 import { BuyerAuthForm } from '../login/buyer-auth-form';
-import { MorrowUi } from '@/components/morrow-ui';
+import { FeworiUi } from '@/components/fewori-ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,11 +11,11 @@ export default async function BuyerRegisterPage() {
   if (buyer) redirect('/account');
 
   return (
-    <MorrowUi as="div">
+    <FeworiUi as="div">
     <main className="auth-page mui-auth-shell">
       <div className="auth-layout">
         <section className="auth-brand-panel register-panel">
-          <Link className="brand auth-brand" href="/buyer/login"><span className="brand-mark">m</span><span>morrow</span></Link>
+          <Link className="brand auth-brand" href="/buyer/login"><span className="brand-mark">m</span><span>fewori</span></Link>
           <div className="auth-brand-copy">
                         <h1>留下来，<br /><em>下次更快。</em></h1>
             <p>创建买家账号后，可以查看历史订单和物流信息。</p>
@@ -31,6 +31,6 @@ export default async function BuyerRegisterPage() {
         </section>
       </div>
     </main>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

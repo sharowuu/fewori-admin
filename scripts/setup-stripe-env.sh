@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-echo "Morrow Stripe 沙箱配置"
+echo "Fewori Stripe 沙箱配置"
 echo "========================"
 echo "密钥只写入本机 .env.local，不会上传，也不会显示在终端。"
 echo
@@ -63,7 +63,7 @@ STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET
 STRIPE_CONNECT_COUNTRY=US
 STRIPE_PLATFORM_FEE_PERCENT=$STRIPE_PLATFORM_FEE_PERCENT
 NEXT_PUBLIC_APP_URL=$APP_URL
-MORROW_SECURE_COOKIE=0
+FEWORI_SECURE_COOKIE=0
 ENVEOF
 
 chmod 600 .env.local

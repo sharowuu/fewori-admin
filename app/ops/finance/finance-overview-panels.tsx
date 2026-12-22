@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { EmptyState, Tabs } from '@/components/morrow-ui';
+import { EmptyState, Tabs } from '@/components/fewori-ui';
 
 export function FinanceOverviewPanels({
   events,

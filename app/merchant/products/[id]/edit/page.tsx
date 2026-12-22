@@ -26,7 +26,7 @@ import { getPlatformPrice, platformPaymentsEnabled } from '@/lib/platform-paymen
 import { getProductAiConfigStatus } from '@/lib/product-ai';
 import { platformPriceAction } from '@/app/actions/platform-payments';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
-import { Notice, PageHeader } from '@/components/morrow-ui';
+import { Notice, PageHeader } from '@/components/fewori-ui';
 
 export const dynamic = 'force-dynamic';
 

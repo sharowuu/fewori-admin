@@ -3,7 +3,7 @@
 import { type FormEvent, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginAction, registerAction } from '@/app/actions/auth';
-import { Button, Input } from '@/components/morrow-ui';
+import { Button, Input } from '@/components/fewori-ui';
 
 export function AuthForm({ mode, sandbox = false }: { mode: 'login' | 'register'; sandbox?: boolean }) {
   const router = useRouter();
@@ -43,7 +43,7 @@ export function AuthForm({ mode, sandbox = false }: { mode: 'login' | 'register'
           type="text"
           required
           maxLength={80}
-          placeholder="例如：Morrow Studio"
+          placeholder="例如：Fewori Studio"
           autoFocus
         />
       ) : null}
@@ -89,8 +89,8 @@ export function AuthForm({ mode, sandbox = false }: { mode: 'login' | 'register'
       {!isRegister ? (
         <div className="demo-account mui-auth-demo">
           <span>{sandbox ? 'Stripe 沙箱专用测试账号' : '演示账号'}</span>
-          <code>{sandbox ? 'sandbox-merchant@example.com' : 'demo@morrow.local'}</code>
-          <code>{sandbox ? 'sandbox1234' : 'morrow1234'}</code>
+          <code>{sandbox ? 'sandbox-merchant@example.com' : 'demo@fewori.local'}</code>
+          <code>{sandbox ? 'sandbox1234' : 'fewori1234'}</code>
         </div>
       ) : null}
     </form>

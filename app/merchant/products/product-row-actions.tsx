@@ -8,7 +8,7 @@ import {
   takeProductOfflineAction,
   withdrawProductReviewAction
 } from '@/app/actions/products';
-import { Button, ButtonLink, DropdownMenu, Icon, MenuDivider, MenuItem, Modal } from '@/components/morrow-ui';
+import { Button, ButtonLink, DropdownMenu, Icon, MenuDivider, MenuItem, Modal } from '@/components/fewori-ui';
 
 type Lifecycle =
   | 'draft'

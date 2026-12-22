@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Button, ButtonLink } from '@/components/morrow-ui';
+import { Button, ButtonLink } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -32,7 +32,7 @@ import { Button, ButtonLink } from '@/components/morrow-ui';
 ## 最小可运行示例
 ```tsx
 import { Plus } from 'lucide-react';
-import { Button, ButtonLink } from '@/components/morrow-ui';
+import { Button, ButtonLink } from '@/components/fewori-ui';
 
 <div className="mui-row-actions">
   <ButtonLink href="/merchant/products/new" variant="primary" icon={Plus}>

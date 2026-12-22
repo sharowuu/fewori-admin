@@ -14,7 +14,7 @@ export function getStripe() {
       maxNetworkRetries: 1,
       timeout: 15_000,
       appInfo: {
-        name: 'Morrow',
+        name: 'Fewori',
         version: '0.1.0'
       }
     });

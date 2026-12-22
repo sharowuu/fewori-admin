@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { EmptyState } from '@/components/morrow-ui';
+import { EmptyState } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -21,7 +21,7 @@ import { EmptyState } from '@/components/morrow-ui';
 ## 最小可运行示例
 ```tsx
 import { Inbox } from 'lucide-react';
-import { EmptyState, ButtonLink } from '@/components/morrow-ui';
+import { EmptyState, ButtonLink } from '@/components/fewori-ui';
 
 <EmptyState
   icon={Inbox}

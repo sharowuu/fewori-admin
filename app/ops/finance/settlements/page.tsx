@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Notice, EmptyState, PageHeader } from '@/components/morrow-ui';
+import { Notice, EmptyState, PageHeader } from '@/components/fewori-ui';
 import { PlatformFinancePanel } from '@/app/platform-finance-panel';
 import { requireAdmin } from '@/lib/admin-auth';
 import { platformPaymentsEnabled } from '@/lib/platform-payments';

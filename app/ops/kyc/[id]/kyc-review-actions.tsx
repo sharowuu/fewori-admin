@@ -12,7 +12,7 @@ import {
 } from '@/app/ops/kyc-actions';
 import type { KycStatus } from '@/lib/kyc';
 import { MoreHorizontal } from 'lucide-react';
-import { DropdownMenu, Icon, Modal, Button, Textarea } from '@/components/morrow-ui';
+import { DropdownMenu, Icon, Modal, Button, Textarea } from '@/components/fewori-ui';
 
 type ReviewAction = 'request_info' | 'approve' | 'reject' | 'suspend' | 'restore';
 
@@ -66,7 +66,7 @@ export function KycReviewActionBar({
         ? {
             title: '通过支付资质审核？',
             description: autoProvision
-              ? '通过后，Morrow 会自动创建或复用该商家的 Stripe 测试子账户。商家仍须完成 Stripe 要求的验证才能收款。'
+              ? '通过后，Fewori 会自动创建或复用该商家的 Stripe 测试子账户。商家仍须完成 Stripe 要求的验证才能收款。'
               : '通过后会开放 Stripe 开户入口。平台审核不替代 Stripe 的验证。'
           }
         : activeAction === 'reject'
@@ -205,7 +205,7 @@ export function KycReviewActionBar({
                   }}
                 >
                   <strong>审核范围说明</strong>
-                  <span> 平台通过只代表 Morrow 预审完成，不代表 Stripe 已完成法定 KYC 或一定会批准收款。</span>
+                  <span> 平台通过只代表 Fewori 预审完成，不代表 Stripe 已完成法定 KYC 或一定会批准收款。</span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                   <Button variant="secondary" type="button" onClick={() => setActiveAction(null)}>

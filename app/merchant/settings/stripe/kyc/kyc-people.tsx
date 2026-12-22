@@ -10,7 +10,7 @@ import {
   updateKycPersonAction
 } from '@/app/actions/kyc';
 import type { KycPerson, KycPersonRole } from '@/lib/kyc';
-import { Button, Checkbox, EmptyState, FieldLabel, Input, Modal, Select, Textarea } from '@/components/morrow-ui';
+import { Button, Checkbox, EmptyState, FieldLabel, Input, Modal, Select, Textarea } from '@/components/fewori-ui';
 
 const KYC_ROLE_LABELS: Record<KycPersonRole, string> = {
   representative: '法定代表人',

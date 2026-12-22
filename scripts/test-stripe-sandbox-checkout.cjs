@@ -7,15 +7,15 @@ const Module = require('node:module');
 const Stripe = require('stripe');
 
 const root = path.resolve(__dirname, '..');
-if (process.cwd() !== root) throw new Error('Run this command from morrow-app');
+if (process.cwd() !== root) throw new Error('Run this command from fewori-app');
 require('./load-local-typescript.cjs')();
 const resolve = Module._resolveFilename;
 Module._resolveFilename = function (request, parent, ...args) {
   return resolve.call(this, request.startsWith('@/') ? path.join(root, request.slice(2)) : request, parent, ...args);
 };
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'morrow-checkout-test-'));
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'fewori-checkout-test-'));
 Object.assign(process.env, {
-  MORROW_DB_PATH: path.join(temp, 'isolated.db'), MORROW_STRIPE_SANDBOX: '0', MORROW_STRIPE_SANDBOX_CHECKOUT: '0',
+  FEWORI_DB_PATH: path.join(temp, 'isolated.db'), FEWORI_STRIPE_SANDBOX: '0', FEWORI_STRIPE_SANDBOX_CHECKOUT: '0',
   STRIPE_SECRET_KEY: 'sk_test_FICTIONAL', NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: '', STRIPE_WEBHOOK_SECRET: 'whsec_FICTIONAL_CHECKOUT_ONLY',
   NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3002'
 });
@@ -26,7 +26,7 @@ const checkout = require('../lib/stripe-sandbox-checkout.ts');
 const { getStripe } = require('../lib/stripe.ts');
 const { POST } = require('../app/api/stripe/webhook/route.ts');
 const account = {
-  id: 'acct_FICTIONAL', type: 'custom', country: 'US', metadata: { merchant_id: SANDBOX_CHECKOUT_PRODUCT.merchantId, morrow_environment: 'sandbox', morrow_fixture: SANDBOX_CUSTOM_FIXTURE },
+  id: 'acct_FICTIONAL', type: 'custom', country: 'US', metadata: { merchant_id: SANDBOX_CHECKOUT_PRODUCT.merchantId, fewori_environment: 'sandbox', fewori_fixture: SANDBOX_CUSTOM_FIXTURE },
   charges_enabled: true, details_submitted: true, payouts_enabled: false, capabilities: { card_payments: 'active' }
 };
 const signatureSecret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -55,10 +55,10 @@ async function main() {
   initializeSandboxCheckout(db);
   await check('explicit sandbox and checkout flags required', async () => {
     await assert.rejects(() => checkout.createSandboxCheckoutOrder(randomUUID()), /unavailable/);
-    process.env.MORROW_STRIPE_SANDBOX = '1';
+    process.env.FEWORI_STRIPE_SANDBOX = '1';
     await assert.rejects(() => checkout.createSandboxCheckoutOrder(randomUUID()), /unavailable/);
   });
-  process.env.MORROW_STRIPE_SANDBOX_CHECKOUT = '1';
+  process.env.FEWORI_STRIPE_SANDBOX_CHECKOUT = '1';
   const stripe = getStripe();
   // Strict no-network guard: any SDK method that is not stubbed below fails before HTTP.
   stripe._platformFunctions.createNodeHttpClient = () => { throw new Error('External HTTP is forbidden in offline tests'); };
@@ -66,7 +66,7 @@ async function main() {
   stripe.accounts.retrieve = async id => id === undefined ? { id: platformId } : (assert.equal(id, account.id), account);
   stripe.checkout.sessions.create = async (params, opts) => {
     assert.equal(opts.stripeAccount, account.id);
-    assert.equal(opts.idempotencyKey, `morrow-sandbox-checkout-${params.client_reference_id}`);
+    assert.equal(opts.idempotencyKey, `fewori-sandbox-checkout-${params.client_reference_id}`);
     assert.deepEqual(params.payment_method_types, ['card']);
     assert.equal(params.line_items[0].quantity, 1);
     assert.equal(params.line_items[0].price_data.unit_amount, 1000);
@@ -239,7 +239,7 @@ async function main() {
     assert.throws(() => buildCustomSandboxAccount(0));
     const { assertSandboxAccountOwnership } = require('../lib/stripe-sandbox.ts');
     assert.doesNotThrow(() => assertSandboxAccountOwnership(account, SANDBOX_CHECKOUT_PRODUCT.merchantId));
-    for (const incorrect of [{ ...account, type: 'express' }, { ...account, country: 'SG' }, { ...account, metadata: { ...account.metadata, morrow_fixture: 'unrelated' } }]) {
+    for (const incorrect of [{ ...account, type: 'express' }, { ...account, country: 'SG' }, { ...account, metadata: { ...account.metadata, fewori_fixture: 'unrelated' } }]) {
       assert.throws(() => assertSandboxAccountOwnership(incorrect, SANDBOX_CHECKOUT_PRODUCT.merchantId));
     }
     assert.throws(() => assertSandboxAccountOwnership(account, SANDBOX_CHECKOUT_LEGACY_PRODUCT.merchantId));

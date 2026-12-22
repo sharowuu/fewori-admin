@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   }
   if (event.livemode !== false) return new NextResponse('Live events are not allowed', { status: 400 });
   if (['checkout.session.completed','checkout.session.expired'].includes(event.type)
-    && (event.data.object as Stripe.Checkout.Session).metadata?.morrow_flow === MERCHANT_DIRECT_FLOW) {
+    && (event.data.object as Stripe.Checkout.Session).metadata?.fewori_flow === MERCHANT_DIRECT_FLOW) {
     try {
       const result = await applyMerchantDirectEvent(event);
       return NextResponse.json({ received: true, [result]: true });

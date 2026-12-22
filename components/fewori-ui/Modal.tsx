@@ -75,7 +75,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', clo
 
   return createPortal(
     <div
-      className="mui-modal-root morrow-ui"
+      className="mui-modal-root fewori-ui"
       role="presentation"
       data-motion={entered ? 'open' : 'closed'}
       aria-hidden={leaving ? true : undefined}

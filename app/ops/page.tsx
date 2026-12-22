@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ButtonLink, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { ButtonLink, MetricCard, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import { getPlatformSummary, listMerchantSummaries } from '@/lib/ops';
 

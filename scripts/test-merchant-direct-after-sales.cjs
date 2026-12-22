@@ -8,10 +8,10 @@ const { randomUUID } = require('node:crypto');
 const Stripe = require('stripe');
 const root = path.resolve(__dirname, '..');
 assert.equal(process.cwd(), root);
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'morrow-aftersale-test-'));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'fewori-aftersale-test-'));
 Object.assign(process.env, {
-  MORROW_DB_PATH: path.join(scratch, 'test.db'), MORROW_KYC_UPLOAD_DIR: path.join(scratch, 'files'),
-  MORROW_STRIPE_SANDBOX: '0', MORROW_STRIPE_SANDBOX_CHECKOUT: '1', MORROW_SANDBOX_PAYMENT_FLOW: 'merchant_direct',
+  FEWORI_DB_PATH: path.join(scratch, 'test.db'), FEWORI_KYC_UPLOAD_DIR: path.join(scratch, 'files'),
+  FEWORI_STRIPE_SANDBOX: '0', FEWORI_STRIPE_SANDBOX_CHECKOUT: '1', FEWORI_SANDBOX_PAYMENT_FLOW: 'merchant_direct',
   STRIPE_SECRET_KEY: 'sk_test_FICTIONAL', NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test_FICTIONAL',
   STRIPE_WEBHOOK_SECRET: 'whsec_FICTIONAL_AFTERSALE', STRIPE_CONNECT_COUNTRY: 'US', NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3002'
 });
@@ -21,7 +21,7 @@ Module._resolveFilename = function (request, parent, ...args) {
   return resolve.call(this, request.startsWith('@/') ? path.join(root, request.slice(2)) : request, parent, ...args);
 };
 const { getDatabase, queryOne, writeDatabase } = require('../lib/db.ts');
-process.env.MORROW_STRIPE_SANDBOX = '1';
+process.env.FEWORI_STRIPE_SANDBOX = '1';
 const { getStripe } = require('../lib/stripe.ts');
 const { SANDBOX_CHECKOUT_PLATFORM_ID } = require('../lib/stripe-sandbox-checkout-config.ts');
 const { MERCHANT_DIRECT_FLOW } = require('../lib/merchant-direct-config.ts');

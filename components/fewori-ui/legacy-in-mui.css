@@ -1,22 +1,22 @@
 /**
- * Visual bridge: old page class names inside .morrow-ui adopt redesign tokens.
+ * Visual bridge: old page class names inside .fewori-ui adopt redesign tokens.
  * Prefer mui-* components for new markup; this keeps behavior while swapping chrome.
  */
-.morrow-ui .page-header,
-.morrow-ui .ops-header,
-.morrow-ui .account-heading,
-.morrow-ui .form-topbar {
+.fewori-ui .page-header,
+.fewori-ui .ops-header,
+.fewori-ui .account-heading,
+.fewori-ui .form-topbar {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-16);
   margin: 0 0 var(--space-24);
 }
-.morrow-ui .page-header h1,
-.morrow-ui .ops-header h1,
-.morrow-ui .account-heading h2,
-.morrow-ui .auth-form-wrap h2,
-.morrow-ui .auth-brand-copy h1 {
+.fewori-ui .page-header h1,
+.fewori-ui .ops-header h1,
+.fewori-ui .account-heading h2,
+.fewori-ui .auth-form-wrap h2,
+.fewori-ui .auth-brand-copy h1 {
   margin: 0 0 var(--space-8);
   color: var(--text-title);
   font-size: var(--font-size-title);
@@ -24,27 +24,27 @@
   line-height: var(--line-height-title);
   letter-spacing: 0;
 }
-.morrow-ui .page-subtitle,
-.morrow-ui .ops-header p,
-.morrow-ui .account-heading p,
-.morrow-ui .auth-subtitle {
+.fewori-ui .page-subtitle,
+.fewori-ui .ops-header p,
+.fewori-ui .account-heading p,
+.fewori-ui .auth-subtitle {
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
-.morrow-ui .eyebrow {
+.fewori-ui .eyebrow {
   display: none !important;
 }
-.morrow-ui .primary-button,
-.morrow-ui .quiet-button,
-.morrow-ui .auth-submit,
-.morrow-ui button.success,
-.morrow-ui button.danger,
-.morrow-ui .ops-search button,
-.morrow-ui .row-action,
-.morrow-ui .row-action.publish,
-.morrow-ui .merchant-logout-button {
+.fewori-ui .primary-button,
+.fewori-ui .quiet-button,
+.fewori-ui .auth-submit,
+.fewori-ui button.success,
+.fewori-ui button.danger,
+.fewori-ui .ops-search button,
+.fewori-ui .row-action,
+.fewori-ui .row-action.publish,
+.fewori-ui .merchant-logout-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -60,41 +60,41 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.morrow-ui .primary-button,
-.morrow-ui .auth-submit,
-.morrow-ui .row-action.publish,
-.morrow-ui button.success {
+.fewori-ui .primary-button,
+.fewori-ui .auth-submit,
+.fewori-ui .row-action.publish,
+.fewori-ui button.success {
   background: var(--primary);
   color: var(--on-primary);
 }
-.morrow-ui .primary-button:hover,
-.morrow-ui .auth-submit:hover,
-.morrow-ui .row-action.publish:hover {
+.fewori-ui .primary-button:hover,
+.fewori-ui .auth-submit:hover,
+.fewori-ui .row-action.publish:hover {
   background: var(--primary-hover);
 }
-.morrow-ui .quiet-button,
-.morrow-ui .ops-search button,
-.morrow-ui .row-action {
+.fewori-ui .quiet-button,
+.fewori-ui .ops-search button,
+.fewori-ui .row-action {
   background: var(--bg-selected);
   color: var(--text-default);
 }
-.morrow-ui .quiet-button:hover,
-.morrow-ui .row-action:hover {
+.fewori-ui .quiet-button:hover,
+.fewori-ui .row-action:hover {
   background: var(--bg-selected-hover);
   color: var(--text-title);
 }
-.morrow-ui .row-action.danger,
-.morrow-ui button.danger {
+.fewori-ui .row-action.danger,
+.fewori-ui button.danger {
   background: var(--error-bg);
   color: var(--error-text);
 }
-.morrow-ui .primary-button:disabled,
-.morrow-ui .auth-submit:disabled,
-.morrow-ui .quiet-button:disabled {
+.fewori-ui .primary-button:disabled,
+.fewori-ui .auth-submit:disabled,
+.fewori-ui .quiet-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
-.morrow-ui .notice-banner {
+.fewori-ui .notice-banner {
   display: flex;
   align-items: flex-start;
   gap: var(--space-12);
@@ -107,53 +107,53 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
-.morrow-ui .notice-banner.error {
+.fewori-ui .notice-banner.error {
   border-color: var(--border-error);
   background: var(--error-bg);
   color: var(--error-text);
 }
-.morrow-ui .notice-banner.warning {
+.fewori-ui .notice-banner.warning {
   background: var(--warning-bg);
   color: var(--warning-text);
 }
-.morrow-ui .stats,
-.morrow-ui .ops-stats,
-.morrow-ui .account-stats,
-.morrow-ui .finance-kpis,
-.morrow-ui .finance-metric-strip {
+.fewori-ui .stats,
+.fewori-ui .ops-stats,
+.fewori-ui .account-stats,
+.fewori-ui .finance-kpis,
+.fewori-ui .finance-metric-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--space-12);
   margin: 0 0 var(--space-24);
 }
-.morrow-ui .stats .stat,
-.morrow-ui .ops-stats > div,
-.morrow-ui .account-stats > div,
-.morrow-ui .finance-kpi,
-.morrow-ui .finance-metric-strip > div,
-.morrow-ui .ops-side-metric {
+.fewori-ui .stats .stat,
+.fewori-ui .ops-stats > div,
+.fewori-ui .account-stats > div,
+.fewori-ui .finance-kpi,
+.fewori-ui .finance-metric-strip > div,
+.fewori-ui .ops-side-metric {
   padding: var(--space-16);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
   background: var(--bg-surface);
 }
-.morrow-ui .stats .stat span,
-.morrow-ui .ops-stats > div > span,
-.morrow-ui .account-stats > div > span,
-.morrow-ui .finance-kpi > span,
-.morrow-ui .finance-metric-strip span,
-.morrow-ui .ops-side-metric span {
+.fewori-ui .stats .stat span,
+.fewori-ui .ops-stats > div > span,
+.fewori-ui .account-stats > div > span,
+.fewori-ui .finance-kpi > span,
+.fewori-ui .finance-metric-strip span,
+.fewori-ui .ops-side-metric span {
   display: block;
   color: var(--text-tertiary);
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
 }
-.morrow-ui .stats .stat strong,
-.morrow-ui .ops-stats > div > strong,
-.morrow-ui .account-stats > div > strong,
-.morrow-ui .finance-kpi > strong,
-.morrow-ui .finance-metric-strip strong,
-.morrow-ui .ops-side-metric strong {
+.fewori-ui .stats .stat strong,
+.fewori-ui .ops-stats > div > strong,
+.fewori-ui .account-stats > div > strong,
+.fewori-ui .finance-kpi > strong,
+.fewori-ui .finance-metric-strip strong,
+.fewori-ui .ops-side-metric strong {
   display: block;
   margin-top: var(--space-4);
   color: var(--text-title);
@@ -161,29 +161,29 @@
   font-weight: var(--font-weight-title);
   line-height: 36px;
 }
-.morrow-ui .stats .stat small,
-.morrow-ui .ops-stats > div > small,
-.morrow-ui .finance-kpi > small {
+.fewori-ui .stats .stat small,
+.fewori-ui .ops-stats > div > small,
+.fewori-ui .finance-kpi > small {
   display: block;
   margin-top: var(--space-4);
   color: var(--text-secondary);
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
 }
-.morrow-ui .product-panel,
-.morrow-ui .ops-card,
-.morrow-ui .account-panel,
-.morrow-ui .finance-panel,
-.morrow-ui .ops-side-card {
+.fewori-ui .product-panel,
+.fewori-ui .ops-card,
+.fewori-ui .account-panel,
+.fewori-ui .finance-panel,
+.fewori-ui .ops-side-card {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
   background: var(--bg-surface);
   overflow: hidden;
   max-width: 100%;
 }
-.morrow-ui .panel-head,
-.morrow-ui .ops-card-head,
-.morrow-ui .account-panel-head {
+.fewori-ui .panel-head,
+.fewori-ui .ops-card-head,
+.fewori-ui .account-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -191,8 +191,8 @@
   padding: var(--space-16) var(--space-20);
   border-bottom: 1px solid var(--border-default);
 }
-.morrow-ui .tabs,
-.morrow-ui .ops-tabs {
+.fewori-ui .tabs,
+.fewori-ui .ops-tabs {
   display: flex;
   gap: var(--space-4);
   overflow-x: auto;
@@ -200,8 +200,8 @@
   margin: 0;
   padding: 0 var(--space-8);
 }
-.morrow-ui .tab,
-.morrow-ui .ops-tabs a {
+.fewori-ui .tab,
+.fewori-ui .ops-tabs a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
@@ -216,49 +216,49 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.morrow-ui .tab.active,
-.morrow-ui .tab[aria-current="page"],
-.morrow-ui .ops-tabs a.active {
+.fewori-ui .tab.active,
+.fewori-ui .tab[aria-current="page"],
+.fewori-ui .ops-tabs a.active {
   color: var(--text-title);
   border-bottom-color: var(--primary);
 }
-.morrow-ui .tab b,
-.morrow-ui .ops-nav-count {
+.fewori-ui .tab b,
+.fewori-ui .ops-nav-count {
   color: var(--text-tertiary);
   font-size: var(--font-size-tiny);
   font-weight: var(--font-weight-emphasis);
 }
-.morrow-ui .empty-state,
-.morrow-ui .ops-empty,
-.morrow-ui .account-empty,
-.morrow-ui .finance-empty {
+.fewori-ui .empty-state,
+.fewori-ui .ops-empty,
+.fewori-ui .account-empty,
+.fewori-ui .finance-empty {
   padding: var(--space-48) var(--space-24);
   text-align: center;
 }
-.morrow-ui .empty-state h2,
-.morrow-ui .finance-empty strong,
-.morrow-ui .account-empty p:first-child {
+.fewori-ui .empty-state h2,
+.fewori-ui .finance-empty strong,
+.fewori-ui .account-empty p:first-child {
   margin: 0 0 var(--space-8);
   color: var(--text-title);
   font-size: var(--font-size-section);
   font-weight: var(--font-weight-emphasis);
   line-height: var(--line-height-section);
 }
-.morrow-ui .empty-state p,
-.morrow-ui .ops-empty,
-.morrow-ui .account-empty span,
-.morrow-ui .finance-empty p {
+.fewori-ui .empty-state p,
+.fewori-ui .ops-empty,
+.fewori-ui .account-empty span,
+.fewori-ui .finance-empty p {
   margin: 0 0 var(--space-16);
   color: var(--text-secondary);
   font-size: var(--font-size-secondary);
   line-height: var(--line-height-secondary);
 }
-.morrow-ui .empty-art { display: none; }
-.morrow-ui .status,
-.morrow-ui .order-status,
-.morrow-ui .ops-status,
-.morrow-ui .account-order-status,
-.morrow-ui .finance-status {
+.fewori-ui .empty-art { display: none; }
+.fewori-ui .status,
+.fewori-ui .order-status,
+.fewori-ui .ops-status,
+.fewori-ui .account-order-status,
+.fewori-ui .finance-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -272,23 +272,23 @@
   line-height: var(--line-height-tiny);
   white-space: nowrap;
 }
-.morrow-ui .status i,
-.morrow-ui .order-status i,
-.morrow-ui .ops-status i,
-.morrow-ui .account-order-status i { display: none; }
-.morrow-ui .status.published,
-.morrow-ui .ops-status.active,
-.morrow-ui .order-status.completed,
-.morrow-ui .account-order-status:has(+ *) { background: var(--success-bg); color: var(--success-text); }
-.morrow-ui .status.pending_review,
-.morrow-ui .order-status.paid,
-.morrow-ui .finance-status.pending { background: var(--warning-bg); color: var(--warning-text); }
-.morrow-ui .status.rejected,
-.morrow-ui .status.blocked,
-.morrow-ui .ops-status.suspended { background: var(--error-bg); color: var(--error-text); }
-.morrow-ui .table-head,
-.morrow-ui .ops-table-head,
-.morrow-ui .finance-table-head {
+.fewori-ui .status i,
+.fewori-ui .order-status i,
+.fewori-ui .ops-status i,
+.fewori-ui .account-order-status i { display: none; }
+.fewori-ui .status.published,
+.fewori-ui .ops-status.active,
+.fewori-ui .order-status.completed,
+.fewori-ui .account-order-status:has(+ *) { background: var(--success-bg); color: var(--success-text); }
+.fewori-ui .status.pending_review,
+.fewori-ui .order-status.paid,
+.fewori-ui .finance-status.pending { background: var(--warning-bg); color: var(--warning-text); }
+.fewori-ui .status.rejected,
+.fewori-ui .status.blocked,
+.fewori-ui .ops-status.suspended { background: var(--error-bg); color: var(--error-text); }
+.fewori-ui .table-head,
+.fewori-ui .ops-table-head,
+.fewori-ui .finance-table-head {
   display: grid;
   gap: var(--space-12);
   padding: var(--space-8) var(--space-16);
@@ -298,11 +298,11 @@
   line-height: var(--line-height-tiny);
   border-bottom: 1px solid var(--border-default);
 }
-.morrow-ui .product-row,
-.morrow-ui .order-row,
-.morrow-ui .ops-merchant-row,
-.morrow-ui .account-order-row,
-.morrow-ui .finance-row {
+.fewori-ui .product-row,
+.fewori-ui .order-row,
+.fewori-ui .ops-merchant-row,
+.fewori-ui .account-order-row,
+.fewori-ui .finance-row {
   display: grid;
   gap: var(--space-12);
   align-items: center;
@@ -311,25 +311,25 @@
   color: inherit;
   text-decoration: none;
 }
-.morrow-ui .product-row:hover,
-.morrow-ui .order-row:hover,
-.morrow-ui .ops-merchant-row:hover,
-.morrow-ui .account-order-row:hover {
+.fewori-ui .product-row:hover,
+.fewori-ui .order-row:hover,
+.fewori-ui .ops-merchant-row:hover,
+.fewori-ui .account-order-row:hover {
   background: var(--bg-hover);
 }
-.morrow-ui .product-cover,
-.morrow-ui .order-row img,
-.morrow-ui .account-order-product img {
+.fewori-ui .product-cover,
+.fewori-ui .order-row img,
+.fewori-ui .account-order-product img {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-control);
   object-fit: cover;
   border: 1px solid var(--border-default);
 }
-.morrow-ui .product-placeholder,
-.morrow-ui .order-thumb-placeholder,
-.morrow-ui .account-order-placeholder,
-.morrow-ui .ops-merchant-avatar {
+.fewori-ui .product-placeholder,
+.fewori-ui .order-thumb-placeholder,
+.fewori-ui .account-order-placeholder,
+.fewori-ui .ops-merchant-avatar {
   width: 40px;
   height: 40px;
   display: grid;
@@ -338,9 +338,9 @@
   background: var(--bg-selected);
   color: var(--text-title);
 }
-.morrow-ui .field,
-.morrow-ui .auth-form .field,
-.morrow-ui label.field {
+.fewori-ui .field,
+.fewori-ui .auth-form .field,
+.fewori-ui label.field {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -349,17 +349,17 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
-.morrow-ui .field input,
-.morrow-ui .field textarea,
-.morrow-ui .field select,
-.morrow-ui .ops-search input,
-.morrow-ui input[type="text"],
-.morrow-ui input[type="email"],
-.morrow-ui input[type="password"],
-.morrow-ui input[type="search"],
-.morrow-ui input[type="number"],
-.morrow-ui textarea,
-.morrow-ui select {
+.fewori-ui .field input,
+.fewori-ui .field textarea,
+.fewori-ui .field select,
+.fewori-ui .ops-search input,
+.fewori-ui input[type="text"],
+.fewori-ui input[type="email"],
+.fewori-ui input[type="password"],
+.fewori-ui input[type="search"],
+.fewori-ui input[type="number"],
+.fewori-ui textarea,
+.fewori-ui select {
   width: 100%;
   min-height: var(--control-height);
   padding: var(--control-padding-y) 12px;
@@ -371,46 +371,46 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
-.morrow-ui .field input:focus,
-.morrow-ui .field textarea:focus,
-.morrow-ui .field select:focus,
-.morrow-ui input:focus,
-.morrow-ui textarea:focus,
-.morrow-ui select:focus {
+.fewori-ui .field input:focus,
+.fewori-ui .field textarea:focus,
+.fewori-ui .field select:focus,
+.fewori-ui input:focus,
+.fewori-ui textarea:focus,
+.fewori-ui select:focus {
   outline: none;
   border-color: transparent;
   box-shadow: 0 0 0 2px var(--border-focus);
   background: var(--bg-page);
 }
-.morrow-ui .field small,
-.morrow-ui .form-error {
+.fewori-ui .field small,
+.fewori-ui .form-error {
   color: var(--text-tertiary);
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
 }
-.morrow-ui .form-error { color: var(--error-text); }
-.morrow-ui .auth-page,
-.morrow-ui .account-page,
-.morrow-ui .public-page,
-.morrow-ui .storefront-page,
-.morrow-ui .public-product-page,
-.morrow-ui .checkout-page,
-.morrow-ui .order-page,
-.morrow-ui .order-public-page,
-.morrow-ui .order-lookup-page,
-.morrow-ui .lookup-page,
-.morrow-ui .form-page,
-.morrow-ui .settings-page {
+.fewori-ui .form-error { color: var(--error-text); }
+.fewori-ui .auth-page,
+.fewori-ui .account-page,
+.fewori-ui .public-page,
+.fewori-ui .storefront-page,
+.fewori-ui .public-product-page,
+.fewori-ui .checkout-page,
+.fewori-ui .order-page,
+.fewori-ui .order-public-page,
+.fewori-ui .order-lookup-page,
+.fewori-ui .lookup-page,
+.fewori-ui .form-page,
+.fewori-ui .settings-page {
   min-height: 100vh;
   background: var(--bg-page);
   color: var(--text-default);
 }
-.morrow-ui .auth-layout {
+.fewori-ui .auth-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100vh;
 }
-.morrow-ui .auth-brand-panel {
+.fewori-ui .auth-brand-panel {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -418,37 +418,37 @@
   background: var(--bg-sidebar);
   border-right: 1px solid var(--border-default);
 }
-.morrow-ui .auth-form-panel {
+.fewori-ui .auth-form-panel {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-32);
   min-width: 0;
 }
-.morrow-ui .auth-form-wrap,
-.morrow-ui .auth-form-panel > .auth-form-wrap,
-.morrow-ui .auth-form-panel > .mui-auth-card {
+.fewori-ui .auth-form-wrap,
+.fewori-ui .auth-form-panel > .auth-form-wrap,
+.fewori-ui .auth-form-panel > .mui-auth-card {
   flex: 0 1 400px;
   width: 100%;
   max-width: 400px;
   min-width: 0;
   box-sizing: border-box;
 }
-.morrow-ui .auth-feature-list {
+.fewori-ui .auth-feature-list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
 }
-.morrow-ui .auth-feature-list span {
+.fewori-ui .auth-feature-list span {
   padding: 6px 12px;
   border-radius: var(--radius-pill);
   background: var(--bg-selected);
   color: var(--text-secondary);
   font-size: var(--font-size-tiny);
 }
-.morrow-ui .brand,
-.morrow-ui .public-logo,
-.morrow-ui .auth-brand {
+.fewori-ui .brand,
+.fewori-ui .public-logo,
+.fewori-ui .auth-brand {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
@@ -457,7 +457,7 @@
   font-weight: var(--font-weight-emphasis);
   text-decoration: none;
 }
-.morrow-ui .brand-mark {
+.fewori-ui .brand-mark {
   display: grid;
   place-items: center;
   width: 28px;
@@ -466,7 +466,7 @@
   background: var(--bg-selected);
   color: var(--text-title);
 }
-.morrow-ui .demo-account {
+.fewori-ui .demo-account {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -477,9 +477,9 @@
   color: var(--text-tertiary);
   font-size: var(--font-size-tiny);
 }
-.morrow-ui .demo-account code { color: var(--text-default); font-family: inherit; }
-.morrow-ui .account-nav,
-.morrow-ui .public-topbar {
+.fewori-ui .demo-account code { color: var(--text-default); font-family: inherit; }
+.fewori-ui .account-nav,
+.fewori-ui .public-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -487,24 +487,24 @@
   padding: var(--space-16) var(--space-24);
   border-bottom: 1px solid var(--border-default);
 }
-.morrow-ui .account-layout {
+.fewori-ui .account-layout {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: calc(100vh - 65px);
 }
-.morrow-ui .account-sidebar {
+.fewori-ui .account-sidebar {
   padding: var(--space-24) var(--space-16);
   border-right: 1px solid var(--border-default);
   background: var(--bg-sidebar);
 }
-.morrow-ui .account-sidebar nav {
+.fewori-ui .account-sidebar nav {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
   margin-top: var(--space-24);
 }
-.morrow-ui .account-sidebar nav a,
-.morrow-ui .account-sidebar nav span {
+.fewori-ui .account-sidebar nav a,
+.fewori-ui .account-sidebar nav span {
   display: flex;
   align-items: center;
   gap: var(--space-8);
@@ -515,106 +515,106 @@
   font-size: var(--font-size-body);
   text-decoration: none;
 }
-.morrow-ui .account-sidebar nav a:hover { background: var(--bg-hover); }
-.morrow-ui .account-sidebar nav .active,
-.morrow-ui .account-sidebar nav a.active {
+.fewori-ui .account-sidebar nav a:hover { background: var(--bg-hover); }
+.fewori-ui .account-sidebar nav .active,
+.fewori-ui .account-sidebar nav a.active {
   background: var(--bg-selected);
   color: var(--text-title);
 }
-.morrow-ui .account-content,
-.morrow-ui .ops-page,
-.morrow-ui .ops-main,
-.morrow-ui .main,
-.morrow-ui .finance-page {
+.fewori-ui .account-content,
+.fewori-ui .ops-page,
+.fewori-ui .ops-main,
+.fewori-ui .main,
+.fewori-ui .finance-page {
   padding: 0;
   background: transparent;
   color: inherit;
 }
-.morrow-ui .ops-grid {
+.fewori-ui .ops-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: var(--space-24);
 }
-.morrow-ui .ops-search {
+.fewori-ui .ops-search {
   display: flex;
   gap: var(--space-8);
   margin-bottom: var(--space-16);
 }
-.morrow-ui .back-link,
-.morrow-ui .breadcrumbs a {
+.fewori-ui .back-link,
+.fewori-ui .breadcrumbs a {
   color: var(--text-link);
   text-decoration: none;
   font-size: var(--font-size-body);
 }
 /* Do not paint button-styled anchors with link blue (contrast bug on primary). */
-.morrow-ui a:not(.mui-btn):not(.primary-button):not(.quiet-button):not(.public-buy-button):not(.preview-buy-button):not(.row-action):not(.payment-gate-card):not(.auth-submit) {
+.fewori-ui a:not(.mui-btn):not(.primary-button):not(.quiet-button):not(.public-buy-button):not(.preview-buy-button):not(.row-action):not(.payment-gate-card):not(.auth-submit) {
   color: var(--text-link);
 }
-.morrow-ui a.primary-button,
-.morrow-ui a.primary-button:hover,
-.morrow-ui a.primary-button:visited {
+.fewori-ui a.primary-button,
+.fewori-ui a.primary-button:hover,
+.fewori-ui a.primary-button:visited {
   color: var(--on-primary);
 }
-.morrow-ui a.primary-button > span[aria-hidden="true"] {
+.fewori-ui a.primary-button > span[aria-hidden="true"] {
   color: inherit;
   opacity: 0.85;
 }
-.morrow-ui a.quiet-button,
-.morrow-ui a.quiet-button:hover,
-.morrow-ui a.quiet-button:visited {
+.fewori-ui a.quiet-button,
+.fewori-ui a.quiet-button:hover,
+.fewori-ui a.quiet-button:visited {
   color: var(--text-default);
 }
-.morrow-ui a.public-buy-button,
-.morrow-ui a.public-buy-button:hover,
-.morrow-ui a.public-buy-button:visited,
-.morrow-ui a.preview-buy-button,
-.morrow-ui a.preview-buy-button:hover,
-.morrow-ui a.preview-buy-button:visited {
+.fewori-ui a.public-buy-button,
+.fewori-ui a.public-buy-button:hover,
+.fewori-ui a.public-buy-button:visited,
+.fewori-ui a.preview-buy-button,
+.fewori-ui a.preview-buy-button:hover,
+.fewori-ui a.preview-buy-button:visited {
   color: var(--on-primary);
 }
-.morrow-ui .row-actions,
-.morrow-ui .review-row-actions,
-.morrow-ui .finance-page-actions {
+.fewori-ui .row-actions,
+.fewori-ui .review-row-actions,
+.fewori-ui .finance-page-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
   align-items: center;
 }
-.morrow-ui .settings-subnav,
-.morrow-ui .merchant-settings-nav {
+.fewori-ui .settings-subnav,
+.fewori-ui .merchant-settings-nav {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
   margin: 0 0 var(--space-24);
 }
 @media (max-width: 800px) {
-  .morrow-ui .auth-layout,
-  .morrow-ui .account-layout,
-  .morrow-ui .ops-grid {
+  .fewori-ui .auth-layout,
+  .fewori-ui .account-layout,
+  .fewori-ui .ops-grid {
     grid-template-columns: 1fr;
   }
-  .morrow-ui .auth-brand-panel { display: none; }
-  .morrow-ui .page-header,
-  .morrow-ui .ops-header {
+  .fewori-ui .auth-brand-panel { display: none; }
+  .fewori-ui .page-header,
+  .fewori-ui .ops-header {
     flex-direction: column;
     align-items: stretch;
   }
-  .morrow-ui .product-row,
-  .morrow-ui .order-row,
-  .morrow-ui .ops-merchant-row,
-  .morrow-ui .account-order-row,
-  .morrow-ui .table-head,
-  .morrow-ui .ops-table-head {
+  .fewori-ui .product-row,
+  .fewori-ui .order-row,
+  .fewori-ui .ops-merchant-row,
+  .fewori-ui .account-order-row,
+  .fewori-ui .table-head,
+  .fewori-ui .ops-table-head {
     min-width: 720px;
   }
-  .morrow-ui .product-panel,
-  .morrow-ui .ops-card,
-  .morrow-ui .account-panel,
-  .morrow-ui .finance-panel {
+  .fewori-ui .product-panel,
+  .fewori-ui .ops-card,
+  .fewori-ui .account-panel,
+  .fewori-ui .finance-panel {
     overflow-x: auto;
     overflow-y: hidden;
   }
-  .morrow-ui body, .morrow-ui {
+  .fewori-ui body, .fewori-ui {
     overflow-x: clip;
   }
 }
@@ -622,9 +622,9 @@
 /* ========== Residual palette cleanup (green / warm / ivory → tokens) ========== */
 
 /* U11: keep search/filter as secondary, not solid primary */
-.morrow-ui .moderation-filter-form button,
-.morrow-ui .ops-search button,
-.morrow-ui form.ops-search button[type="submit"] {
+.fewori-ui .moderation-filter-form button,
+.fewori-ui .ops-search button,
+.fewori-ui form.ops-search button[type="submit"] {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-pill);
   background: var(--bg-selected);
@@ -635,15 +635,15 @@
   padding: 0 16px;
   white-space: nowrap;
 }
-.morrow-ui .moderation-filter-form button:hover,
-.morrow-ui .ops-search button:hover {
+.fewori-ui .moderation-filter-form button:hover,
+.fewori-ui .ops-search button:hover {
   background: var(--bg-selected-hover);
   color: var(--text-title);
 }
 
 /* Public / preview buy CTAs */
-.morrow-ui .public-buy-button,
-.morrow-ui .preview-buy-button {
+.fewori-ui .public-buy-button,
+.fewori-ui .preview-buy-button {
   background: var(--primary);
   color: var(--on-primary);
   border: none;
@@ -652,107 +652,107 @@
   font-weight: var(--font-weight-regular);
   text-decoration: none;
 }
-.morrow-ui .public-buy-button:hover:not(:disabled),
-.morrow-ui .preview-buy-button:hover:not(.disabled) {
+.fewori-ui .public-buy-button:hover:not(:disabled),
+.fewori-ui .preview-buy-button:hover:not(.disabled) {
   background: var(--primary-hover);
   color: var(--on-primary);
 }
-.morrow-ui .public-buy-button span,
-.morrow-ui .preview-buy-button span {
+.fewori-ui .public-buy-button span,
+.fewori-ui .preview-buy-button span {
   color: inherit;
   opacity: 0.85;
 }
 
 /* Moderation tabs + settings tabs */
-.morrow-ui .moderation-tabs a,
-.morrow-ui .settings-tabs a,
-.morrow-ui .finance-filter-tabs a {
+.fewori-ui .moderation-tabs a,
+.fewori-ui .settings-tabs a,
+.fewori-ui .finance-filter-tabs a {
   color: var(--text-secondary);
   background: transparent;
   border-radius: var(--radius-pill);
   text-decoration: none;
 }
-.morrow-ui .moderation-tabs a:hover,
-.morrow-ui .settings-tabs a:hover,
-.morrow-ui .finance-filter-tabs a:hover {
+.fewori-ui .moderation-tabs a:hover,
+.fewori-ui .settings-tabs a:hover,
+.fewori-ui .finance-filter-tabs a:hover {
   background: var(--bg-hover);
   color: var(--text-title);
 }
-.morrow-ui .moderation-tabs a.active,
-.morrow-ui .settings-tabs a.active,
-.morrow-ui .finance-filter-tabs a.active {
+.fewori-ui .moderation-tabs a.active,
+.fewori-ui .settings-tabs a.active,
+.fewori-ui .finance-filter-tabs a.active {
   background: var(--bg-selected);
   color: var(--text-title);
 }
 
 /* Cards / panels that still use ivory #fffefa or warm wash */
-.morrow-ui .checkout-section,
-.morrow-ui .order-card,
-.morrow-ui .shipping-card,
-.morrow-ui .settings-card,
-.morrow-ui .ops-card,
-.morrow-ui .account-panel,
-.morrow-ui .account-stats > div,
-.morrow-ui .ops-stats > div,
-.morrow-ui .ops-detail-stats > div,
-.morrow-ui .finance-kpi,
-.morrow-ui .finance-rule-card,
-.morrow-ui .finance-metric-strip,
-.morrow-ui .payment-gate-card,
-.morrow-ui a.payment-gate-card,
-.morrow-ui .order-lookup-list,
-.morrow-ui .field input,
-.morrow-ui .field textarea,
-.morrow-ui .moderation-filter-form select,
-.morrow-ui .moderation-filter-form input,
-.morrow-ui .ops-search input {
+.fewori-ui .checkout-section,
+.fewori-ui .order-card,
+.fewori-ui .shipping-card,
+.fewori-ui .settings-card,
+.fewori-ui .ops-card,
+.fewori-ui .account-panel,
+.fewori-ui .account-stats > div,
+.fewori-ui .ops-stats > div,
+.fewori-ui .ops-detail-stats > div,
+.fewori-ui .finance-kpi,
+.fewori-ui .finance-rule-card,
+.fewori-ui .finance-metric-strip,
+.fewori-ui .payment-gate-card,
+.fewori-ui a.payment-gate-card,
+.fewori-ui .order-lookup-list,
+.fewori-ui .field input,
+.fewori-ui .field textarea,
+.fewori-ui .moderation-filter-form select,
+.fewori-ui .moderation-filter-form input,
+.fewori-ui .ops-search input {
   background: var(--bg-surface);
   color: var(--text-default);
   border-color: var(--border-default);
 }
-.morrow-ui .field input,
-.morrow-ui .field textarea,
-.morrow-ui .moderation-filter-form select,
-.morrow-ui .moderation-filter-form input,
-.morrow-ui .ops-search input {
+.fewori-ui .field input,
+.fewori-ui .field textarea,
+.fewori-ui .moderation-filter-form select,
+.fewori-ui .moderation-filter-form input,
+.fewori-ui .ops-search input {
   background: var(--bg-input);
 }
 
 /* Light-green / mint status & hero cards → cold success tint or surface */
-.morrow-ui .finance-kpi.primary,
-.morrow-ui .finance-hero > div.finance-hero-accent {
+.fewori-ui .finance-kpi.primary,
+.fewori-ui .finance-hero > div.finance-hero-accent {
   background: var(--success-bg);
   border-color: var(--border-default);
 }
-.morrow-ui .finance-kpi.primary > strong,
-.morrow-ui .finance-hero-accent strong {
+.fewori-ui .finance-kpi.primary > strong,
+.fewori-ui .finance-hero-accent strong {
   color: var(--success-text);
 }
-.morrow-ui .payment-gate-card.ready {
+.fewori-ui .payment-gate-card.ready {
   background: var(--success-bg);
   border-color: var(--border-default);
 }
-.morrow-ui .payment-gate-card.pending,
-.morrow-ui .payment-gate-card.blocked {
+.fewori-ui .payment-gate-card.pending,
+.fewori-ui .payment-gate-card.blocked {
   background: var(--bg-input);
   border-color: var(--border-default);
 }
-.morrow-ui a.payment-gate-card:hover {
+.fewori-ui a.payment-gate-card:hover {
   background: var(--bg-hover);
   border-color: var(--border-emphasized);
   color: inherit;
 }
-.morrow-ui .stripe-connect-hero {
+.fewori-ui .stripe-connect-hero {
   background: var(--bg-input);
   border-color: var(--border-default);
   color: var(--text-default);
 }
-.morrow-ui .stripe-connect-hero p:last-child {
+.fewori-ui .stripe-connect-hero p:last-child {
   color: var(--text-secondary);
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
 }
-.morrow-ui .stripe-connect-hero h2 {
+.fewori-ui .stripe-connect-hero h2 {
   color: var(--text-title);
   font-family: inherit;
   font-size: var(--font-size-section);
@@ -760,144 +760,144 @@
   letter-spacing: 0;
   line-height: var(--line-height-section);
 }
-.morrow-ui .kyc-status-hero {
+.fewori-ui .kyc-status-hero {
   background: var(--bg-input);
   border-color: var(--border-default);
 }
-.morrow-ui .kyc-status-hero.info_required,
-.morrow-ui .kyc-status-hero.rejected,
-.morrow-ui .kyc-status-hero.suspended,
-.morrow-ui .kyc-status-hero.expired {
+.fewori-ui .kyc-status-hero.info_required,
+.fewori-ui .kyc-status-hero.rejected,
+.fewori-ui .kyc-status-hero.suspended,
+.fewori-ui .kyc-status-hero.expired {
   background: var(--warning-bg);
   border-color: var(--border-default);
 }
-.morrow-ui .kyc-status-copy p {
+.fewori-ui .kyc-status-copy p {
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
 
 /* Dark ink-green sandbox help panel → inverted cold surface */
-.morrow-ui .stripe-help-card {
+.fewori-ui .stripe-help-card {
   background: var(--bg-inverted);
   color: var(--toast-text);
   border-color: transparent;
 }
-.morrow-ui .stripe-help-card .eyebrow,
-.morrow-ui .stripe-help-card ol,
-.morrow-ui .stripe-help-card .stripe-endpoint span,
-.morrow-ui .stripe-help-card .stripe-help-note {
+.fewori-ui .stripe-help-card .eyebrow,
+.fewori-ui .stripe-help-card ol,
+.fewori-ui .stripe-help-card .stripe-endpoint span,
+.fewori-ui .stripe-help-card .stripe-help-note {
   color: rgba(255, 255, 255, 0.72);
 }
-.morrow-ui .stripe-help-card h2 {
+.fewori-ui .stripe-help-card h2 {
   color: #ffffff;
   font-family: inherit;
   font-size: var(--font-size-section);
   font-weight: var(--font-weight-emphasis);
   letter-spacing: 0;
 }
-.morrow-ui .stripe-help-card .stripe-endpoint code {
+.fewori-ui .stripe-help-card .stripe-endpoint code {
   color: #ffffff;
   font-size: var(--font-size-tiny);
 }
-.morrow-ui .stripe-help-card .stripe-endpoint {
+.fewori-ui .stripe-help-card .stripe-endpoint {
   border-top-color: rgba(255, 255, 255, 0.12);
 }
 
 /* Beige / warm chips and labels */
-.morrow-ui .moderation-pending-label,
-.morrow-ui .moderation-record-reference {
+.fewori-ui .moderation-pending-label,
+.fewori-ui .moderation-record-reference {
   background: var(--warning-bg);
   color: var(--warning-text);
 }
-.morrow-ui .finance-rule-card.muted {
+.fewori-ui .finance-rule-card.muted {
   background: var(--bg-input);
 }
-.morrow-ui .finance-rule,
-.morrow-ui .stripe-config-warning {
+.fewori-ui .finance-rule,
+.fewori-ui .stripe-config-warning {
   background: var(--warning-bg);
   color: var(--warning-text);
   border-color: var(--border-default);
 }
-.morrow-ui .notice-banner {
+.fewori-ui .notice-banner {
   background: var(--bg-input);
   border-color: var(--border-default);
   color: var(--text-default);
 }
-.morrow-ui .notice-banner > span {
+.fewori-ui .notice-banner > span {
   background: var(--primary);
   color: var(--on-primary);
 }
-.morrow-ui .notice-banner.error {
+.fewori-ui .notice-banner.error {
   background: var(--error-bg);
   border-color: var(--border-error);
   color: var(--error-text);
 }
-.morrow-ui .notice-banner.error > span {
+.fewori-ui .notice-banner.error > span {
   background: var(--error-icon);
 }
-.morrow-ui .notice-banner.warning {
+.fewori-ui .notice-banner.warning {
   background: var(--warning-bg);
   color: var(--warning-text);
 }
-.morrow-ui .notice-banner.warning > span {
+.fewori-ui .notice-banner.warning > span {
   background: var(--warning-icon);
 }
 
 /* Status pills that still lean green / warm */
-.morrow-ui .stripe-status {
+.fewori-ui .stripe-status {
   background: var(--bg-selected);
   color: var(--text-secondary);
 }
-.morrow-ui .stripe-status i {
+.fewori-ui .stripe-status i {
   background: var(--text-tertiary);
 }
-.morrow-ui .stripe-status.pending {
+.fewori-ui .stripe-status.pending {
   background: var(--warning-bg);
   color: var(--warning-text);
 }
-.morrow-ui .stripe-status.pending i {
+.fewori-ui .stripe-status.pending i {
   background: var(--warning-icon);
 }
-.morrow-ui .stripe-status.ready {
+.fewori-ui .stripe-status.ready {
   background: var(--success-bg);
   color: var(--success-text);
 }
-.morrow-ui .stripe-status.ready i {
+.fewori-ui .stripe-status.ready i {
   background: var(--success-icon);
 }
 
 /* Table heads / rows with beige wash */
-.morrow-ui .ops-table-head,
-.morrow-ui .table-head,
-.morrow-ui .ops-review-table-head,
-.morrow-ui .moderation-table-head {
+.fewori-ui .ops-table-head,
+.fewori-ui .table-head,
+.fewori-ui .ops-review-table-head,
+.fewori-ui .moderation-table-head {
   background: var(--bg-input);
   color: var(--text-secondary);
   border-color: var(--border-default);
 }
 
 /* Warm eyebrow / accent leftovers inside redesigned pages */
-.morrow-ui .eyebrow {
+.fewori-ui .eyebrow {
   display: none !important;
 }
-.morrow-ui .checkout-section-head > span,
-.morrow-ui .note-dot,
-.morrow-ui .step.done > span {
+.fewori-ui .checkout-section-head > span,
+.fewori-ui .note-dot,
+.fewori-ui .step.done > span {
   color: var(--primary);
   background: transparent;
 }
-.morrow-ui .checkout-section-head > span {
+.fewori-ui .checkout-section-head > span {
   font-family: inherit;
   font-size: var(--font-size-tiny);
 }
 
 /* Auth / form panels that used ivory */
-.morrow-ui .auth-form-panel {
+.fewori-ui .auth-form-panel {
   background: var(--bg-page);
 }
-.morrow-ui .moderation-action-form textarea,
-.morrow-ui .moderation-decision-form textarea {
+.fewori-ui .moderation-action-form textarea,
+.fewori-ui .moderation-decision-form textarea {
   background: var(--bg-input);
   color: var(--text-default);
   border-color: var(--border-input);
@@ -905,40 +905,40 @@
 }
 
 /* Ops review history warm boxes */
-.morrow-ui .moderation-history-reason {
+.fewori-ui .moderation-history-reason {
   background: var(--warning-bg);
   border-color: var(--border-default);
   color: var(--warning-text);
 }
-.morrow-ui .moderation-history-reason span,
-.morrow-ui .moderation-history-reason p {
+.fewori-ui .moderation-history-reason span,
+.fewori-ui .moderation-history-reason p {
   color: inherit;
 }
 
 /* Ensure primary-button link children stay on-primary */
-.morrow-ui .primary-button,
-.morrow-ui a.primary-button {
+.fewori-ui .primary-button,
+.fewori-ui a.primary-button {
   background: var(--primary);
   color: var(--on-primary);
 }
-.morrow-ui .primary-button:hover,
-.morrow-ui a.primary-button:hover {
+.fewori-ui .primary-button:hover,
+.fewori-ui a.primary-button:hover {
   background: var(--primary-hover);
   color: var(--on-primary);
 }
-.morrow-ui .primary-button span {
+.fewori-ui .primary-button span {
   color: inherit;
   opacity: 0.85;
 }
 
 /* Settings card heads / finance aside borders */
-.morrow-ui .settings-card-head,
-.morrow-ui .finance-rule-card > div,
-.morrow-ui .finance-rule-card > p:last-child {
+.fewori-ui .settings-card-head,
+.fewori-ui .finance-rule-card > div,
+.fewori-ui .finance-rule-card > p:last-child {
   border-color: var(--border-default);
 }
-.morrow-ui .settings-card-head h2,
-.morrow-ui .finance-rule-card h2 {
+.fewori-ui .settings-card-head h2,
+.fewori-ui .finance-rule-card h2 {
   color: var(--text-title);
   font-family: inherit;
   font-size: var(--font-size-section);
@@ -946,170 +946,170 @@
   letter-spacing: 0;
   line-height: var(--line-height-section);
 }
-.morrow-ui .settings-card-head p:not(.eyebrow),
-.morrow-ui .finance-rule-card p,
-.morrow-ui .finance-rule-card > div span {
+.fewori-ui .settings-card-head p:not(.eyebrow),
+.fewori-ui .finance-rule-card p,
+.fewori-ui .finance-rule-card > div span {
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
-.morrow-ui .finance-rule-card > div strong {
+.fewori-ui .finance-rule-card > div strong {
   color: var(--text-default);
 }
-.morrow-ui .finance-balance-badge {
+.fewori-ui .finance-balance-badge {
   background: var(--bg-selected);
   color: var(--text-default);
   border-radius: var(--radius-pill);
 }
 
 /* Kyc / stripe step markers that used green */
-.morrow-ui .kyc-step-list li.done::after,
-.morrow-ui .kyc-step-list li.done .kyc-step-marker {
+.fewori-ui .kyc-step-list li.done::after,
+.fewori-ui .kyc-step-list li.done .kyc-step-marker {
   background: var(--primary);
   color: var(--on-primary);
   border-color: var(--primary);
 }
 
 /* Status pills still using moss/warm greens */
-.morrow-ui .ops-status,
-.morrow-ui .ops-status.large {
+.fewori-ui .ops-status,
+.fewori-ui .ops-status.large {
   color: var(--success-text);
   background: var(--success-bg);
   border-color: var(--border-default);
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
 }
-.morrow-ui .ops-status i { background: var(--success-icon); }
-.morrow-ui .ops-status.suspended,
-.morrow-ui .ops-status.large.suspended {
+.fewori-ui .ops-status i { background: var(--success-icon); }
+.fewori-ui .ops-status.suspended,
+.fewori-ui .ops-status.large.suspended {
   color: var(--error-text);
   background: var(--error-bg);
   border-color: var(--border-error);
 }
-.morrow-ui .ops-status.suspended i { background: var(--error-icon); }
+.fewori-ui .ops-status.suspended i { background: var(--error-icon); }
 
-.morrow-ui .kyc-status-pill,
-.morrow-ui .finance-status-pill,
-.morrow-ui .ops-product-status {
+.fewori-ui .kyc-status-pill,
+.fewori-ui .finance-status-pill,
+.fewori-ui .ops-product-status {
   border-radius: var(--radius-pill);
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
 }
-.morrow-ui .kyc-status-pill.approved,
-.morrow-ui .finance-status-pill.approved,
-.morrow-ui .finance-status-pill.paid,
-.morrow-ui .ops-product-status.published,
-.morrow-ui .ops-info-list .kyc-status-pill.approved {
+.fewori-ui .kyc-status-pill.approved,
+.fewori-ui .finance-status-pill.approved,
+.fewori-ui .finance-status-pill.paid,
+.fewori-ui .ops-product-status.published,
+.fewori-ui .ops-info-list .kyc-status-pill.approved {
   color: var(--success-text);
   background: var(--success-bg);
   border-color: var(--border-default);
 }
-.morrow-ui .kyc-status-pill.pending_review,
-.morrow-ui .kyc-status-pill.in_review,
-.morrow-ui .finance-status-pill.pending,
-.morrow-ui .finance-status-pill.processing,
-.morrow-ui .ops-info-list .kyc-status-pill.pending_review,
-.morrow-ui .ops-info-list .kyc-status-pill.in_review {
+.fewori-ui .kyc-status-pill.pending_review,
+.fewori-ui .kyc-status-pill.in_review,
+.fewori-ui .finance-status-pill.pending,
+.fewori-ui .finance-status-pill.processing,
+.fewori-ui .ops-info-list .kyc-status-pill.pending_review,
+.fewori-ui .ops-info-list .kyc-status-pill.in_review {
   color: var(--warning-text);
   background: var(--warning-bg);
   border-color: var(--border-default);
 }
-.morrow-ui .kyc-status-pill.info_required,
-.morrow-ui .ops-info-list .kyc-status-pill.info_required {
+.fewori-ui .kyc-status-pill.info_required,
+.fewori-ui .ops-info-list .kyc-status-pill.info_required {
   color: var(--warning-text);
   background: var(--warning-bg);
 }
-.morrow-ui .kyc-status-pill.rejected,
-.morrow-ui .kyc-status-pill.suspended,
-.morrow-ui .kyc-status-pill.expired,
-.morrow-ui .finance-status-pill.rejected,
-.morrow-ui .finance-status-pill.failed,
-.morrow-ui .ops-product-status.offline,
-.morrow-ui .ops-info-list .kyc-status-pill.rejected,
-.morrow-ui .ops-info-list .kyc-status-pill.suspended,
-.morrow-ui .ops-info-list .kyc-status-pill.expired {
+.fewori-ui .kyc-status-pill.rejected,
+.fewori-ui .kyc-status-pill.suspended,
+.fewori-ui .kyc-status-pill.expired,
+.fewori-ui .finance-status-pill.rejected,
+.fewori-ui .finance-status-pill.failed,
+.fewori-ui .ops-product-status.offline,
+.fewori-ui .ops-info-list .kyc-status-pill.rejected,
+.fewori-ui .ops-info-list .kyc-status-pill.suspended,
+.fewori-ui .ops-info-list .kyc-status-pill.expired {
   color: var(--error-text);
   background: var(--error-bg);
   border-color: var(--border-error);
 }
-.morrow-ui .finance-status-pill.cancelled {
+.fewori-ui .finance-status-pill.cancelled {
   color: var(--text-secondary);
   background: var(--bg-selected);
   border-color: var(--border-default);
 }
-.morrow-ui .kyc-status-pill i,
-.morrow-ui .finance-status-pill i {
+.fewori-ui .kyc-status-pill i,
+.fewori-ui .finance-status-pill i {
   background: currentColor;
 }
-.morrow-ui .kyc-readiness.ready {
+.fewori-ui .kyc-readiness.ready {
   background: var(--success-bg);
   border: none;
   border-radius: var(--radius-card);
   color: var(--success-text);
 }
-.morrow-ui .kyc-readiness.ready .kyc-readiness-mark {
+.fewori-ui .kyc-readiness.ready .kyc-readiness-mark {
   background: var(--success-icon);
   color: var(--on-primary);
 }
-.morrow-ui .ops-action-form button.success {
+.fewori-ui .ops-action-form button.success {
   border: none;
   background: var(--primary);
   color: var(--on-primary);
 }
-.morrow-ui .ops-table-row:hover,
-.morrow-ui .ops-order-row:hover {
+.fewori-ui .ops-table-row:hover,
+.fewori-ui .ops-order-row:hover {
   background: var(--bg-hover);
 }
 
 /* More warm leftovers found in verification */
-.morrow-ui .order-access-note {
+.fewori-ui .order-access-note {
   background: var(--bg-input);
   border-color: var(--border-default);
   color: var(--text-default);
 }
-.morrow-ui .order-access-note > span {
+.fewori-ui .order-access-note > span {
   background: var(--bg-selected);
   color: var(--text-secondary);
   font-family: inherit;
   font-size: var(--font-size-tiny);
 }
-.morrow-ui .order-access-note p {
+.fewori-ui .order-access-note p {
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
-.morrow-ui .order-error,
-.morrow-ui .form-error {
+.fewori-ui .order-error,
+.fewori-ui .form-error {
   background: var(--error-bg);
   border-color: var(--border-error);
   color: var(--error-text);
 }
-.morrow-ui .mock-payment-panel,
-.morrow-ui .receipt-panel,
-.morrow-ui .order-success-card,
-.morrow-ui .public-product-copy,
-.morrow-ui .public-product-image {
+.fewori-ui .mock-payment-panel,
+.fewori-ui .receipt-panel,
+.fewori-ui .order-success-card,
+.fewori-ui .public-product-copy,
+.fewori-ui .public-product-image {
   background: var(--bg-surface);
   border-color: var(--border-default);
   color: var(--text-default);
 }
-.morrow-ui .input-with-prefix,
-.morrow-ui .input-with-suffix {
+.fewori-ui .input-with-prefix,
+.fewori-ui .input-with-suffix {
   background: var(--bg-input);
   border-color: var(--border-input);
 }
-.morrow-ui .account-order-row:hover,
-.morrow-ui .finance-row:hover,
-.morrow-ui .ops-merchant-row:hover,
-.morrow-ui .order-lookup-row:hover {
+.fewori-ui .account-order-row:hover,
+.fewori-ui .finance-row:hover,
+.fewori-ui .ops-merchant-row:hover,
+.fewori-ui .order-lookup-row:hover {
   background: var(--bg-hover);
 }
 
 /* Moderation / KYC action buttons (moss greens → tokens) */
-.morrow-ui .moderation-action-button,
-.morrow-ui .moderation-action-button.approve,
-.morrow-ui .moderation-action-button.restore,
-.morrow-ui .moderation-action-button.info {
+.fewori-ui .moderation-action-button,
+.fewori-ui .moderation-action-button.approve,
+.fewori-ui .moderation-action-button.restore,
+.fewori-ui .moderation-action-button.info {
   border: none;
   border-radius: var(--radius-pill);
   background: var(--primary);
@@ -1119,87 +1119,87 @@
   min-height: 32px;
   padding: 0 16px;
 }
-.morrow-ui .moderation-action-button:hover {
+.fewori-ui .moderation-action-button:hover {
   background: var(--primary-hover);
   filter: none;
   color: var(--on-primary);
 }
-.morrow-ui .moderation-action-button.reject,
-.morrow-ui .moderation-action-button.block {
+.fewori-ui .moderation-action-button.reject,
+.fewori-ui .moderation-action-button.block {
   border: none;
   background: var(--error-bg);
   color: var(--error-text);
 }
-.morrow-ui .moderation-action-button.reject:hover,
-.morrow-ui .moderation-action-button.block:hover {
+.fewori-ui .moderation-action-button.reject:hover,
+.fewori-ui .moderation-action-button.block:hover {
   background: var(--error-bg-hover);
   filter: none;
   color: var(--error-text);
 }
-.morrow-ui .moderation-action-button:disabled {
+.fewori-ui .moderation-action-button:disabled {
   opacity: 0.4;
 }
 
 /* ========== r4 follow-up: narrow-screen layout + residual warm/green surfaces ========== */
 
 /* Ops overview: two-column section and recent-merchant rows (inline grid styles moved here so narrow screens can override them) */
-.morrow-ui .ops-overview-columns {
+.fewori-ui .ops-overview-columns {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: var(--space-24);
 }
-.morrow-ui .ops-overview-merchant-row {
+.fewori-ui .ops-overview-merchant-row {
   grid-template-columns: minmax(0, 1.4fr) auto auto auto;
 }
-.morrow-ui .ops-overview-merchant-row .mui-identity > div:not(.mui-identity__media) {
+.fewori-ui .ops-overview-merchant-row .mui-identity > div:not(.mui-identity__media) {
   min-width: 0;
 }
-.morrow-ui .ops-overview-merchant-row .mui-identity__title,
-.morrow-ui .ops-overview-merchant-row .mui-identity__sub {
+.fewori-ui .ops-overview-merchant-row .mui-identity__title,
+.fewori-ui .ops-overview-merchant-row .mui-identity__sub {
   overflow-wrap: anywhere;
 }
 @media (max-width: 800px) {
-  .morrow-ui .ops-overview-columns {
+  .fewori-ui .ops-overview-columns {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 480px) {
-  .morrow-ui .ops-overview-merchant-row {
+  .fewori-ui .ops-overview-merchant-row {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: var(--space-8);
   }
-  .morrow-ui .ops-overview-merchant-row > .mui-muted,
-  .morrow-ui .ops-overview-merchant-row > time {
+  .fewori-ui .ops-overview-merchant-row > .mui-muted,
+  .fewori-ui .ops-overview-merchant-row > time {
     white-space: nowrap;
   }
 }
 
 /* Shipping settings: keep the "展开 / 编辑" summary label on one line at narrow widths */
-.morrow-ui .shipping-template-edit-label {
+.fewori-ui .shipping-template-edit-label {
   flex-shrink: 0;
   white-space: nowrap;
 }
 
 /* Merchant Stripe settings: step cards are large cards, not status badges → white surface (spec §2.1, §7.7) */
-.morrow-ui .payment-gate-card.ready {
+.fewori-ui .payment-gate-card.ready {
   background: var(--bg-surface);
   border-color: var(--border-default);
 }
 
 /* Withdrawal form summary strip: warm beige → cool gray input surface */
-.morrow-ui .finance-form-summary {
+.fewori-ui .finance-form-summary {
   background: var(--border-default);
   border-color: var(--border-default);
 }
-.morrow-ui .finance-form-summary > div {
+.fewori-ui .finance-form-summary > div {
   background: var(--bg-input);
 }
-.morrow-ui .finance-form-summary strong {
+.fewori-ui .finance-form-summary strong {
   color: var(--text-default);
 }
 
 /* Public order page: order number chip and success marks */
-.morrow-ui .order-number {
+.fewori-ui .order-number {
   background: var(--bg-input);
   color: var(--text-tertiary);
   border: 1px solid var(--border-default);
@@ -1208,363 +1208,363 @@
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
 }
-.morrow-ui .order-number strong {
+.fewori-ui .order-number strong {
   color: var(--text-default);
   font-weight: var(--font-weight-emphasis);
 }
-.morrow-ui .order-success-mark,
-.morrow-ui .order-success-mark.paid {
+.fewori-ui .order-success-mark,
+.fewori-ui .order-success-mark.paid {
   background: var(--success-bg);
   color: var(--success-text);
 }
-.morrow-ui .mock-paid-notice {
+.fewori-ui .mock-paid-notice {
   background: var(--bg-surface);
   border-color: var(--border-default);
   color: var(--text-default);
 }
-.morrow-ui .mock-paid-notice > span {
+.fewori-ui .mock-paid-notice > span {
   background: var(--success-bg);
   color: var(--success-text);
 }
-.morrow-ui .mock-paid-notice p {
+.fewori-ui .mock-paid-notice p {
   color: var(--text-secondary);
 }
 
 /* Merchant KYC: readiness notice, missing-field chips, step markers, file picker icon */
-.morrow-ui .kyc-readiness,
-.morrow-ui .kyc-readiness.incomplete {
+.fewori-ui .kyc-readiness,
+.fewori-ui .kyc-readiness.incomplete {
   background: var(--warning-bg);
   border: none;
   border-radius: var(--radius-card);
 }
-.morrow-ui .kyc-readiness-mark {
+.fewori-ui .kyc-readiness-mark {
   background: var(--warning-bg);
   color: var(--warning-text);
 }
-.morrow-ui .kyc-missing-list > span {
+.fewori-ui .kyc-missing-list > span {
   background: var(--bg-selected);
   color: var(--text-secondary);
 }
-.morrow-ui .kyc-step-marker {
+.fewori-ui .kyc-step-marker {
   background: var(--bg-input);
   color: var(--text-secondary);
   border-color: var(--border-default);
 }
-.morrow-ui .kyc-file-picker-icon {
+.fewori-ui .kyc-file-picker-icon {
   background: var(--bg-selected);
   color: var(--text-secondary);
 }
 
 /* Other large warm / pale-green surfaces → cool white / cool gray */
-.morrow-ui .finance-kpi.primary,
-.morrow-ui .finance-hero > div.finance-hero-accent {
+.fewori-ui .finance-kpi.primary,
+.fewori-ui .finance-hero > div.finance-hero-accent {
   background: var(--bg-surface);
 }
-.morrow-ui .settings-help-card {
+.fewori-ui .settings-help-card {
   background: var(--bg-input);
   border-color: var(--border-default);
 }
-.morrow-ui .settings-help-card > .mui-panel__head {
+.fewori-ui .settings-help-card > .mui-panel__head {
   border-top: none;
   border-bottom: none;
 }
-.morrow-ui .settings-help-card > .mui-panel__body {
+.fewori-ui .settings-help-card > .mui-panel__body {
   border-top: none;
 }
-.morrow-ui .kyc-review-table-head {
+.fewori-ui .kyc-review-table-head {
   background: var(--bg-input);
   color: var(--text-tertiary);
 }
-.morrow-ui .kyc-merchant-avatar {
+.fewori-ui .kyc-merchant-avatar {
   background: var(--bg-selected);
   color: var(--text-secondary);
 }
-.morrow-ui .image-upload-box {
+.fewori-ui .image-upload-box {
   background: var(--bg-input);
   border-color: var(--border-emphasized);
 }
-.morrow-ui .upload-symbol {
+.fewori-ui .upload-symbol {
   background: var(--bg-selected);
   color: var(--text-secondary);
 }
-.morrow-ui .form-note,
-.morrow-ui .product-preview-panel-head {
+.fewori-ui .form-note,
+.fewori-ui .product-preview-panel-head {
   background: var(--bg-input);
   border-color: var(--border-default);
 }
-.morrow-ui .preview-product-image,
-.morrow-ui .moderation-product-image {
+.fewori-ui .preview-product-image,
+.fewori-ui .moderation-product-image {
   background: var(--bg-input);
 }
-.morrow-ui .preview-image-placeholder {
+.fewori-ui .preview-image-placeholder {
   background: var(--bg-input);
 }
-.morrow-ui .shipping-template-title span {
+.fewori-ui .shipping-template-title span {
   background: var(--bg-selected);
   color: var(--text-secondary);
 }
-.morrow-ui .policy-status {
+.fewori-ui .policy-status {
   background: var(--bg-selected);
   color: var(--text-secondary);
 }
-.morrow-ui .kyc-step-list li.current .kyc-step-marker {
+.fewori-ui .kyc-step-list li.current .kyc-step-marker {
   background: var(--primary-tint);
   border-color: var(--primary);
   color: var(--primary);
   box-shadow: 0 0 0 4px var(--primary-tint);
 }
-.morrow-ui .kyc-document-status.approved,
-.morrow-ui .kyc-submission-decision.approved {
+.fewori-ui .kyc-document-status.approved,
+.fewori-ui .kyc-submission-decision.approved {
   background: var(--success-bg);
   color: var(--success-text);
 }
 
 /* r4: remaining warm ivory / pale-green panels, forms and chips → cool white / cool gray / neutral tokens */
-.morrow-ui .form-select-trigger,
-.morrow-ui .notification-panel,
-.morrow-ui .product-preview-panel,
-.morrow-ui .product-page-preview,
-.morrow-ui .kyc-file-picker,
-.morrow-ui .kyc-admin-document.approved,
-.morrow-ui details.shipping-template-card.default {
+.fewori-ui .form-select-trigger,
+.fewori-ui .notification-panel,
+.fewori-ui .product-preview-panel,
+.fewori-ui .product-page-preview,
+.fewori-ui .kyc-file-picker,
+.fewori-ui .kyc-admin-document.approved,
+.fewori-ui details.shipping-template-card.default {
   background-color: var(--bg-surface);
 }
-.morrow-ui .form-topbar {
+.fewori-ui .form-topbar {
   background-color: rgba(251, 252, 253, 0.9);
 }
-.morrow-ui .product-editor-form-panel {
+.fewori-ui .product-editor-form-panel {
   background-color: rgba(255, 255, 255, 0.92);
 }
-.morrow-ui .shipping-choice-summary,
-.morrow-ui .finance-info-banner,
-.morrow-ui .kyc-settlement-note,
-.morrow-ui .kyc-compliance-note,
-.morrow-ui .kyc-upload-form,
-.morrow-ui .shipping-template-form,
-.morrow-ui .kyc-empty-state,
-.morrow-ui .refund-policy-empty,
-.morrow-ui .moderation-policy-card {
+.fewori-ui .shipping-choice-summary,
+.fewori-ui .finance-info-banner,
+.fewori-ui .kyc-settlement-note,
+.fewori-ui .kyc-compliance-note,
+.fewori-ui .kyc-upload-form,
+.fewori-ui .shipping-template-form,
+.fewori-ui .kyc-empty-state,
+.fewori-ui .refund-policy-empty,
+.fewori-ui .moderation-policy-card {
   background-color: var(--bg-input);
   border-color: var(--border-default);
 }
-.morrow-ui .product-editor-status.new,
-.morrow-ui .kyc-status-pill.draft,
-.morrow-ui .kyc-section-state,
-.morrow-ui .kyc-document-count,
-.morrow-ui .kyc-document-icon,
-.morrow-ui .finance-direction.credit {
+.fewori-ui .product-editor-status.new,
+.fewori-ui .kyc-status-pill.draft,
+.fewori-ui .kyc-section-state,
+.fewori-ui .kyc-document-count,
+.fewori-ui .kyc-document-icon,
+.fewori-ui .finance-direction.credit {
   background-color: var(--bg-selected);
   color: var(--text-secondary);
 }
-.morrow-ui .template-delete-button {
+.fewori-ui .template-delete-button {
   background-color: var(--bg-surface);
   border-color: var(--border-emphasized);
   color: var(--error-text);
 }
-.morrow-ui .finance-direction.debit {
+.fewori-ui .finance-direction.debit {
   background-color: var(--warning-bg);
   color: var(--warning-text);
 }
-.morrow-ui .moderation-stats > a,
-.morrow-ui .ops-stats > div,
-.morrow-ui .ops-detail-stats > div {
+.fewori-ui .moderation-stats > a,
+.fewori-ui .ops-stats > div,
+.fewori-ui .ops-detail-stats > div {
   background-color: var(--bg-surface);
 }
-.morrow-ui .kyc-status-metrics > div {
+.fewori-ui .kyc-status-metrics > div {
   background-color: var(--bg-input);
 }
-.morrow-ui .kyc-review-notes > div {
+.fewori-ui .kyc-review-notes > div {
   background-color: var(--bg-input);
   border-color: var(--border-default);
 }
-.morrow-ui .ops-stats > a,
-.morrow-ui .finance-queue-stats > a {
+.fewori-ui .ops-stats > a,
+.fewori-ui .finance-queue-stats > a {
   background-color: var(--bg-surface);
 }
 
 
 /* ---------- layout-fix-spec height / font / color ---------- */
-.morrow-ui .ops-review-side-stack,
-.morrow-ui .kyc-ops-side,
-.morrow-ui .kyc-status-stack,
-.morrow-ui aside.ops-side-stack {
+.fewori-ui .ops-review-side-stack,
+.fewori-ui .kyc-ops-side,
+.fewori-ui .kyc-status-stack,
+.fewori-ui aside.ops-side-stack {
   position: sticky;
   top: 24px;
   max-height: calc(100vh - 120px);
   overflow: auto;
   align-self: start;
 }
-.morrow-ui .moderation-history,
-.morrow-ui .moderation-event-list,
-.morrow-ui .ops-event-list {
+.fewori-ui .moderation-history,
+.fewori-ui .moderation-event-list,
+.fewori-ui .ops-event-list {
   max-height: 320px;
   overflow: auto;
 }
-.morrow-ui .shipping-template-list,
-.morrow-ui .refund-policy-list {
+.fewori-ui .shipping-template-list,
+.fewori-ui .refund-policy-list {
   max-height: 360px;
   overflow: auto;
 }
-.morrow-ui .settings-grid {
+.fewori-ui .settings-grid {
   align-items: stretch;
 }
-.morrow-ui .product-page-preview {
+.fewori-ui .product-page-preview {
   position: sticky;
   top: 24px;
   max-height: calc(100vh - 96px);
   overflow: auto;
   align-self: start;
 }
-.morrow-ui .product-editor-form-panel textarea[name="description"],
-.morrow-ui textarea[name="description"] {
+.fewori-ui .product-editor-form-panel textarea[name="description"],
+.fewori-ui textarea[name="description"] {
   max-height: 240px;
 }
-.morrow-ui .kyc-document-list,
-.morrow-ui .kyc-attachment-list,
-.morrow-ui .kyc-file-list {
+.fewori-ui .kyc-document-list,
+.fewori-ui .kyc-attachment-list,
+.fewori-ui .kyc-file-list {
   max-height: 280px;
   overflow: auto;
 }
-.morrow-ui .kyc-layout .kyc-side,
-.morrow-ui .kyc-layout > aside,
-.morrow-ui .kyc-submit-column {
+.fewori-ui .kyc-layout .kyc-side,
+.fewori-ui .kyc-layout > aside,
+.fewori-ui .kyc-submit-column {
   position: sticky;
   top: 24px;
   max-height: calc(100vh - 96px);
   overflow: auto;
   align-self: start;
 }
-.morrow-ui .ops-compact-list {
+.fewori-ui .ops-compact-list {
   max-height: calc(100vh - 360px);
   overflow: auto;
 }
-.morrow-ui .checkout-totals,
-.morrow-ui .checkout-product {
+.fewori-ui .checkout-totals,
+.fewori-ui .checkout-product {
   /* summary moved to .checkout-summary-sticky in round2 */
 }
-.morrow-ui .new-template-card {
+.fewori-ui .new-template-card {
   border-style: solid !important;
   border-color: var(--border-default) !important;
   background: var(--bg-surface) !important;
 }
-.morrow-ui .new-template-card > summary {
+.fewori-ui .new-template-card > summary {
   padding: 12px 16px;
 }
-.morrow-ui .page-subtitle {
+.fewori-ui .page-subtitle {
   display: none !important;
 }
-.morrow-ui .auth-brand-copy em,
-.morrow-ui .ops-brand-panel em {
+.fewori-ui .auth-brand-copy em,
+.fewori-ui .ops-brand-panel em {
   color: var(--text-title) !important;
   font-style: normal;
 }
-.morrow-ui .demo-account,
-.morrow-ui .mui-auth-demo,
-.morrow-ui .auth-form-wrap .demo-account {
+.fewori-ui .demo-account,
+.fewori-ui .mui-auth-demo,
+.fewori-ui .auth-form-wrap .demo-account {
   font-size: var(--font-size-tiny) !important;
   line-height: var(--line-height-tiny) !important;
   color: var(--text-secondary) !important;
 }
-.morrow-ui .order-page,
-.morrow-ui .order-page * {
+.fewori-ui .order-page,
+.fewori-ui .order-page * {
   font-size: inherit;
 }
-.morrow-ui .order-page {
+.fewori-ui .order-page {
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   color: var(--text-default);
 }
-.morrow-ui .order-page .checkout-nav,
-.morrow-ui .order-page .checkout-nav-right,
-.morrow-ui .order-page .checkout-nav a,
-.morrow-ui .order-page .order-card-head span,
-.morrow-ui .order-page .order-item > div > span,
-.morrow-ui .order-page .order-summary span,
-.morrow-ui .order-page .order-summary strong,
-.morrow-ui .order-page .order-info-grid > div > span,
-.morrow-ui .order-page .order-info-grid p,
-.morrow-ui .order-page .public-shipping-card span,
-.morrow-ui .order-page .public-shipping-card strong,
-.morrow-ui .order-page .mock-paid-notice p,
-.morrow-ui .order-page .receipt-confirmed-panel p,
-.morrow-ui .order-page .receipt-panel p,
-.morrow-ui .order-page .order-footer {
+.fewori-ui .order-page .checkout-nav,
+.fewori-ui .order-page .checkout-nav-right,
+.fewori-ui .order-page .checkout-nav a,
+.fewori-ui .order-page .order-card-head span,
+.fewori-ui .order-page .order-item > div > span,
+.fewori-ui .order-page .order-summary span,
+.fewori-ui .order-page .order-summary strong,
+.fewori-ui .order-page .order-info-grid > div > span,
+.fewori-ui .order-page .order-info-grid p,
+.fewori-ui .order-page .public-shipping-card span,
+.fewori-ui .order-page .public-shipping-card strong,
+.fewori-ui .order-page .mock-paid-notice p,
+.fewori-ui .order-page .receipt-confirmed-panel p,
+.fewori-ui .order-page .receipt-panel p,
+.fewori-ui .order-page .order-footer {
   font-size: var(--font-size-tiny) !important;
   line-height: var(--line-height-tiny) !important;
   color: var(--text-secondary) !important;
 }
-.morrow-ui .order-page .order-status,
-.morrow-ui .order-page .order-status.paid,
-.morrow-ui .order-page .order-status.shipped,
-.morrow-ui .order-page .order-status.completed {
+.fewori-ui .order-page .order-status,
+.fewori-ui .order-page .order-status.paid,
+.fewori-ui .order-page .order-status.shipped,
+.fewori-ui .order-page .order-status.completed {
   background: var(--neutral-bg) !important;
   color: var(--text-title) !important;
 }
-.morrow-ui .order-page .order-status.paid {
+.fewori-ui .order-page .order-status.paid {
   background: var(--success-bg) !important;
   color: var(--success-text) !important;
 }
-.morrow-ui .order-page .order-status.completed {
+.fewori-ui .order-page .order-status.completed {
   background: var(--success-bg) !important;
   color: var(--success-text) !important;
 }
-.morrow-ui .order-page .order-footer { display: none !important; }
-.morrow-ui .ops-product-status,
-.morrow-ui .ops-status {
+.fewori-ui .order-page .order-footer { display: none !important; }
+.fewori-ui .ops-product-status,
+.fewori-ui .ops-status {
   display: inline-flex !important;
   width: auto !important;
   max-width: max-content;
 }
-.morrow-ui .ops-compact-row {
+.fewori-ui .ops-compact-row {
   text-decoration: none;
   color: inherit;
 }
-.morrow-ui .ops-compact-row strong,
-.morrow-ui .ops-compact-row span,
-.morrow-ui .ops-compact-row b,
-.morrow-ui .ops-compact-row small {
+.fewori-ui .ops-compact-row strong,
+.fewori-ui .ops-compact-row span,
+.fewori-ui .ops-compact-row b,
+.fewori-ui .ops-compact-row small {
   text-decoration: none !important;
   color: var(--text-default);
 }
-.morrow-ui .ops-compact-row span:not(.ops-product-status) {
+.fewori-ui .ops-compact-row span:not(.ops-product-status) {
   color: var(--text-secondary);
 }
-.morrow-ui .ops-product-status.rejected,
-.morrow-ui .ops-product-status.offline {
+.fewori-ui .ops-product-status.rejected,
+.fewori-ui .ops-product-status.offline {
   background: var(--neutral-bg) !important;
   color: var(--text-title) !important;
 }
-.morrow-ui .ops-product-status.offline {
+.fewori-ui .ops-product-status.offline {
   background: var(--error-bg) !important;
   color: var(--error-text) !important;
 }
-.morrow-ui .finance-info-banner,
-.morrow-ui .platform-description,
-.morrow-ui .finance-kpi small,
-.morrow-ui .finance-form .field > span,
-.morrow-ui .notice-banner.warning {
+.fewori-ui .finance-info-banner,
+.fewori-ui .platform-description,
+.fewori-ui .finance-kpi small,
+.fewori-ui .finance-form .field > span,
+.fewori-ui .notice-banner.warning {
   color: var(--text-secondary) !important;
 }
-.morrow-ui .notice-banner.warning {
+.fewori-ui .notice-banner.warning {
   background: var(--warning-bg) !important;
   color: var(--warning-text) !important;
   border-color: transparent;
 }
 /* Only hide decorative arrow spans; do not hide button label text */
-.morrow-ui .primary-button > span[aria-hidden="true"],
-.morrow-ui .quiet-button > span[aria-hidden="true"],
-.morrow-ui a.primary-button > span[aria-hidden="true"] {
+.fewori-ui .primary-button > span[aria-hidden="true"],
+.fewori-ui .quiet-button > span[aria-hidden="true"],
+.fewori-ui a.primary-button > span[aria-hidden="true"] {
   display: none;
 }
 @media (max-width: 900px) {
-  .morrow-ui .ops-review-side-stack,
-  .morrow-ui .kyc-ops-side,
-  .morrow-ui .kyc-status-stack,
-  .morrow-ui aside.ops-side-stack,
-  .morrow-ui .product-page-preview,
-  .morrow-ui .kyc-layout .kyc-side,
-  .morrow-ui .kyc-layout > aside,
-  .morrow-ui .kyc-submit-column {
+  .fewori-ui .ops-review-side-stack,
+  .fewori-ui .kyc-ops-side,
+  .fewori-ui .kyc-status-stack,
+  .fewori-ui aside.ops-side-stack,
+  .fewori-ui .product-page-preview,
+  .fewori-ui .kyc-layout .kyc-side,
+  .fewori-ui .kyc-layout > aside,
+  .fewori-ui .kyc-submit-column {
     position: static;
     max-height: none;
     overflow: visible;
@@ -1572,21 +1572,21 @@
 }
 
 /* layout-fix round2 */
-.morrow-ui .kyc-wizard__steps {
+.fewori-ui .kyc-wizard__steps {
   margin-bottom: 24px;
 }
-.morrow-ui .kyc-wizard[data-kyc-step="business"] .kyc-tab-pane:not([data-kyc-pane="business"]),
-.morrow-ui .kyc-wizard[data-kyc-step="contact"] .kyc-tab-pane:not([data-kyc-pane="contact"]),
-.morrow-ui .kyc-wizard[data-kyc-step="documents"] .kyc-tab-pane:not([data-kyc-pane="documents"]),
-.morrow-ui .kyc-wizard[data-kyc-step="submit"] .kyc-tab-pane:not([data-kyc-pane="submit"]) {
+.fewori-ui .kyc-wizard[data-kyc-step="business"] .kyc-tab-pane:not([data-kyc-pane="business"]),
+.fewori-ui .kyc-wizard[data-kyc-step="contact"] .kyc-tab-pane:not([data-kyc-pane="contact"]),
+.fewori-ui .kyc-wizard[data-kyc-step="documents"] .kyc-tab-pane:not([data-kyc-pane="documents"]),
+.fewori-ui .kyc-wizard[data-kyc-step="submit"] .kyc-tab-pane:not([data-kyc-pane="submit"]) {
   display: none !important;
 }
-.morrow-ui .kyc-wizard .kyc-business-form {
+.fewori-ui .kyc-wizard .kyc-business-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
 }
-.morrow-ui .kyc-wizard .kyc-fieldset {
+.fewori-ui .kyc-wizard .kyc-fieldset {
   border: 0;
   margin: 0;
   padding: 0;
@@ -1595,105 +1595,105 @@
   flex-direction: column;
   gap: var(--space-24);
 }
-.morrow-ui .kyc-wizard .kyc-main-column {
+.fewori-ui .kyc-wizard .kyc-main-column {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
 }
-.morrow-ui .kyc-wizard .kyc-form-section.mui-panel,
-.morrow-ui .kyc-wizard .kyc-section-card.mui-panel,
-.morrow-ui .kyc-wizard .kyc-submit-card.mui-panel {
+.fewori-ui .kyc-wizard .kyc-form-section.mui-panel,
+.fewori-ui .kyc-wizard .kyc-section-card.mui-panel,
+.fewori-ui .kyc-wizard .kyc-submit-card.mui-panel {
   padding: 0;
   margin: 0;
 }
-.morrow-ui .kyc-wizard .kyc-tab-pane[data-kyc-pane="submit"] {
+.fewori-ui .kyc-wizard .kyc-tab-pane[data-kyc-pane="submit"] {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
 }
-.morrow-ui .kyc-wizard .kyc-tab-pane[data-kyc-pane="documents"] {
+.fewori-ui .kyc-wizard .kyc-tab-pane[data-kyc-pane="documents"] {
   margin: 0;
 }
 /* Round2 #13: on the documents/submit steps every pane inside the business form is
    hidden, but the empty form is still a flex item, so the column gap was counted
    twice (48px). Drop it from layout on those two steps only. The approved flat
    view keeps data-kyc-step="business", so its business/contact panes stay visible. */
-.morrow-ui .kyc-wizard[data-kyc-step="documents"] .kyc-business-form,
-.morrow-ui .kyc-wizard[data-kyc-step="submit"] .kyc-business-form {
+.fewori-ui .kyc-wizard[data-kyc-step="documents"] .kyc-business-form,
+.fewori-ui .kyc-wizard[data-kyc-step="submit"] .kyc-business-form {
   display: none;
 }
-.morrow-ui .kyc-document-list.mui-scroll-list--sm,
-.morrow-ui .kyc-documents-card .kyc-document-list {
+.fewori-ui .kyc-document-list.mui-scroll-list--sm,
+.fewori-ui .kyc-documents-card .kyc-document-list {
   max-height: 280px;
   overflow: auto;
 }
-.morrow-ui .shipping-settings-grid {
+.fewori-ui .shipping-settings-grid {
   align-items: stretch;
 }
-.morrow-ui .shipping-settings-grid > .settings-main-column,
-.morrow-ui .shipping-settings-grid > .settings-side {
+.fewori-ui .shipping-settings-grid > .settings-main-column,
+.fewori-ui .shipping-settings-grid > .settings-side {
   display: flex;
   flex-direction: column;
   gap: 24px;
   min-height: 100%;
 }
-.morrow-ui .shipping-settings-grid .mui-panel {
+.fewori-ui .shipping-settings-grid .mui-panel {
   flex: 1;
 }
-.morrow-ui .shipping-item-card {
+.fewori-ui .shipping-item-card {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-panel);
   background: var(--bg-surface);
 }
-.morrow-ui .shipping-item-card__head {
+.fewori-ui .shipping-item-card__head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
 }
-.morrow-ui .shipping-item-card__title {
+.fewori-ui .shipping-item-card__title {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.morrow-ui .shipping-item-card__title strong {
+.fewori-ui .shipping-item-card__title strong {
   font-size: var(--font-size-body);
   font-weight: 650;
   color: var(--text-title);
 }
-.morrow-ui .shipping-item-card__badge {
+.fewori-ui .shipping-item-card__badge {
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--success-bg);
   color: var(--success-text);
   font-size: var(--font-size-tiny);
 }
-.morrow-ui .shipping-item-card__copy > p {
+.fewori-ui .shipping-item-card__copy > p {
   margin: 6px 0 0;
   color: var(--text-secondary);
   font-size: var(--font-size-tiny);
 }
-.morrow-ui .shipping-item-card__body {
+.fewori-ui .shipping-item-card__body {
   border-top: 1px solid var(--border-default);
   padding: 0;
 }
-.morrow-ui .shipping-new-panel {
+.fewori-ui .shipping-new-panel {
   margin-top: 12px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
 }
-.morrow-ui .shipping-new-panel__body {
+.fewori-ui .shipping-new-panel__body {
   width: 100%;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-panel);
   background: var(--bg-subtle, var(--bg-surface));
 }
 /* Round6 #7: summary scrolls with page — no sticky overlay on form titles */
-.morrow-ui .checkout-summary,
-.morrow-ui .checkout-summary-sticky {
+.fewori-ui .checkout-summary,
+.fewori-ui .checkout-summary-sticky {
   position: static;
   z-index: auto;
   max-height: none;
@@ -1704,103 +1704,103 @@
   border-radius: var(--radius-panel);
   background: var(--bg-surface);
 }
-.morrow-ui .checkout-page .eyebrow {
+.fewori-ui .checkout-page .eyebrow {
   display: none !important;
 }
 /* Round6 #5/#6: unify checkout amounts with product line / total; calm uneven type */
-.morrow-ui .checkout-section-head > span,
-.morrow-ui .checkout-heading > p:not(.eyebrow),
-.morrow-ui .checkout-nav,
-.morrow-ui .checkout-policy-note {
+.fewori-ui .checkout-section-head > span,
+.fewori-ui .checkout-heading > p:not(.eyebrow),
+.fewori-ui .checkout-nav,
+.fewori-ui .checkout-policy-note {
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
   color: var(--text-secondary);
 }
-.morrow-ui .checkout-section-head h2,
-.morrow-ui .checkout-product strong,
-.morrow-ui .checkout-heading h1 {
+.fewori-ui .checkout-section-head h2,
+.fewori-ui .checkout-product strong,
+.fewori-ui .checkout-heading h1 {
   font-size: var(--font-size-body);
   color: var(--text-title);
 }
-.morrow-ui .checkout-product div span {
+.fewori-ui .checkout-product div span {
   font-size: var(--font-size-secondary);
   line-height: var(--line-height-secondary);
   color: var(--text-secondary);
 }
-.morrow-ui .checkout-product > b,
-.morrow-ui .checkout-totals > div strong,
-.morrow-ui .checkout-totals .checkout-total strong {
+.fewori-ui .checkout-product > b,
+.fewori-ui .checkout-totals > div strong,
+.fewori-ui .checkout-totals .checkout-total strong {
   font-size: var(--font-size-body) !important;
   line-height: var(--line-height-body);
   font-variant-numeric: tabular-nums;
   color: var(--text-title);
 }
-.morrow-ui .checkout-totals > div span {
+.fewori-ui .checkout-totals > div span {
   font-size: var(--font-size-secondary);
   line-height: var(--line-height-secondary);
   color: var(--text-secondary);
 }
-.morrow-ui .checkout-totals .checkout-total span {
+.fewori-ui .checkout-totals .checkout-total span {
   font-size: var(--font-size-body);
   color: var(--text-title);
 }
-.morrow-ui .checkout-section:last-of-type {
+.fewori-ui .checkout-section:last-of-type {
   position: static;
   background: transparent;
 }
 
-.morrow-ui .mui-data-table {
+.fewori-ui .mui-data-table {
   min-width: 0;
 }
 @media (max-width: 800px) {
-  .morrow-ui .ops-merchants-table th:nth-child(n+3):not(:last-child),
-  .morrow-ui .ops-merchants-table td:nth-child(n+3):not(:last-child) {
+  .fewori-ui .ops-merchants-table th:nth-child(n+3):not(:last-child),
+  .fewori-ui .ops-merchants-table td:nth-child(n+3):not(:last-child) {
     display: none;
   }
-  .morrow-ui .ops-merchants-table th:last-child,
-  .morrow-ui .ops-merchants-table td:last-child {
+  .fewori-ui .ops-merchants-table th:last-child,
+  .fewori-ui .ops-merchants-table td:last-child {
     display: table-cell;
   }
 }
 
 
 /* layout-fix round3 legacy */
-.morrow-ui .kyc-compliance-note.mui-panel .mui-panel__body,
-.morrow-ui .kyc-compliance-note .mui-panel__body {
+.fewori-ui .kyc-compliance-note.mui-panel .mui-panel__body,
+.fewori-ui .kyc-compliance-note .mui-panel__body {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
   gap: 12px;
 }
-.morrow-ui .kyc-compliance-note .mui-identity__title {
+.fewori-ui .kyc-compliance-note .mui-identity__title {
   writing-mode: horizontal-tb !important;
   text-orientation: mixed;
 }
-.morrow-ui .kyc-submit-card .mui-panel__head {
+.fewori-ui .kyc-submit-card .mui-panel__head {
   flex-wrap: wrap;
   align-items: flex-start;
 }
 @media (max-width: 800px) {
-  .morrow-ui .kyc-submit-card .mui-panel__head {
+  .fewori-ui .kyc-submit-card .mui-panel__head {
     flex-direction: column;
     align-items: stretch;
   }
-  .morrow-ui .kyc-submit-card .mui-panel__head > div {
+  .fewori-ui .kyc-submit-card .mui-panel__head > div {
     width: 100%;
   }
-  .morrow-ui .kyc-submit-card .mui-panel__head .mui-muted {
+  .fewori-ui .kyc-submit-card .mui-panel__head .mui-muted {
     max-width: none;
     white-space: normal;
   }
-  .morrow-ui .ops-review-side-stack,
-  .morrow-ui .kyc-ops-side,
-  .morrow-ui .kyc-side-column {
+  .fewori-ui .ops-review-side-stack,
+  .fewori-ui .kyc-ops-side,
+  .fewori-ui .kyc-side-column {
     overflow: visible;
     max-height: none;
   }
 }
-.morrow-ui .ops-review-side-stack,
-.morrow-ui .kyc-ops-side {
+.fewori-ui .ops-review-side-stack,
+.fewori-ui .kyc-ops-side {
   position: sticky;
   top: 24px;
   max-height: calc(100vh - 120px);
@@ -1810,12 +1810,12 @@
   gap: 24px;
   align-self: start;
 }
-.morrow-ui .ops-review-side-stack > *,
-.morrow-ui .kyc-ops-side > * {
+.fewori-ui .ops-review-side-stack > *,
+.fewori-ui .kyc-ops-side > * {
   flex-shrink: 0;
 }
-.morrow-ui .settings-tabs.mui-settings-nav,
-.morrow-ui nav.settings-tabs {
+.fewori-ui .settings-tabs.mui-settings-nav,
+.fewori-ui nav.settings-tabs {
   display: flex;
   gap: var(--space-8);
   border-bottom: 1px solid var(--border-default);
@@ -1823,8 +1823,8 @@
   background: transparent;
   padding: 0;
 }
-.morrow-ui .settings-tabs a,
-.morrow-ui nav.settings-tabs a {
+.fewori-ui .settings-tabs a,
+.fewori-ui nav.settings-tabs a {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -1838,65 +1838,65 @@
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
 }
-.morrow-ui .settings-tabs a.active,
-.morrow-ui nav.settings-tabs a.active {
+.fewori-ui .settings-tabs a.active,
+.fewori-ui nav.settings-tabs a.active {
   color: var(--text-title) !important;
   background: transparent !important;
   border-bottom-color: var(--primary);
 }
-.morrow-ui .shipping-item-card {
+.fewori-ui .shipping-item-card {
   border: none;
   border-bottom: 1px solid var(--border-default);
   border-radius: 0;
   background: transparent;
 }
-.morrow-ui .shipping-item-card:last-child {
+.fewori-ui .shipping-item-card:last-child {
   /* Round4 #2: keep divider under each template row */
   border-bottom: 1px solid var(--border-default);
 }
-.morrow-ui .shipping-template-list.mui-scroll-list {
+.fewori-ui .shipping-template-list.mui-scroll-list {
   overflow: visible;
   max-height: none;
 }
-.morrow-ui .shipping-settings-card .mui-scroll-list,
-.morrow-ui .refund-policy-card .mui-scroll-list {
+.fewori-ui .shipping-settings-card .mui-scroll-list,
+.fewori-ui .refund-policy-card .mui-scroll-list {
   max-height: 360px;
   overflow: auto;
 }
 
 
 /* layout-fix round3 fonts */
-.morrow-ui .demo-account,
-.morrow-ui .checkout-nav,
-.morrow-ui .checkout-nav-right,
-.morrow-ui .checkout-nav a,
-.morrow-ui .public-logo span,
-.morrow-ui .order-number,
-.morrow-ui .footer,
-.morrow-ui .breadcrumbs,
-.morrow-ui .form-topbar .breadcrumbs,
-.morrow-ui .field > span,
-.morrow-ui .shipping-template-edit-label,
-.morrow-ui .shipping-template-title span,
-.morrow-ui .auth-brand-copy > p,
-.morrow-ui .page-subtitle {
+.fewori-ui .demo-account,
+.fewori-ui .checkout-nav,
+.fewori-ui .checkout-nav-right,
+.fewori-ui .checkout-nav a,
+.fewori-ui .public-logo span,
+.fewori-ui .order-number,
+.fewori-ui .footer,
+.fewori-ui .breadcrumbs,
+.fewori-ui .form-topbar .breadcrumbs,
+.fewori-ui .field > span,
+.fewori-ui .shipping-template-edit-label,
+.fewori-ui .shipping-template-title span,
+.fewori-ui .auth-brand-copy > p,
+.fewori-ui .page-subtitle {
   font-size: var(--font-size-tiny) !important;
   line-height: var(--line-height-tiny) !important;
 }
-.morrow-ui .auth-brand-copy em,
-.morrow-ui .auth-brand-copy h1,
-.morrow-ui .ops-brand-panel em {
+.fewori-ui .auth-brand-copy em,
+.fewori-ui .auth-brand-copy h1,
+.fewori-ui .ops-brand-panel em {
   color: var(--text-title) !important;
 }
-.morrow-ui .shipping-item-card__badge {
+.fewori-ui .shipping-item-card__badge {
   font-size: var(--font-size-tiny);
 }
 
 
 /* layout-fix round3 u9 */
-.morrow-ui .kyc-admin-person,
-.morrow-ui .kyc-admin-document,
-.morrow-ui article.kyc-admin-person {
+.fewori-ui .kyc-admin-person,
+.fewori-ui .kyc-admin-document,
+.fewori-ui article.kyc-admin-person {
   border: none !important;
   border-bottom: 1px solid var(--border-default) !important;
   border-radius: 0 !important;
@@ -1904,36 +1904,36 @@
   box-shadow: none !important;
   padding: 12px 0 !important;
 }
-.morrow-ui .kyc-admin-people > :last-child,
-.morrow-ui .kyc-admin-documents > :last-child {
+.fewori-ui .kyc-admin-people > :last-child,
+.fewori-ui .kyc-admin-documents > :last-child {
   border-bottom: none !important;
 }
-.morrow-ui .moderation-history-row,
-.morrow-ui .moderation-event-row {
+.fewori-ui .moderation-history-row,
+.fewori-ui .moderation-event-row {
   border-color: var(--border-default) !important;
 }
 
 
 /* layout-fix round2-finish */
-.morrow-ui.mui-auth-shell .auth-brand-panel,
-.morrow-ui .mui-auth-brand,
-.morrow-ui .mui-auth-brand::before,
-.morrow-ui .mui-auth-brand::after {
+.fewori-ui.mui-auth-shell .auth-brand-panel,
+.fewori-ui .mui-auth-brand,
+.fewori-ui .mui-auth-brand::before,
+.fewori-ui .mui-auth-brand::after {
   background: var(--bg-subtle, var(--bg-page)) !important;
   border-color: var(--border-default) !important;
 }
-.morrow-ui .mui-auth-brand {
+.fewori-ui .mui-auth-brand {
   background: var(--bg-page) !important;
   color: var(--text-default) !important;
 }
-.morrow-ui .mui-auth-brand .auth-brand-copy h1,
-.morrow-ui .mui-auth-brand .auth-brand-copy em {
+.fewori-ui .mui-auth-brand .auth-brand-copy h1,
+.fewori-ui .mui-auth-brand .auth-brand-copy em {
   color: var(--text-title) !important;
   font-style: normal !important;
 }
-.morrow-ui .mui-auth-brand .auth-brand-copy > p,
-.morrow-ui .mui-auth-brand .auth-feature-list,
-.morrow-ui .mui-auth-brand .auth-feature-list span {
+.fewori-ui .mui-auth-brand .auth-brand-copy > p,
+.fewori-ui .mui-auth-brand .auth-feature-list,
+.fewori-ui .mui-auth-brand .auth-feature-list span {
   color: var(--text-secondary) !important;
   font-size: var(--font-size-tiny) !important;
   line-height: var(--line-height-tiny) !important;
@@ -1941,10 +1941,10 @@
   letter-spacing: normal !important;
   font-family: inherit !important;
 }
-.morrow-ui .mui-auth-form-panel {
+.fewori-ui .mui-auth-form-panel {
   background: var(--bg-surface) !important;
 }
-.morrow-ui .mui-auth-card.auth-form-wrap {
+.fewori-ui .mui-auth-card.auth-form-wrap {
   flex: 0 1 400px;
   width: 100%;
   max-width: 400px;
@@ -1956,61 +1956,61 @@
   background: var(--bg-surface);
 }
 @media (max-width: 800px) {
-  .morrow-ui .mui-auth-card.auth-form-wrap {
+  .fewori-ui .mui-auth-card.auth-form-wrap {
     padding: var(--space-24);
   }
 }
-.morrow-ui .mui-auth-card > h2 {
+.fewori-ui .mui-auth-card > h2 {
   color: var(--text-title) !important;
   font-family: inherit !important;
   font-size: var(--font-size-title) !important;
   letter-spacing: normal !important;
 }
-.morrow-ui .mui-auth-card .auth-subtitle,
-.morrow-ui .mui-auth-card .auth-subtitle a {
+.fewori-ui .mui-auth-card .auth-subtitle,
+.fewori-ui .mui-auth-card .auth-subtitle a {
   color: var(--text-secondary) !important;
   font-size: var(--font-size-tiny) !important;
 }
-.morrow-ui .mui-auth-card .auth-subtitle a {
+.fewori-ui .mui-auth-card .auth-subtitle a {
   color: var(--text-link) !important;
 }
-.morrow-ui .demo-account,
-.morrow-ui .mui-auth-demo,
-.morrow-ui .demo-account span,
-.morrow-ui .demo-account code {
+.fewori-ui .demo-account,
+.fewori-ui .mui-auth-demo,
+.fewori-ui .demo-account span,
+.fewori-ui .demo-account code {
   font-size: var(--font-size-tiny) !important;
   line-height: var(--line-height-tiny) !important;
   color: var(--text-secondary) !important;
 }
-.morrow-ui .demo-account code {
+.fewori-ui .demo-account code {
   color: var(--text-default) !important;
 }
 
 /* Fields / controls floor */
-.morrow-ui .field > span,
-.morrow-ui .mui-field > span,
-.morrow-ui .mui-field__label,
-.morrow-ui label.field > span {
+.fewori-ui .field > span,
+.fewori-ui .mui-field > span,
+.fewori-ui .mui-field__label,
+.fewori-ui label.field > span {
   font-size: var(--font-size-tiny) !important;
   line-height: var(--line-height-tiny) !important;
   color: var(--text-secondary) !important;
   font-weight: var(--font-weight-emphasis, 600);
 }
-.morrow-ui .field > small,
-.morrow-ui .mui-field > small,
-.morrow-ui .mui-field__hint {
+.fewori-ui .field > small,
+.fewori-ui .mui-field > small,
+.fewori-ui .mui-field__hint {
   font-size: var(--font-size-tiny) !important;
   color: var(--text-tertiary) !important;
 }
-.morrow-ui .field input,
-.morrow-ui .field textarea,
-.morrow-ui .field select,
-.morrow-ui .mui-field input,
-.morrow-ui .mui-field textarea,
-.morrow-ui .mui-field select,
-.morrow-ui input.mui-input,
-.morrow-ui textarea.mui-input,
-.morrow-ui select.mui-input {
+.fewori-ui .field input,
+.fewori-ui .field textarea,
+.fewori-ui .field select,
+.fewori-ui .mui-field input,
+.fewori-ui .mui-field textarea,
+.fewori-ui .mui-field select,
+.fewori-ui input.mui-input,
+.fewori-ui textarea.mui-input,
+.fewori-ui select.mui-input {
   border: 1px solid var(--border-default) !important;
   border-radius: var(--radius-control) !important;
   background: var(--bg-input, var(--bg-surface)) !important;
@@ -2018,146 +2018,146 @@
   font-size: var(--font-size-body) !important;
   min-height: 40px;
 }
-.morrow-ui .field textarea,
-.morrow-ui .mui-field textarea,
-.morrow-ui textarea.mui-input {
+.fewori-ui .field textarea,
+.fewori-ui .mui-field textarea,
+.fewori-ui textarea.mui-input {
   min-height: 120px;
 }
 
 /* N7: quiet/secondary links stay content-sized, never full-row on mobile */
-.morrow-ui a.mui-btn,
-.morrow-ui a.quiet-button,
-.morrow-ui .stripe-connect-action a.mui-btn,
-.morrow-ui .stripe-connect-action a.quiet-button,
-.morrow-ui .page-header-actions a.mui-btn,
-.morrow-ui .mui-page-header__actions a.mui-btn {
+.fewori-ui a.mui-btn,
+.fewori-ui a.quiet-button,
+.fewori-ui .stripe-connect-action a.mui-btn,
+.fewori-ui .stripe-connect-action a.quiet-button,
+.fewori-ui .page-header-actions a.mui-btn,
+.fewori-ui .mui-page-header__actions a.mui-btn {
   width: auto !important;
   max-width: max-content;
   display: inline-flex !important;
   flex: 0 0 auto;
 }
 @media (max-width: 480px) {
-  .morrow-ui .stripe-connect-action {
+  .fewori-ui .stripe-connect-action {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: flex-start;
   }
-  .morrow-ui .stripe-connect-action > a,
-  .morrow-ui .stripe-connect-action > form {
+  .fewori-ui .stripe-connect-action > a,
+  .fewori-ui .stripe-connect-action > form {
     width: auto !important;
     flex: 0 0 auto;
   }
-  .morrow-ui .stripe-connect-action .mui-btn,
-  .morrow-ui .stripe-connect-action .quiet-button,
-  .morrow-ui .stripe-connect-action button {
+  .fewori-ui .stripe-connect-action .mui-btn,
+  .fewori-ui .stripe-connect-action .quiet-button,
+  .fewori-ui .stripe-connect-action button {
     width: auto !important;
   }
 }
 
 /* Checkout / public cold grey + 12px floor */
-.morrow-ui .checkout-page,
-.morrow-ui .order-page,
-.morrow-ui .order-lookup-page {
+.fewori-ui .checkout-page,
+.fewori-ui .order-page,
+.fewori-ui .order-lookup-page {
   color: var(--text-default) !important;
   background: var(--bg-page) !important;
 }
-.morrow-ui .checkout-page *,
-.morrow-ui .order-lookup-page * {
+.fewori-ui .checkout-page *,
+.fewori-ui .order-lookup-page * {
   border-color: var(--border-default);
 }
-.morrow-ui .checkout-nav,
-.morrow-ui .checkout-nav-right,
-.morrow-ui .checkout-nav a,
-.morrow-ui .checkout-policy-note,
-.morrow-ui .checkout-totals > div,
-.morrow-ui .checkout-product > div > span,
-.morrow-ui .checkout-section-head > span,
-.morrow-ui .checkout-submit-row > p,
-.morrow-ui .order-access-note,
-.morrow-ui .order-access-note span,
-.morrow-ui .order-access-note p,
-.morrow-ui .order-access-submit > p,
-.morrow-ui .claim-orders-actions > p {
+.fewori-ui .checkout-nav,
+.fewori-ui .checkout-nav-right,
+.fewori-ui .checkout-nav a,
+.fewori-ui .checkout-policy-note,
+.fewori-ui .checkout-totals > div,
+.fewori-ui .checkout-product > div > span,
+.fewori-ui .checkout-section-head > span,
+.fewori-ui .checkout-submit-row > p,
+.fewori-ui .order-access-note,
+.fewori-ui .order-access-note span,
+.fewori-ui .order-access-note p,
+.fewori-ui .order-access-submit > p,
+.fewori-ui .claim-orders-actions > p {
   color: var(--text-secondary) !important;
   font-size: var(--font-size-tiny) !important;
   line-height: var(--line-height-tiny) !important;
 }
-.morrow-ui .checkout-heading h1,
-.morrow-ui .checkout-section-head h2,
-.morrow-ui .checkout-product strong,
-.morrow-ui .order-success h1 {
+.fewori-ui .checkout-heading h1,
+.fewori-ui .checkout-section-head h2,
+.fewori-ui .checkout-product strong,
+.fewori-ui .order-success h1 {
   color: var(--text-title) !important;
 }
-.morrow-ui .checkout-section.mui-panel,
-.morrow-ui .order-access-card.mui-panel {
+.fewori-ui .checkout-section.mui-panel,
+.fewori-ui .order-access-card.mui-panel {
   padding: 16px;
   margin-bottom: 16px;
 }
-.morrow-ui .checkout-section .mui-panel__head {
+.fewori-ui .checkout-section .mui-panel__head {
   margin-bottom: 12px;
 }
-.morrow-ui .stripe-help-card {
+.fewori-ui .stripe-help-card {
   background: var(--bg-surface) !important;
   color: var(--text-default) !important;
   border: 1px solid var(--border-default) !important;
 }
-.morrow-ui .stripe-help-card h2,
-.morrow-ui .stripe-help-card strong {
+.fewori-ui .stripe-help-card h2,
+.fewori-ui .stripe-help-card strong {
   color: var(--text-title) !important;
 }
-.morrow-ui .stripe-help-card,
-.morrow-ui .stripe-help-card li,
-.morrow-ui .stripe-help-note,
-.morrow-ui .payment-gate-card span,
-.morrow-ui .payment-gate-card small,
-.morrow-ui .ops-info-list span {
+.fewori-ui .stripe-help-card,
+.fewori-ui .stripe-help-card li,
+.fewori-ui .stripe-help-note,
+.fewori-ui .payment-gate-card span,
+.fewori-ui .payment-gate-card small,
+.fewori-ui .ops-info-list span {
   font-size: var(--font-size-tiny) !important;
   color: var(--text-secondary) !important;
 }
-.morrow-ui .payment-gate-card,
-.morrow-ui a.payment-gate-card {
+.fewori-ui .payment-gate-card,
+.fewori-ui a.payment-gate-card {
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-default) !important;
   border-radius: var(--radius-panel) !important;
   color: var(--text-default) !important;
 }
-.morrow-ui .payment-gate-card strong {
+.fewori-ui .payment-gate-card strong {
   color: var(--text-title) !important;
   font-size: var(--font-size-body) !important;
 }
-.morrow-ui .stripe-connect-hero {
+.fewori-ui .stripe-connect-hero {
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-default) !important;
   color: var(--text-default) !important;
 }
-.morrow-ui .product-form .mui-field > span,
-.morrow-ui .product-review-form .mui-field > span,
-.morrow-ui .form-topbar .breadcrumbs,
-.morrow-ui .mui-breadcrumbs {
+.fewori-ui .product-form .mui-field > span,
+.fewori-ui .product-review-form .mui-field > span,
+.fewori-ui .form-topbar .breadcrumbs,
+.fewori-ui .mui-breadcrumbs {
   font-size: var(--font-size-tiny) !important;
   color: var(--text-secondary) !important;
 }
-.morrow-ui .product-review-actions .mui-btn {
+.fewori-ui .product-review-actions .mui-btn {
   border-radius: var(--radius-pill) !important;
 }
-.morrow-ui .auth-feature-list {
+.fewori-ui .auth-feature-list {
   font-size: var(--font-size-tiny) !important;
 }
 
 
 /* layout-fix round2-complete */
-.morrow-ui .mui-public-page {
+.fewori-ui .mui-public-page {
   min-height: 100vh;
   background: var(--bg-page);
   color: var(--text-default);
 }
-.morrow-ui .mui-public-top__actions {
+.fewori-ui .mui-public-top__actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.morrow-ui .mui-public-product {
+.fewori-ui .mui-public-product {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 32px;
@@ -2166,13 +2166,13 @@
   margin: 0 auto;
 }
 @media (max-width: 900px) {
-  .morrow-ui .mui-public-product {
+  .fewori-ui .mui-public-product {
     grid-template-columns: 1fr;
     padding: 16px;
   }
 }
-.morrow-ui .mui-public-product__media img,
-.morrow-ui .mui-public-product__placeholder {
+.fewori-ui .mui-public-product__media img,
+.fewori-ui .mui-public-product__placeholder {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
@@ -2180,51 +2180,51 @@
   background: var(--bg-subtle, var(--bg-surface));
   border: 1px solid var(--border-default);
 }
-.morrow-ui .mui-public-product__placeholder {
+.fewori-ui .mui-public-product__placeholder {
   display: grid;
   place-items: center;
   font-size: 64px;
   color: var(--text-tertiary);
 }
-.morrow-ui .mui-public-product__title {
+.fewori-ui .mui-public-product__title {
   margin: 0 0 8px;
   color: var(--text-title);
   font-size: clamp(28px, 4vw, 40px);
   line-height: 1.15;
   font-weight: var(--font-weight-title, 600);
 }
-.morrow-ui .mui-public-product__price {
+.fewori-ui .mui-public-product__price {
   display: flex;
   align-items: baseline;
   gap: 12px;
   margin: 16px 0 8px;
 }
-.morrow-ui .mui-public-product__price strong {
+.fewori-ui .mui-public-product__price strong {
   color: var(--text-title);
   font-size: clamp(28px, 3vw, 36px);
   font-variant-numeric: tabular-nums;
 }
-.morrow-ui .mui-public-product__facts {
+.fewori-ui .mui-public-product__facts {
   margin: 20px 0;
 }
-.morrow-ui .mui-public-product__copy {
+.fewori-ui .mui-public-product__copy {
   display: flex;
   flex-direction: column;
   gap: 12px;
   align-items: flex-start;
 }
-.morrow-ui .mui-order-page {
+.fewori-ui .mui-order-page {
   max-width: 720px;
   margin: 0 auto;
   padding: 0 16px 48px;
 }
-.morrow-ui .mui-order-line {
+.fewori-ui .mui-order-line {
   display: grid;
   grid-template-columns: 64px 1fr auto;
   gap: 12px;
   align-items: center;
 }
-.morrow-ui .mui-order-line__thumb {
+.fewori-ui .mui-order-line__thumb {
   width: 64px;
   height: 64px;
   object-fit: cover;
@@ -2232,36 +2232,36 @@
   border: 1px solid var(--border-default);
   background: var(--bg-subtle, var(--bg-surface));
 }
-.morrow-ui .mui-order-line__thumb--empty {
+.fewori-ui .mui-order-line__thumb--empty {
   display: grid;
   place-items: center;
   color: var(--text-tertiary);
 }
-.morrow-ui .mui-order-totals,
-.morrow-ui .mui-order-info {
+.fewori-ui .mui-order-totals,
+.fewori-ui .mui-order-info {
   display: grid;
   gap: 8px;
 }
-.morrow-ui .mui-order-totals > div,
-.morrow-ui .mui-order-info {
+.fewori-ui .mui-order-totals > div,
+.fewori-ui .mui-order-info {
   display: flex;
   justify-content: space-between;
   gap: 12px;
 }
-.morrow-ui .mui-order-info {
+.fewori-ui .mui-order-info {
   display: grid;
   grid-template-columns: 1fr 1fr;
   justify-content: stretch;
 }
 @media (max-width: 640px) {
-  .morrow-ui .mui-order-info { grid-template-columns: 1fr; }
+  .fewori-ui .mui-order-info { grid-template-columns: 1fr; }
 }
 
 /* Buyer order status page — Shopify OSP skeleton (status card + summary) */
-.morrow-ui .mui-order-page {
+.fewori-ui .mui-order-page {
   max-width: 1040px;
 }
-.morrow-ui .mui-order-header {
+.fewori-ui .mui-order-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -2269,13 +2269,13 @@
   flex-wrap: wrap;
   margin-bottom: 20px;
 }
-.morrow-ui .mui-order-header__meta {
+.fewori-ui .mui-order-header__meta {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
-.morrow-ui .mui-order-header__title {
+.fewori-ui .mui-order-header__title {
   margin: 0;
   font-size: clamp(1.25rem, 2.2vw, 1.6rem);
   font-weight: 650;
@@ -2285,16 +2285,16 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.morrow-ui .mui-order-header__date {
+.fewori-ui .mui-order-header__date {
   margin: 0;
 }
-.morrow-ui .mui-order-header__actions {
+.fewori-ui .mui-order-header__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
-.morrow-ui .mui-order-test-tag {
+.fewori-ui .mui-order-test-tag {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
@@ -2306,100 +2306,100 @@
   line-height: 1.4;
   font-weight: 500;
 }
-.morrow-ui .mui-order-status-card__head {
+.fewori-ui .mui-order-status-card__head {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.morrow-ui .mui-order-status-card__title {
+.fewori-ui .mui-order-status-card__title {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
-.morrow-ui .mui-order-status-card__desc {
+.fewori-ui .mui-order-status-card__desc {
   margin: 0;
   color: var(--text-secondary);
 }
-.morrow-ui .mui-order-status-card__tracking {
+.fewori-ui .mui-order-status-card__tracking {
   margin-top: 4px;
   padding-top: 12px;
   border-top: 1px solid var(--border-default);
 }
-.morrow-ui .mui-order-details {
+.fewori-ui .mui-order-details {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px 24px;
 }
 @media (max-width: 640px) {
-  .morrow-ui .mui-order-details {
+  .fewori-ui .mui-order-details {
     grid-template-columns: 1fr;
   }
 }
-.morrow-ui .mui-order-secondary-note {
+.fewori-ui .mui-order-secondary-note {
   margin: 0;
   color: var(--text-tertiary);
 }
-.morrow-ui .mui-order-payment {
+.fewori-ui .mui-order-payment {
   margin-top: 16px;
 }
-.morrow-ui .mui-order-payment .mui-panel__head {
+.fewori-ui .mui-order-payment .mui-panel__head {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.morrow-ui .mui-order-payment__body {
+.fewori-ui .mui-order-payment__body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
 }
-.morrow-ui .mui-order-payment__actions {
+.fewori-ui .mui-order-payment__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
-.morrow-ui .mui-order-layout {
+.fewori-ui .mui-order-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.9fr);
   gap: 20px;
   align-items: start;
 }
-.morrow-ui .mui-order-layout__main,
-.morrow-ui .mui-order-layout__aside {
+.fewori-ui .mui-order-layout__main,
+.fewori-ui .mui-order-layout__aside {
   min-width: 0;
 }
-.morrow-ui .mui-order-tracking-row {
+.fewori-ui .mui-order-tracking-row {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
-.morrow-ui .mui-order-secondary,
-.morrow-ui .mui-order-admin {
+.fewori-ui .mui-order-secondary,
+.fewori-ui .mui-order-admin {
   opacity: 0.96;
 }
-.morrow-ui .mui-order-admin {
+.fewori-ui .mui-order-admin {
   border-style: dashed;
 }
-.morrow-ui .mui-order-shell {
+.fewori-ui .mui-order-shell {
   display: contents;
 }
-.morrow-ui .mui-order-return-page {
+.fewori-ui .mui-order-return-page {
   max-width: 960px;
 }
-.morrow-ui .mui-order-return-layout {
+.fewori-ui .mui-order-return-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.9fr);
   gap: 20px;
   align-items: start;
 }
-.morrow-ui .mui-order-return-layout__main,
-.morrow-ui .mui-order-return-layout__aside {
+.fewori-ui .mui-order-return-layout__main,
+.fewori-ui .mui-order-return-layout__aside {
   min-width: 0;
 }
-.morrow-ui .mui-order-return-form__actions {
+.fewori-ui .mui-order-return-form__actions {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -2408,35 +2408,35 @@
 }
 @media (max-width: 860px) {
   /* Mobile follows confirmed-community: summary, order no./date, actions, status, details */
-  .morrow-ui .mui-order-shell {
+  .fewori-ui .mui-order-shell {
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
-  .morrow-ui .mui-order-shell > * {
+  .fewori-ui .mui-order-shell > * {
     margin-top: 0;
     margin-bottom: 0;
   }
-  .morrow-ui .mui-order-layout,
-  .morrow-ui .mui-order-layout__main {
+  .fewori-ui .mui-order-layout,
+  .fewori-ui .mui-order-layout__main {
     display: contents;
   }
-  .morrow-ui .mui-order-layout__aside {
+  .fewori-ui .mui-order-layout__aside {
     order: -2;
   }
-  .morrow-ui .mui-order-header {
+  .fewori-ui .mui-order-header {
     order: -1;
     flex-direction: column;
     align-items: stretch;
   }
-  .morrow-ui .mui-order-return-layout {
+  .fewori-ui .mui-order-return-layout {
     grid-template-columns: 1fr;
   }
 }
 
-/* G6/G7 floor: kill warm olive leftovers inside MorrowUi */
-.morrow-ui,
-.morrow-ui * {
+/* G6/G7 floor: kill warm olive leftovers inside FeworiUi */
+.fewori-ui,
+.fewori-ui * {
   --ink: var(--text-default);
   --muted: var(--text-secondary);
   --soft: var(--text-tertiary);
@@ -2449,156 +2449,156 @@
   --accent-light: var(--bg-selected);
   --warm: var(--text-secondary);
 }
-.morrow-ui .field > span,
-.morrow-ui .auth-feature-list,
-.morrow-ui .auth-feature-list span,
-.morrow-ui .auth-subtitle,
-.morrow-ui .auth-brand-copy > p,
-.morrow-ui .demo-account,
-.morrow-ui .demo-account code,
-.morrow-ui .page-subtitle,
-.morrow-ui .footer,
-.morrow-ui .sidebar-note,
-.morrow-ui .side-link,
-.morrow-ui .side-link small,
-.morrow-ui .side-link b {
+.fewori-ui .field > span,
+.fewori-ui .auth-feature-list,
+.fewori-ui .auth-feature-list span,
+.fewori-ui .auth-subtitle,
+.fewori-ui .auth-brand-copy > p,
+.fewori-ui .demo-account,
+.fewori-ui .demo-account code,
+.fewori-ui .page-subtitle,
+.fewori-ui .footer,
+.fewori-ui .sidebar-note,
+.fewori-ui .side-link,
+.fewori-ui .side-link small,
+.fewori-ui .side-link b {
   font-size: max(12px, var(--font-size-tiny)) !important;
   color: var(--text-secondary) !important;
 }
-.morrow-ui .auth-brand-panel,
-.morrow-ui .auth-form-panel,
-.morrow-ui .auth-page {
+.fewori-ui .auth-brand-panel,
+.fewori-ui .auth-form-panel,
+.fewori-ui .auth-page {
   background: var(--bg-page) !important;
   color: var(--text-default) !important;
 }
-.morrow-ui .product-editor-layout,
-.morrow-ui .product-preview-panel,
-.morrow-ui .product-editor-form-panel {
+.fewori-ui .product-editor-layout,
+.fewori-ui .product-preview-panel,
+.fewori-ui .product-editor-form-panel {
   background: var(--bg-surface) !important;
   color: var(--text-default) !important;
   border-color: var(--border-default) !important;
 }
-.morrow-ui .product-preview-scroll {
+.fewori-ui .product-preview-scroll {
   max-height: min(70vh, 720px);
   overflow: auto;
 }
-.morrow-ui .preview-public-footer {
+.fewori-ui .preview-public-footer {
   display: none !important;
 }
 
 
 /* spacing-spec S8–S19 helpers */
-.morrow-ui .field-grid,
-.morrow-ui .mui-field-grid {
+.fewori-ui .field-grid,
+.fewori-ui .mui-field-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--space-16);
 }
-.morrow-ui .field-grid > .mui-field,
-.morrow-ui .mui-field-grid > .mui-field {
+.fewori-ui .field-grid > .mui-field,
+.fewori-ui .mui-field-grid > .mui-field {
   margin-bottom: 0;
 }
-.morrow-ui .date-input-shell {
+.fewori-ui .date-input-shell {
   display: block;
   width: 100%;
   min-width: 240px;
   box-sizing: border-box;
 }
-.morrow-ui .date-input-shell input {
+.fewori-ui .date-input-shell input {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
-.morrow-ui .input-with-prefix,
-.morrow-ui .input-with-suffix {
+.fewori-ui .input-with-prefix,
+.fewori-ui .input-with-suffix {
   width: 100%;
   min-width: 240px;
   box-sizing: border-box;
 }
-.morrow-ui .input-with-prefix .mui-input,
-.morrow-ui .input-with-suffix .mui-input {
+.fewori-ui .input-with-prefix .mui-input,
+.fewori-ui .input-with-suffix .mui-input {
   min-width: 0;
   border: 0 !important;
   box-shadow: none !important;
   background: transparent;
   border-radius: 0;
 }
-.morrow-ui .input-with-prefix .mui-input:focus,
-.morrow-ui .input-with-prefix .mui-input:focus-visible,
-.morrow-ui .input-with-suffix .mui-input:focus,
-.morrow-ui .input-with-suffix .mui-input:focus-visible {
+.fewori-ui .input-with-prefix .mui-input:focus,
+.fewori-ui .input-with-prefix .mui-input:focus-visible,
+.fewori-ui .input-with-suffix .mui-input:focus,
+.fewori-ui .input-with-suffix .mui-input:focus-visible {
   border: 0 !important;
   box-shadow: none !important;
   outline: none;
 }
-.morrow-ui .notification-filter {
+.fewori-ui .notification-filter {
   width: auto;
   min-width: 240px;
   max-width: 320px;
 }
-.morrow-ui .stripe-settings-grid {
+.fewori-ui .stripe-settings-grid {
   gap: var(--space-24);
 }
-.morrow-ui .mui-panel__body .ops-info-list,
-.morrow-ui .mui-panel__body .kyc-ops-info-list,
-.morrow-ui .mui-panel__body .kyc-admin-people,
-.morrow-ui .mui-panel__body .kyc-admin-documents,
-.morrow-ui .mui-panel__body .kyc-review-notes,
-.morrow-ui .mui-panel__body .kyc-submission-list,
-.morrow-ui .mui-panel__body .ops-action-form,
-.morrow-ui .mui-panel__body .moderation-product-summary {
+.fewori-ui .mui-panel__body .ops-info-list,
+.fewori-ui .mui-panel__body .kyc-ops-info-list,
+.fewori-ui .mui-panel__body .kyc-admin-people,
+.fewori-ui .mui-panel__body .kyc-admin-documents,
+.fewori-ui .mui-panel__body .kyc-review-notes,
+.fewori-ui .mui-panel__body .kyc-submission-list,
+.fewori-ui .mui-panel__body .ops-action-form,
+.fewori-ui .mui-panel__body .moderation-product-summary {
   padding-left: 0;
   padding-right: 0;
 }
-.morrow-ui .mui-panel__body .ops-info-list,
-.morrow-ui .mui-panel__body .kyc-ops-info-list {
+.fewori-ui .mui-panel__body .ops-info-list,
+.fewori-ui .mui-panel__body .kyc-ops-info-list {
   padding-top: 0;
   padding-bottom: 0;
 }
-.morrow-ui .mui-panel__body .kyc-admin-people,
-.morrow-ui .mui-panel__body .kyc-admin-documents,
-.morrow-ui .mui-panel__body .kyc-review-notes,
-.morrow-ui .mui-panel__body .moderation-product-summary,
-.morrow-ui .mui-panel__body .ops-action-form {
+.fewori-ui .mui-panel__body .kyc-admin-people,
+.fewori-ui .mui-panel__body .kyc-admin-documents,
+.fewori-ui .mui-panel__body .kyc-review-notes,
+.fewori-ui .mui-panel__body .moderation-product-summary,
+.fewori-ui .mui-panel__body .ops-action-form {
   padding-top: 0;
   padding-bottom: 0;
 }
-.morrow-ui .mui-panel__body .kyc-submission-list article {
+.fewori-ui .mui-panel__body .kyc-submission-list article {
   padding-left: 0;
   padding-right: 0;
 }
 @media (max-width: 800px) {
-  .morrow-ui .date-input-shell,
-  .morrow-ui .input-with-prefix,
-  .morrow-ui .input-with-suffix,
-  .morrow-ui .notification-filter {
+  .fewori-ui .date-input-shell,
+  .fewori-ui .input-with-prefix,
+  .fewori-ui .input-with-suffix,
+  .fewori-ui .notification-filter {
     min-width: 0;
     width: 100%;
     max-width: none;
   }
-  .morrow-ui .field-grid,
-  .morrow-ui .mui-field-grid {
+  .fewori-ui .field-grid,
+  .fewori-ui .mui-field-grid {
     grid-template-columns: 1fr;
   }
 }
 
 /* spacing-spec S18: .field margin shorthand resets margin-top */
-.morrow-ui label.field.kyc-full-field {
+.fewori-ui label.field.kyc-full-field {
   margin-top: var(--space-16);
 }
 
 
 /* round2 acceptance overrides */
-.morrow-ui .kyc-info-grid span,
-.morrow-ui .kyc-review-notes span {
+.fewori-ui .kyc-info-grid span,
+.fewori-ui .kyc-review-notes span {
   color: var(--text-secondary) !important;
 }
-.morrow-ui .kyc-info-grid > div,
-.morrow-ui .ops-info-list > div,
-.morrow-ui .kyc-ops-info-list > div {
+.fewori-ui .kyc-info-grid > div,
+.fewori-ui .ops-info-list > div,
+.fewori-ui .kyc-ops-info-list > div {
   border-bottom-color: var(--border-default) !important;
 }
-.morrow-ui .kyc-document-icon {
+.fewori-ui .kyc-document-icon {
   background: transparent !important;
   color: inherit !important;
   width: auto !important;
@@ -2606,95 +2606,95 @@
   padding: 0 !important;
   border-radius: 0 !important;
 }
-.morrow-ui .kyc-admin-document .kyc-document-icon,
-.morrow-ui .kyc-document-row .kyc-document-icon {
+.fewori-ui .kyc-admin-document .kyc-document-icon,
+.fewori-ui .kyc-document-row .kyc-document-icon {
   width: auto !important;
   height: auto !important;
 }
-.morrow-ui .kyc-admin-document-main > div {
+.fewori-ui .kyc-admin-document-main > div {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
-.morrow-ui .kyc-admin-document-main > div .kyc-document-status {
+.fewori-ui .kyc-admin-document-main > div .kyc-document-status {
   display: inline-flex;
 }
-.morrow-ui .kyc-compliance-note,
-.morrow-ui .kyc-compliance-note.mui-panel,
-.morrow-ui .mui-kyc-records .kyc-compliance-note,
-.morrow-ui .mui-kyc-records--drawer .kyc-compliance-note {
+.fewori-ui .kyc-compliance-note,
+.fewori-ui .kyc-compliance-note.mui-panel,
+.fewori-ui .mui-kyc-records .kyc-compliance-note,
+.fewori-ui .mui-kyc-records--drawer .kyc-compliance-note {
   /* Round4 #4 / Round2 #16: remove the right-edge vertical separator line */
   border-right: none !important;
   box-shadow: none !important;
 }
-.morrow-ui .kyc-compliance-note.mui-panel,
-.morrow-ui .mui-kyc-records--drawer .kyc-compliance-note.mui-panel {
+.fewori-ui .kyc-compliance-note.mui-panel,
+.fewori-ui .mui-kyc-records--drawer .kyc-compliance-note.mui-panel {
   border-right-color: transparent !important;
 }
-.morrow-ui .kyc-event-list article > i {
+.fewori-ui .kyc-event-list article > i {
   background: var(--text-tertiary, #8b8d9a) !important;
 }
-.morrow-ui .kyc-event-list article > i.approved,
-.morrow-ui .kyc-event-list article > i.restored {
+.fewori-ui .kyc-event-list article > i.approved,
+.fewori-ui .kyc-event-list article > i.restored {
   background: var(--success-icon, #16a34a) !important;
 }
-.morrow-ui .kyc-event-list article > i.rejected,
-.morrow-ui .kyc-event-list article > i.suspended,
-.morrow-ui .kyc-event-list article > i.info_requested {
+.fewori-ui .kyc-event-list article > i.rejected,
+.fewori-ui .kyc-event-list article > i.suspended,
+.fewori-ui .kyc-event-list article > i.info_requested {
   background: var(--warning-icon, #d97706) !important;
 }
-.morrow-ui .kyc-event-list small {
+.fewori-ui .kyc-event-list small {
   color: var(--text-secondary) !important;
 }
-.morrow-ui .kyc-compliance-note strong,
-.morrow-ui .kyc-compliance-note .mui-tiny + strong {
+.fewori-ui .kyc-compliance-note strong,
+.fewori-ui .kyc-compliance-note .mui-tiny + strong {
   color: var(--text-default) !important;
 }
-.morrow-ui .platform-finance {
+.fewori-ui .platform-finance {
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-default) !important;
   color: var(--text-default) !important;
   border-radius: var(--radius-card) !important;
 }
-.morrow-ui .platform-finance h2 {
+.fewori-ui .platform-finance h2 {
   color: var(--text-title) !important;
 }
-.morrow-ui .platform-description,
-.morrow-ui .platform-finance p,
-.morrow-ui .platform-finance small {
+.fewori-ui .platform-description,
+.fewori-ui .platform-finance p,
+.fewori-ui .platform-finance small {
   color: var(--text-secondary) !important;
 }
-.morrow-ui .kyc-submit-summary {
+.fewori-ui .kyc-submit-summary {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
   gap: var(--space-12) !important;
 }
-.morrow-ui .kyc-submit-summary > div {
+.fewori-ui .kyc-submit-summary > div {
   background: var(--bg-input) !important;
   border: 1px solid var(--border-default) !important;
   border-radius: var(--radius-control) !important;
   padding: var(--space-12) !important;
 }
-.morrow-ui .kyc-submit-summary span {
+.fewori-ui .kyc-submit-summary span {
   color: var(--text-secondary) !important;
 }
-.morrow-ui .kyc-submit-summary strong {
+.fewori-ui .kyc-submit-summary strong {
   color: var(--text-default) !important;
 }
-.morrow-ui .stripe-config-warning {
+.fewori-ui .stripe-config-warning {
   font-size: var(--font-size-tiny) !important;
   line-height: var(--line-height-tiny) !important;
 }
-.morrow-ui .moderation-header-actions {
+.fewori-ui .moderation-header-actions {
   flex-direction: row !important;
   align-items: center !important;
   gap: var(--space-8) !important;
 }
-.morrow-ui .moderation-header-actions-label {
+.fewori-ui .moderation-header-actions-label {
   display: none !important;
 }
-.morrow-ui .kyc-business-actions {
+.fewori-ui .kyc-business-actions {
   display: flex !important;
   flex-wrap: wrap;
   align-items: center;
@@ -2703,84 +2703,84 @@
   margin-top: var(--space-24);
   padding: 0 !important;
 }
-.morrow-ui .kyc-business-actions .mui-autosave-hint {
+.fewori-ui .kyc-business-actions .mui-autosave-hint {
   color: var(--text-secondary);
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
 }
-.morrow-ui .kyc-approved-layout {
+.fewori-ui .kyc-approved-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.7fr);
   gap: var(--space-24);
   align-items: start;
 }
 @media (max-width: 900px) {
-  .morrow-ui .kyc-approved-layout {
+  .fewori-ui .kyc-approved-layout {
     grid-template-columns: 1fr;
   }
 }
-.morrow-ui .kyc-approved-layout .mui-kyc-records {
+.fewori-ui .kyc-approved-layout .mui-kyc-records {
   grid-template-columns: 1fr !important;
 }
-.morrow-ui .kyc-approved-flat .kyc-wizard__steps {
+.fewori-ui .kyc-approved-flat .kyc-wizard__steps {
   display: none !important;
 }
-.morrow-ui .kyc-approved-flat .kyc-tab-pane[data-kyc-pane="submit"],
-.morrow-ui .kyc-approved-flat .kyc-business-actions {
+.fewori-ui .kyc-approved-flat .kyc-tab-pane[data-kyc-pane="submit"],
+.fewori-ui .kyc-approved-flat .kyc-business-actions {
   display: none !important;
 }
-.morrow-ui .kyc-approved-flat .kyc-wizard .kyc-tab-pane[data-kyc-pane="business"],
-.morrow-ui .kyc-approved-flat .kyc-wizard .kyc-tab-pane[data-kyc-pane="contact"],
-.morrow-ui .kyc-approved-flat .kyc-wizard .kyc-tab-pane[data-kyc-pane="documents"] {
+.fewori-ui .kyc-approved-flat .kyc-wizard .kyc-tab-pane[data-kyc-pane="business"],
+.fewori-ui .kyc-approved-flat .kyc-wizard .kyc-tab-pane[data-kyc-pane="contact"],
+.fewori-ui .kyc-approved-flat .kyc-wizard .kyc-tab-pane[data-kyc-pane="documents"] {
   display: block !important;
 }
 
 
-.morrow-ui .moderation-quick-actions {
+.fewori-ui .moderation-quick-actions {
   width: auto !important;
   display: inline-flex !important;
   grid-template-columns: none !important;
   flex-wrap: wrap;
   gap: var(--space-8) !important;
 }
-.morrow-ui .moderation-quick-actions .mui-btn {
+.fewori-ui .moderation-quick-actions .mui-btn {
   min-height: 36px;
 }
 
 /* Round3: KYC wizard forms are two columns (not auto-fit 4–5 across). */
-.morrow-ui .kyc-wizard .field-grid,
-.morrow-ui .kyc-wizard .mui-field-grid {
+.fewori-ui .kyc-wizard .field-grid,
+.fewori-ui .kyc-wizard .mui-field-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.morrow-ui .kyc-wizard .kyc-full-field {
+.fewori-ui .kyc-wizard .kyc-full-field {
   grid-column: 1 / -1;
 }
 @media (max-width: 720px) {
-  .morrow-ui .kyc-wizard .field-grid,
-  .morrow-ui .kyc-wizard .mui-field-grid {
+  .fewori-ui .kyc-wizard .field-grid,
+  .fewori-ui .kyc-wizard .mui-field-grid {
     grid-template-columns: 1fr;
   }
 }
 
 /* Round3 #8: submit readiness sits in panel body; keep side padding consistent. */
-.morrow-ui .kyc-wizard .kyc-submit-card .mui-panel__body .kyc-readiness {
+.fewori-ui .kyc-wizard .kyc-submit-card .mui-panel__body .kyc-readiness {
   margin: 0;
 }
-.morrow-ui .kyc-wizard .kyc-submit-card .mui-panel__body .kyc-missing-list {
+.fewori-ui .kyc-wizard .kyc-submit-card .mui-panel__body .kyc-missing-list {
   margin-top: var(--space-12);
 }
-.morrow-ui .mui-upload-submit-fallback { display: none !important; }
+.fewori-ui .mui-upload-submit-fallback { display: none !important; }
 
 
 /* Merchant Stripe progress guide (sandbox settings) */
-.morrow-ui .stripe-progress {
+.fewori-ui .stripe-progress {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: var(--space-12);
 }
-.morrow-ui .stripe-progress__item {
+.fewori-ui .stripe-progress__item {
   display: flex;
   gap: var(--space-12);
   align-items: flex-start;
@@ -2789,18 +2789,18 @@
   border-radius: var(--radius-md, 12px);
   background: var(--surface-raised, #fff);
 }
-.morrow-ui .stripe-progress__item--current {
+.fewori-ui .stripe-progress__item--current {
   border-color: var(--primary);
   background: var(--primary-soft, color-mix(in srgb, var(--primary) 8%, white));
 }
-.morrow-ui .stripe-progress__item--complete {
+.fewori-ui .stripe-progress__item--complete {
   border-color: var(--success-border, var(--border-default));
 }
-.morrow-ui .stripe-progress__item--failed {
+.fewori-ui .stripe-progress__item--failed {
   border-color: var(--error-border, #e8b4b4);
   background: var(--error-bg, #fff5f5);
 }
-.morrow-ui .stripe-progress__index {
+.fewori-ui .stripe-progress__index {
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
@@ -2813,82 +2813,82 @@
   background: var(--surface-muted, #f3f4f2);
   color: var(--text-secondary);
 }
-.morrow-ui .stripe-progress__item--active .stripe-progress__index,
-.morrow-ui .stripe-progress__item--current .stripe-progress__index {
+.fewori-ui .stripe-progress__item--active .stripe-progress__index,
+.fewori-ui .stripe-progress__item--current .stripe-progress__index {
   background: var(--primary);
   color: var(--on-primary);
 }
-.morrow-ui .stripe-progress__item--complete .stripe-progress__index {
+.fewori-ui .stripe-progress__item--complete .stripe-progress__index {
   background: var(--success, #5c7555);
   color: #fff;
 }
-.morrow-ui .stripe-progress__item--failed .stripe-progress__index {
+.fewori-ui .stripe-progress__item--failed .stripe-progress__index {
   background: var(--error, #9d2625);
   color: #fff;
 }
-.morrow-ui .stripe-progress__copy {
+.fewori-ui .stripe-progress__copy {
   min-width: 0;
   flex: 1;
 }
-.morrow-ui .stripe-progress__title-row {
+.fewori-ui .stripe-progress__title-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin-bottom: 4px;
 }
-.morrow-ui .stripe-progress__label {
+.fewori-ui .stripe-progress__label {
   font-size: var(--font-size-body);
 }
-.morrow-ui .stripe-progress__detail {
+.fewori-ui .stripe-progress__detail {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
   word-break: break-word;
 }
-.morrow-ui .stripe-guide-sentence {
+.fewori-ui .stripe-guide-sentence {
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
 }
-.morrow-ui .stripe-missing-items {
+.fewori-ui .stripe-missing-items {
   padding: var(--space-12);
   border-radius: var(--radius-md, 12px);
   background: var(--surface-muted, #f6f5f2);
 }
-.morrow-ui .stripe-missing-items ul {
+.fewori-ui .stripe-missing-items ul {
   margin: 8px 0 0;
   padding-left: 18px;
 }
-.morrow-ui .stripe-missing-items li {
+.fewori-ui .stripe-missing-items li {
   margin: 4px 0;
 }
-.morrow-ui .stripe-aux-sync {
+.fewori-ui .stripe-aux-sync {
   display: grid;
   gap: 6px;
 }
-.morrow-ui .stripe-settings-grid {
+.fewori-ui .stripe-settings-grid {
   display: block;
 }
 
 /* AI Product Intro & 3 Templates */
-.morrow-ui .mui-intro-layout {
+.fewori-ui .mui-intro-layout {
   max-width: 1120px;
   margin: 0 auto;
   padding: 0 24px 48px;
 }
-.morrow-ui .mui-intro-layout .mui-intro-top-grid {
+.fewori-ui .mui-intro-layout .mui-intro-top-grid {
   padding: 24px 0;
   max-width: none;
 }
-.morrow-ui .mui-intro-body-stack {
+.fewori-ui .mui-intro-body-stack {
   display: flex;
   flex-direction: column;
   gap: 20px;
   margin-top: 8px;
 }
-.morrow-ui .mui-intro-media img,
-.morrow-ui .mui-intro-media .mui-public-product__placeholder {
+.fewori-ui .mui-intro-media img,
+.fewori-ui .mui-intro-media .mui-public-product__placeholder {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
@@ -2897,20 +2897,20 @@
   border: 1px solid var(--border-default);
   display: block;
 }
-.morrow-ui .mui-intro-cta {
+.fewori-ui .mui-intro-cta {
   display: flex;
   flex-direction: column;
   gap: 8px;
   align-items: flex-start;
   width: 100%;
 }
-.morrow-ui .mui-intro-paragraph {
+.fewori-ui .mui-intro-paragraph {
   margin: 0;
   white-space: pre-line;
   line-height: 1.7;
   color: var(--text-default);
 }
-.morrow-ui .mui-intro-highlights-list {
+.fewori-ui .mui-intro-highlights-list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2918,7 +2918,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
-.morrow-ui .mui-intro-highlights-list li {
+.fewori-ui .mui-intro-highlights-list li {
   padding: 14px 16px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
@@ -2927,35 +2927,35 @@
   flex-direction: column;
   gap: 6px;
 }
-.morrow-ui .mui-intro-highlights-list strong {
+.fewori-ui .mui-intro-highlights-list strong {
   color: var(--text-title);
   font-size: 15px;
 }
-.morrow-ui .mui-intro-highlights-list p {
+.fewori-ui .mui-intro-highlights-list p {
   margin: 0;
   color: var(--text-secondary);
   line-height: 1.6;
   font-size: 14px;
 }
-.morrow-ui .mui-intro-detail-list {
+.fewori-ui .mui-intro-detail-list {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
-.morrow-ui .mui-intro-detail-item {
+.fewori-ui .mui-intro-detail-item {
   padding-bottom: 16px;
   border-bottom: 1px solid var(--border-default);
 }
-.morrow-ui .mui-intro-detail-item:last-child {
+.fewori-ui .mui-intro-detail-item:last-child {
   padding-bottom: 0;
   border-bottom: none;
 }
-.morrow-ui .mui-intro-detail-item h3 {
+.fewori-ui .mui-intro-detail-item h3 {
   margin: 0 0 8px;
   font-size: 16px;
   color: var(--text-title);
 }
-.morrow-ui .mui-intro-usecases {
+.fewori-ui .mui-intro-usecases {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2963,7 +2963,7 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-.morrow-ui .mui-intro-usecases li {
+.fewori-ui .mui-intro-usecases li {
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--border-default);
@@ -2973,39 +2973,39 @@
 }
 
 /* Template 2: 图文卖点页 */
-.morrow-ui .mui-intro-layout--visual_highlights {
+.fewori-ui .mui-intro-layout--visual_highlights {
   max-width: 860px;
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding-top: 20px;
 }
-.morrow-ui .mui-intro-vh-hero {
+.fewori-ui .mui-intro-vh-hero {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.morrow-ui .mui-intro-vh-hero__media img,
-.morrow-ui .mui-intro-vh-hero__media .mui-public-product__placeholder {
+.fewori-ui .mui-intro-vh-hero__media img,
+.fewori-ui .mui-intro-vh-hero__media .mui-public-product__placeholder {
   aspect-ratio: 4 / 3;
   max-height: 520px;
 }
-.morrow-ui .mui-intro-vh-hero__buy-body {
+.fewori-ui .mui-intro-vh-hero__buy-body {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-.morrow-ui .mui-intro-vh-hero__price-row {
+.fewori-ui .mui-intro-vh-hero__price-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
 }
-.morrow-ui .mui-intro-vh-hero__price-row .mui-public-product__price {
+.fewori-ui .mui-intro-vh-hero__price-row .mui-public-product__price {
   margin: 0;
 }
-.morrow-ui .mui-intro-vh-quick-facts {
+.fewori-ui .mui-intro-vh-quick-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 20px;
@@ -3014,27 +3014,27 @@
   font-size: 13px;
   color: var(--text-secondary);
 }
-.morrow-ui .mui-intro-vh-quick-facts strong {
+.fewori-ui .mui-intro-vh-quick-facts strong {
   color: var(--text-title);
 }
-.morrow-ui .mui-intro-vh-segments {
+.fewori-ui .mui-intro-vh-segments {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.morrow-ui .mui-intro-vh-segment {
+.fewori-ui .mui-intro-vh-segment {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
   gap: 20px;
   align-items: center;
   padding: 20px;
 }
-.morrow-ui .mui-intro-vh-segment__copy {
+.fewori-ui .mui-intro-vh-segment__copy {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.morrow-ui .mui-intro-vh-index {
+.fewori-ui .mui-intro-vh-index {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3048,18 +3048,18 @@
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
-.morrow-ui .mui-intro-vh-segment__copy h2 {
+.fewori-ui .mui-intro-vh-segment__copy h2 {
   margin: 0;
   font-size: 19px;
   color: var(--text-title);
   line-height: 1.35;
 }
-.morrow-ui .mui-intro-vh-segment__copy p {
+.fewori-ui .mui-intro-vh-segment__copy p {
   margin: 0;
   color: var(--text-secondary);
   line-height: 1.7;
 }
-.morrow-ui .mui-intro-vh-segment__visual img {
+.fewori-ui .mui-intro-vh-segment__visual img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
@@ -3067,14 +3067,14 @@
   border: 1px solid var(--border-default);
   display: block;
 }
-.morrow-ui .mui-intro-vh-details {
+.fewori-ui .mui-intro-vh-details {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
 /* Template 3: 规格详情页 */
-.morrow-ui .mui-intro-quick-specs {
+.fewori-ui .mui-intro-quick-specs {
   margin: 4px 0 0;
   padding: 10px 12px;
   width: 100%;
@@ -3085,118 +3085,118 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
-.morrow-ui .mui-intro-quick-specs dt {
+.fewori-ui .mui-intro-quick-specs dt {
   font-size: 12px;
   color: var(--text-tertiary);
   margin-bottom: 2px;
 }
-.morrow-ui .mui-intro-quick-specs dd {
+.fewori-ui .mui-intro-quick-specs dd {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-title);
 }
-.morrow-ui .mui-intro-highlights-grid {
+.fewori-ui .mui-intro-highlights-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
-.morrow-ui .mui-intro-highlight-card {
+.fewori-ui .mui-intro-highlight-card {
   padding: 14px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border-default);
   background: var(--bg-subtle, var(--bg-page));
 }
-.morrow-ui .mui-intro-highlight-card h3 {
+.fewori-ui .mui-intro-highlight-card h3 {
   margin: 0 0 6px;
   font-size: 15px;
   color: var(--text-title);
 }
-.morrow-ui .mui-intro-highlight-card p {
+.fewori-ui .mui-intro-highlight-card p {
   margin: 0;
   font-size: 14px;
   color: var(--text-secondary);
   line-height: 1.6;
 }
-.morrow-ui .mui-intro-specs-body {
+.fewori-ui .mui-intro-specs-body {
   padding: 0;
 }
-.morrow-ui .mui-intro-specs-table {
+.fewori-ui .mui-intro-specs-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
-.morrow-ui .mui-intro-specs-table th,
-.morrow-ui .mui-intro-specs-table td {
+.fewori-ui .mui-intro-specs-table th,
+.fewori-ui .mui-intro-specs-table td {
   padding: 12px 16px;
   text-align: left;
   border-bottom: 1px solid var(--border-default);
   vertical-align: top;
 }
-.morrow-ui .mui-intro-specs-table tr:last-child th,
-.morrow-ui .mui-intro-specs-table tr:last-child td {
+.fewori-ui .mui-intro-specs-table tr:last-child th,
+.fewori-ui .mui-intro-specs-table tr:last-child td {
   border-bottom: none;
 }
-.morrow-ui .mui-intro-specs-table th {
+.fewori-ui .mui-intro-specs-table th {
   width: 34%;
   color: var(--text-secondary);
   font-weight: 500;
   background: var(--bg-subtle, var(--bg-page));
 }
-.morrow-ui .mui-intro-specs-table td {
+.fewori-ui .mui-intro-specs-table td {
   color: var(--text-title);
 }
 
 /* Compact preview inside merchant editor sidebar */
-.morrow-ui .mui-intro-layout--compact {
+.fewori-ui .mui-intro-layout--compact {
   padding: 0;
   max-width: none;
 }
-.morrow-ui .mui-intro-layout--compact .mui-intro-top-grid {
+.fewori-ui .mui-intro-layout--compact .mui-intro-top-grid {
   grid-template-columns: 1fr;
   gap: 16px;
   padding: 0 0 16px;
 }
-.morrow-ui .mui-intro-layout--compact .mui-intro-highlights-list,
-.morrow-ui .mui-intro-layout--compact .mui-intro-highlights-grid,
-.morrow-ui .mui-intro-layout--compact .mui-intro-vh-segment {
+.fewori-ui .mui-intro-layout--compact .mui-intro-highlights-list,
+.fewori-ui .mui-intro-layout--compact .mui-intro-highlights-grid,
+.fewori-ui .mui-intro-layout--compact .mui-intro-vh-segment {
   grid-template-columns: 1fr;
 }
-.morrow-ui .mui-intro-layout--compact .mui-intro-quick-specs {
+.fewori-ui .mui-intro-layout--compact .mui-intro-quick-specs {
   grid-template-columns: 1fr;
 }
-.morrow-ui .mui-intro-layout--compact .mui-public-product__title {
+.fewori-ui .mui-intro-layout--compact .mui-public-product__title {
   font-size: 22px;
 }
-.morrow-ui .mui-intro-layout--compact .mui-public-product__price strong {
+.fewori-ui .mui-intro-layout--compact .mui-public-product__price strong {
   font-size: 24px;
 }
 
 /* Mobile vertical stacking for all 3 templates */
 @media (max-width: 900px) {
-  .morrow-ui .mui-intro-layout {
+  .fewori-ui .mui-intro-layout {
     padding: 0 16px 36px;
   }
-  .morrow-ui .mui-intro-layout .mui-intro-top-grid {
+  .fewori-ui .mui-intro-layout .mui-intro-top-grid {
     grid-template-columns: 1fr;
     gap: 20px;
     padding: 16px 0;
   }
-  .morrow-ui .mui-intro-highlights-list,
-  .morrow-ui .mui-intro-highlights-grid,
-  .morrow-ui .mui-intro-vh-segment {
+  .fewori-ui .mui-intro-highlights-list,
+  .fewori-ui .mui-intro-highlights-grid,
+  .fewori-ui .mui-intro-vh-segment {
     grid-template-columns: 1fr;
   }
-  .morrow-ui .mui-intro-quick-specs {
+  .fewori-ui .mui-intro-quick-specs {
     grid-template-columns: 1fr;
   }
-  .morrow-ui .mui-intro-specs-table th {
+  .fewori-ui .mui-intro-specs-table th {
     width: 40%;
   }
 }
 
 /* Merchant AI Intro & Template Studio */
-.morrow-ui .ai-intro-studio {
+.fewori-ui .ai-intro-studio {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-panel);
   padding: 18px;
@@ -3205,34 +3205,34 @@
   flex-direction: column;
   gap: 16px;
 }
-.morrow-ui .ai-intro-studio__head {
+.fewori-ui .ai-intro-studio__head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
   flex-wrap: wrap;
 }
-.morrow-ui .ai-intro-studio__head h3 {
+.fewori-ui .ai-intro-studio__head h3 {
   margin: 0 0 4px;
   font-size: 16px;
   color: var(--text-title);
 }
-.morrow-ui .ai-intro-studio__head p {
+.fewori-ui .ai-intro-studio__head p {
   margin: 0;
   font-size: 13px;
   color: var(--text-secondary);
 }
-.morrow-ui .ai-template-grid {
+.fewori-ui .ai-template-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 @media (max-width: 720px) {
-  .morrow-ui .ai-template-grid {
+  .fewori-ui .ai-template-grid {
     grid-template-columns: 1fr;
   }
 }
-.morrow-ui .ai-template-card {
+.fewori-ui .ai-template-card {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
   padding: 12px;
@@ -3244,30 +3244,30 @@
   gap: 6px;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
-.morrow-ui .ai-template-card:hover {
+.fewori-ui .ai-template-card:hover {
   border-color: var(--border-strong, var(--text-secondary));
 }
-.morrow-ui .ai-template-card.is-selected {
+.fewori-ui .ai-template-card.is-selected {
   border-color: var(--text-title);
   background: var(--bg-surface);
   box-shadow: 0 0 0 1px var(--text-title);
 }
-.morrow-ui .ai-template-card strong {
+.fewori-ui .ai-template-card strong {
   font-size: 14px;
   color: var(--text-title);
 }
-.morrow-ui .ai-template-card span {
+.fewori-ui .ai-template-card span {
   font-size: 12px;
   color: var(--text-secondary);
   line-height: 1.5;
 }
-.morrow-ui .ai-action-row {
+.fewori-ui .ai-action-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
 }
-.morrow-ui .ai-editor-box {
+.fewori-ui .ai-editor-box {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
   padding: 14px;
@@ -3276,7 +3276,7 @@
   flex-direction: column;
   gap: 14px;
 }
-.morrow-ui .ai-editor-banner {
+.fewori-ui .ai-editor-banner {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -3285,7 +3285,7 @@
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-default);
 }
-.morrow-ui .ai-title-suggestion {
+.fewori-ui .ai-title-suggestion {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -3296,22 +3296,22 @@
   border: 1px dashed var(--border-strong, var(--border-default));
   background: var(--bg-surface);
 }
-.morrow-ui .ai-list-group {
+.fewori-ui .ai-list-group {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.morrow-ui .ai-list-group__head {
+.fewori-ui .ai-list-group__head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
 }
-.morrow-ui .ai-list-group__head strong {
+.fewori-ui .ai-list-group__head strong {
   font-size: 14px;
   color: var(--text-title);
 }
-.morrow-ui .ai-list-row {
+.fewori-ui .ai-list-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
@@ -3321,32 +3321,32 @@
   border-radius: var(--radius-control);
   background: var(--bg-surface);
 }
-.morrow-ui .ai-list-row__fields {
+.fewori-ui .ai-list-row__fields {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.morrow-ui .ai-list-row__spec-fields {
+.fewori-ui .ai-list-row__spec-fields {
   display: grid;
   grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
   gap: 8px;
 }
 @media (max-width: 600px) {
-  .morrow-ui .ai-list-row__spec-fields {
+  .fewori-ui .ai-list-row__spec-fields {
     grid-template-columns: 1fr;
   }
 }
-.morrow-ui .ai-image-compare-grid {
+.fewori-ui .ai-image-compare-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 @media (max-width: 640px) {
-  .morrow-ui .ai-image-compare-grid {
+  .fewori-ui .ai-image-compare-grid {
     grid-template-columns: 1fr;
   }
 }
-.morrow-ui .ai-image-choice {
+.fewori-ui .ai-image-choice {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
   padding: 10px;
@@ -3356,19 +3356,19 @@
   gap: 8px;
   cursor: pointer;
 }
-.morrow-ui .ai-image-choice.is-selected {
+.fewori-ui .ai-image-choice.is-selected {
   border-color: var(--text-title);
   box-shadow: 0 0 0 1px var(--text-title);
   background: var(--bg-surface);
 }
-.morrow-ui .ai-image-choice img {
+.fewori-ui .ai-image-choice img {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 6px;
   border: 1px solid var(--border-default);
 }
-.morrow-ui .ai-image-choice__label {
+.fewori-ui .ai-image-choice__label {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3376,18 +3376,18 @@
   font-weight: 600;
   color: var(--text-title);
 }
-.morrow-ui .ops-intro-compare-images {
+.fewori-ui .ops-intro-compare-images {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
 @media (max-width: 640px) {
-  .morrow-ui .ops-intro-compare-images {
+  .fewori-ui .ops-intro-compare-images {
     grid-template-columns: 1fr;
   }
 }
-.morrow-ui .ops-intro-compare-card {
+.fewori-ui .ops-intro-compare-card {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
   padding: 10px;
@@ -3396,7 +3396,7 @@
   flex-direction: column;
   gap: 8px;
 }
-.morrow-ui .ops-intro-compare-card img {
+.fewori-ui .ops-intro-compare-card img {
   width: 100%;
   max-height: 240px;
   object-fit: cover;
@@ -3405,10 +3405,10 @@
 }
 
 /* AI Intro polish */
-.morrow-ui .mui-intro-layout .mui-public-product__facts {
+.fewori-ui .mui-intro-layout .mui-public-product__facts {
   width: 100%;
 }
-.morrow-ui .preview-public-top {
+.fewori-ui .preview-public-top {
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { DataTableRow } from '@/components/morrow-ui'; // 'use client'
+import { DataTableRow } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表
@@ -18,7 +18,7 @@ import { DataTableRow } from '@/components/morrow-ui'; // 'use client'
 
 ## 最小可运行示例
 ```tsx
-import { DataTableRow, TD, TableChevron } from '@/components/morrow-ui';
+import { DataTableRow, TD, TableChevron } from '@/components/fewori-ui';
 
 <DataTableRow href="/merchant/orders/ord_1001">
   <TD>ORD-20261222-01</TD>

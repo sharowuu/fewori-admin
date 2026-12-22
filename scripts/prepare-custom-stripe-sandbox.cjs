@@ -3,7 +3,7 @@ const net = require('node:net');
 const fs = require('node:fs');
 
 const root = path.resolve(__dirname, '..');
-if (process.cwd() !== root) throw new Error('Run from morrow-app');
+if (process.cwd() !== root) throw new Error('Run from fewori-app');
 if (process.argv[2] !== '--confirmed-test-only') {
   console.error('Explicit confirmation is required for the separate fictitious Custom sandbox fixture.');
   process.exit(1);
@@ -23,8 +23,8 @@ async function requireStopped() {
   await requireStopped();
   require('@next/env').loadEnvConfig(root, true, { info() {}, error() {} });
   Object.assign(process.env, {
-    MORROW_STRIPE_SANDBOX: '1', MORROW_STRIPE_SANDBOX_CHECKOUT: '1',
-    MORROW_DB_PATH: path.join(root, 'data/stripe-sandbox.db'), NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3002'
+    FEWORI_STRIPE_SANDBOX: '1', FEWORI_STRIPE_SANDBOX_CHECKOUT: '1',
+    FEWORI_DB_PATH: path.join(root, 'data/stripe-sandbox.db'), NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3002'
   });
   require('./load-local-typescript.cjs')();
   const { getStripe } = require('../lib/stripe.ts');
@@ -41,7 +41,7 @@ async function requireStopped() {
   const old = JSON.stringify(queryOne(db, 'SELECT * FROM merchant_stripe_sandbox_accounts WHERE merchant_id = ?', ['mer_stripe_sandbox']));
   const oldOrders = JSON.stringify(db.exec("SELECT * FROM stripe_sandbox_checkout_orders WHERE product_id = 'stripe_sandbox_usd10'"));
   const now = new Date().toISOString();
-  db.run('INSERT OR IGNORE INTO merchants (id, name, created_at) VALUES (?, ?, ?)', [product.merchantId, 'Morrow Custom 独立测试夹具（非真实商家）', now]);
+  db.run('INSERT OR IGNORE INTO merchants (id, name, created_at) VALUES (?, ?, ?)', [product.merchantId, 'Fewori Custom 独立测试夹具（非真实商家）', now]);
   db.run('CREATE TABLE IF NOT EXISTS stripe_sandbox_custom_preparations (merchant_id TEXT PRIMARY KEY, accepted_at INTEGER NOT NULL, created_at TEXT NOT NULL)');
   db.run('INSERT OR IGNORE INTO stripe_sandbox_custom_preparations (merchant_id, accepted_at, created_at) VALUES (?, ?, ?)', [product.merchantId, Math.floor(Date.now() / 1000), now]);
   initializeSandboxCheckout(db);
@@ -56,14 +56,14 @@ async function requireStopped() {
     let examined = 0;
     for await (const item of stripe.accounts.list({ limit: 100 })) {
       if (++examined > 1000) throw new Error('reconciliation_limit');
-      if (item.metadata?.merchant_id === product.merchantId && item.metadata?.morrow_fixture === SANDBOX_CUSTOM_FIXTURE) matches.push(item);
+      if (item.metadata?.merchant_id === product.merchantId && item.metadata?.fewori_fixture === SANDBOX_CUSTOM_FIXTURE) matches.push(item);
     }
     if (matches.length > 1) throw new Error('duplicate_fixture_requires_review');
     if (matches.length === 1) account = matches[0];
     else {
       const acceptedAt = Number(queryOne(db, 'SELECT accepted_at FROM stripe_sandbox_custom_preparations WHERE merchant_id = ?', [product.merchantId]).accepted_at);
       if (Math.floor(Date.now() / 1000) - acceptedAt > 23 * 60 * 60) throw new Error('old_uncertain_creation_requires_review');
-      account = await stripe.accounts.create(buildCustomSandboxAccount(acceptedAt), { idempotencyKey: `morrow-custom-fixture-${binding.onboardingKey}` });
+      account = await stripe.accounts.create(buildCustomSandboxAccount(acceptedAt), { idempotencyKey: `fewori-custom-fixture-${binding.onboardingKey}` });
     }
     assertSandboxAccountOwnership(account, product.merchantId);
     await saveMerchantStripeAccount(product.merchantId, account);
@@ -72,7 +72,7 @@ async function requireStopped() {
   if (account.settings?.payouts?.schedule?.interval !== 'manual') throw new Error('manual_schedule_not_verified');
   await syncMerchantStripeAccount(account, product.merchantId);
   if (old !== JSON.stringify(queryOne(db, 'SELECT * FROM merchant_stripe_sandbox_accounts WHERE merchant_id = ?', ['mer_stripe_sandbox'])) || oldOrders !== JSON.stringify(db.exec("SELECT * FROM stripe_sandbox_checkout_orders WHERE product_id = 'stripe_sandbox_usd10'"))) throw new Error('original_fixture_changed');
-  fs.chmodSync(process.env.MORROW_DB_PATH, 0o600);
+  fs.chmodSync(process.env.FEWORI_DB_PATH, 0o600);
   console.log(JSON.stringify({
     accountId: account.id, type: account.type, country: account.country,
     chargesEnabled: account.charges_enabled, cardPayments: account.capabilities?.card_payments,

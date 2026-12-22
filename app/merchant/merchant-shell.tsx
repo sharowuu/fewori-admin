@@ -17,9 +17,9 @@ import {
   DropdownMenu,
   MenuDivider,
   MenuItem,
-  MorrowUi,
+  FeworiUi,
   Sidebar
-} from '@/components/morrow-ui';
+} from '@/components/fewori-ui';
 
 export type MerchantNavActive = 'products' | 'orders' | 'finance' | 'notifications' | 'settings';
 
@@ -34,7 +34,7 @@ type MerchantShellProps = {
 };
 
 type MerchantLanguage = 'zh-CN' | 'en';
-const LANGUAGE_STORAGE_KEY = 'morrow_merchant_language';
+const LANGUAGE_STORAGE_KEY = 'fewori_merchant_language';
 
 export function MerchantShell({
   merchantName,
@@ -109,14 +109,14 @@ export function MerchantShell({
   ];
 
   return (
-    <MorrowUi className="mui-app-root" as="div">
+    <FeworiUi className="mui-app-root" as="div">
       <AppShell
         sidebar={
           <Sidebar
             brand={
               <a href="/merchant/products" className="mui-sidebar__brand" style={{ padding: 0 }}>
                 <span aria-hidden="true">M</span>
-                <span>Morrow</span>
+                <span>Fewori</span>
               </a>
             }
             groups={groups}
@@ -165,6 +165,6 @@ export function MerchantShell({
       >
         {children}
       </AppShell>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

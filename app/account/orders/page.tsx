@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Receipt } from 'lucide-react';
 import { AccountShell } from '@/app/account/account-shell';
-import { EmptyState, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { EmptyState, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireBuyer } from '@/lib/buyer-auth';
 import { listOrdersForBuyer } from '@/lib/orders';
 import { getOrderStatusLabel, getOrderStatusTone } from '@/lib/ui-status';

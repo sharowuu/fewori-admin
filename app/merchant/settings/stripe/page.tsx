@@ -1,4 +1,4 @@
-import { Notice, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { Notice, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import Link from 'next/link';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
 import { checkStripeSandboxConnectionAction, refreshStripeSandboxAccountAction, startStripeOnboardingAction } from '@/app/actions/stripe';
@@ -100,7 +100,7 @@ export default async function StripeSettingsPage({
     stripe_connection_failed: '本机服务未能连接 Stripe API。请检查本机网络；浏览器能打开 Stripe 不代表 Node 服务也能连接。',
     onboarding_link_failed: '测试账户已创建，但开户链接暂时无法生成，可以重试继续开户。',
     account_sync_failed: '账户状态同步失败，保留了上次同步结果，请重试。',
-    profile_required: '尚无已审核的美国企业资料，请先完成 Morrow 资质审核。',
+    profile_required: '尚无已审核的美国企业资料，请先完成 Fewori 资质审核。',
     profile_changed: '开户发起后资料版本发生变化，请联系平台核对后再继续。',
     retry_review: '上次开户结果需要人工核对，未重复创建账户。'
   };
@@ -155,7 +155,7 @@ export default async function StripeSettingsPage({
   if (!kycApproved) {
     guide = '请先完成平台支付资质审核；通过后平台会创建 Stripe 测试子账户。';
   } else if (provisionFailed) {
-    guide = '平台自动创建测试子账户未成功。请联系 Morrow 平台管理员核对，无需自行开户或重复提交资料。';
+    guide = '平台自动创建测试子账户未成功。请联系 Fewori 平台管理员核对，无需自行开户或重复提交资料。';
   } else if (!connected) {
     guide = provisioning?.status === 'pending'
       ? '平台支付资质已通过，正在等待平台创建或核对 Stripe 测试子账户。'
@@ -209,7 +209,7 @@ export default async function StripeSettingsPage({
         {configured && !callbackUrl ? <Notice tone="error"><p>{errorMessages.invalid_app_url}</p></Notice> : null}
         {syncFailed ? <Notice tone="error"><p>{errorMessages.account_sync_failed}</p></Notice> : null}
         {searchParams?.error ? <Notice tone="error"><p>{errorMessage}</p></Notice> : null}
-        {searchParams?.return && !syncFailed ? <Notice tone="success"><p>已返回 Morrow，已读取最新沙箱账户状态；返回本身不代表验证完成。</p></Notice> : null}
+        {searchParams?.return && !syncFailed ? <Notice tone="success"><p>已返回 Fewori，已读取最新沙箱账户状态；返回本身不代表验证完成。</p></Notice> : null}
         {searchParams?.connection === 'ok' ? <Notice tone="success"><p>测试密钥已通过 Stripe API 的只读连接检查。这不代表 Connect 已启用或商家开户完成。</p></Notice> : null}
         {searchParams?.synced ? <Notice tone="success"><p>已同步沙箱账户状态。</p></Notice> : null}
         {searchParams?.refresh ? <Notice tone="warning"><p>开户链接已过期，请点击下方按钮继续完成 Stripe 开户。</p></Notice> : null}
@@ -271,7 +271,7 @@ export default async function StripeSettingsPage({
             ) : provisionFailed ? (
               <div className="stripe-config-warning" role="status">
                 <strong>Stripe 自动开户未完成</strong>
-                <span>请联系 Morrow 平台管理员核对。商家无需自行开户，也不要重复提交平台资料。</span>
+                <span>请联系 Fewori 平台管理员核对。商家无需自行开户，也不要重复提交平台资料。</span>
               </div>
             ) : provisionPending ? (
               <div className="stripe-config-warning" role="status">

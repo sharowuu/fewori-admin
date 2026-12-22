@@ -6,10 +6,10 @@ import { getSandboxCheckoutOrder, getSandboxCheckoutOverview, inspectSandboxComm
 import { SANDBOX_CHECKOUT_PATH, SANDBOX_COMMISSION_PATH } from '@/lib/stripe-sandbox-checkout-config';
 import { checkoutErrorMessage } from '../copy';
 import styles from '../checkout.module.css';
-import { MorrowUi } from '@/components/morrow-ui';
+import { FeworiUi } from '@/components/fewori-ui';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Morrow · 沙箱订单状态', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+export const metadata = { title: 'Fewori · 沙箱订单状态', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 
 export default async function SandboxOrderPage({ params, searchParams }: {
   params: { token: string };
@@ -37,10 +37,10 @@ export default async function SandboxOrderPage({ params, searchParams }: {
   const dollars = (cents: number) => `${(cents / 100).toFixed(2)} USD`;
 
   return (
-    <MorrowUi as="div">
+    <FeworiUi as="div">
     <main className={styles.main}>
       <nav className={styles.nav} aria-label="沙箱导航">
-        <Link className={styles.brand} href={SANDBOX_CHECKOUT_PATH}>MORROW</Link>
+        <Link className={styles.brand} href={SANDBOX_CHECKOUT_PATH}>FEWORI</Link>
         <span className={styles.flag}>Stripe 沙箱 · 无真实扣款</span>
       </nav>
       <header className={styles.intro}>
@@ -58,7 +58,7 @@ export default async function SandboxOrderPage({ params, searchParams }: {
           <div><dt>运费</dt><dd>0.00 USD</dd></div>
           <div><dt>订单合计</dt><dd className={styles.total}>10.00 USD</dd></div>
           {order.commission && <>
-            <div><dt>Morrow 应收服务费（2%）</dt><dd>{dollars(order.commission.expectedCents)}</dd></div>
+            <div><dt>Fewori 应收服务费（2%）</dt><dd>{dollars(order.commission.expectedCents)}</dd></div>
             <div><dt>Stripe 手续费承担方</dt><dd>商家</dd></div>
             <div><dt>商家无法追回负余额责任方</dt><dd>Stripe（账户配置已核验）</dd></div>
           </>}
@@ -66,7 +66,7 @@ export default async function SandboxOrderPage({ params, searchParams }: {
         </dl>
         {paid && order.commission && <div role="status" className={`${styles.notice} ${fees?.status === 'mismatch' || order.commission.feeMismatch ? styles.warning : ''}`}>
           {fees?.status === 'matched' ? <>
-            <p>Morrow 费用已核对：平台实收 {dollars(fees.platformFeeCents)}；Stripe 处理费 {dollars(fees.stripeFeeCents)}；商家净额 {dollars(fees.merchantNetCents)}。</p>
+            <p>Fewori 费用已核对：平台实收 {dollars(fees.platformFeeCents)}；Stripe 处理费 {dollars(fees.stripeFeeCents)}；商家净额 {dollars(fees.merchantNetCents)}。</p>
             <p>{fees.platformFundsAvailable ? '应用费已进入平台可用 Stripe 余额。' : '应用费已记入平台 Stripe 待结算余额，尚不可提现。'}</p>
           </> : <p>{order.commission.feeMismatch || fees?.status === 'mismatch' ? '费用核验异常，但买家已付款。请人工核对，不再次付款或补扣。' : '买家已付款；平台实收费用和 Stripe 成本待核对。应收不等于已到账，未获取的费用不记为零。'}</p>}
         </div>}
@@ -86,6 +86,6 @@ export default async function SandboxOrderPage({ params, searchParams }: {
       </section>
       <p className={styles.support}>请勿输入真实银行卡。不进行退款、转账或提现。</p>
     </main>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

@@ -8,7 +8,7 @@ import {
   shipOrderAction,
   updateShippingAction
 } from '@/app/actions/orders';
-import { Notice, ButtonLink, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { Notice, ButtonLink, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireMerchant } from '@/lib/auth';
 import { getOrderById } from '@/lib/orders';
 import { getUnreadNotificationCount } from '@/lib/product-moderation';
@@ -103,7 +103,7 @@ export default async function MerchantOrderDetailPage({
         <section className="mui-panel" style={{ marginBottom: 24 }}>
           <div className="mui-panel__head"><h2 className="mui-identity__title">Stripe 沙箱 · 商家直收</h2></div>
           <div className="mui-panel__body mui-stack">
-            <p className="mui-muted">{paid || order.status === 'refunded' ? '已核验 Stripe 付款。' : '尚未核验到付款。'} 测试货款归属你的 Stripe 子账户，不进入 Morrow 结算或模拟余额。</p>
+            <p className="mui-muted">{paid || order.status === 'refunded' ? '已核验 Stripe 付款。' : '尚未核验到付款。'} 测试货款归属你的 Stripe 子账户，不进入 Fewori 结算或模拟余额。</p>
             <p className="mui-tiny">
               实付 {(Number(direct.amount_cents) / 100).toFixed(2)} USD
               · 手续费 {direct.processing_fee_cents == null ? '待核对' : `${(Number(direct.processing_fee_cents) / 100).toFixed(2)} USD`}

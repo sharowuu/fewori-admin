@@ -8,7 +8,7 @@ import {
 import { getMerchantRefundPolicies, getMerchantShippingTemplates } from '@/lib/shipping';
 import { ProductForm } from './product-form';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
-import { PageHeader } from '@/components/morrow-ui';
+import { PageHeader } from '@/components/fewori-ui';
 import { getUnreadNotificationCount } from '@/lib/product-moderation';
 import { platformPaymentsEnabled } from '@/lib/platform-payments';
 import { getProductAiConfigStatus } from '@/lib/product-ai';

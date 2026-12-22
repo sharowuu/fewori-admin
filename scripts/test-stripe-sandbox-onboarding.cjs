@@ -5,10 +5,10 @@ const path = require('node:path');
 const Module = require('node:module');
 
 const root = path.resolve(__dirname, '..');
-if (process.cwd() !== root) throw new Error('Run from morrow-app');
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'morrow-onboarding-test-'));
-Object.assign(process.env, { MORROW_STRIPE_SANDBOX: '0', MORROW_STRIPE_SANDBOX_CHECKOUT: '0',
-  MORROW_DB_PATH: path.join(scratch, 'test.db'), MORROW_KYC_UPLOAD_DIR: path.join(scratch, 'files'),
+if (process.cwd() !== root) throw new Error('Run from fewori-app');
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'fewori-onboarding-test-'));
+Object.assign(process.env, { FEWORI_STRIPE_SANDBOX: '0', FEWORI_STRIPE_SANDBOX_CHECKOUT: '0',
+  FEWORI_DB_PATH: path.join(scratch, 'test.db'), FEWORI_KYC_UPLOAD_DIR: path.join(scratch, 'files'),
   STRIPE_SECRET_KEY: 'sk_test_FICTIONAL', NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test_FICTIONAL',
   STRIPE_CONNECT_COUNTRY: 'US', NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3002' });
 require('./load-local-typescript.cjs')();
@@ -17,7 +17,7 @@ Module._resolveFilename = function (request, parent, ...args) {
   return resolve.call(this, request.startsWith('@/') ? path.join(root, request.slice(2)) : request, parent, ...args);
 };
 const database = require('../lib/db.ts');
-process.env.MORROW_STRIPE_SANDBOX = '1';
+process.env.FEWORI_STRIPE_SANDBOX = '1';
 const kyc = require('../lib/kyc.ts');
 const { saveKycDocumentFile, resolveKycStoragePath } = require('../lib/kyc-uploads.ts');
 const connect = require('../lib/stripe-connect.ts');
@@ -52,9 +52,9 @@ stripe.accountSessions.create = async input => {
 const request = (requestOrigin = origin, host = '127.0.0.1:3002') => new Request(`http://localhost:3002/api/stripe/onboarding-session`, {
   method: 'POST', headers: { origin: requestOrigin, host }, body: JSON.stringify({ merchantId: 'mer_B', accountId: 'acct_DO_NOT_TRUST' })
 });
-const file = new File(['%PDF-1.5\nFictional Morrow test business attachment only\n'], 'synthetic-business.pdf', { type: 'application/pdf' });
+const file = new File(['%PDF-1.5\nFictional Fewori test business attachment only\n'], 'synthetic-business.pdf', { type: 'application/pdf' });
 const business = { legalName: 'Fictional Sandbox Company LLC', tradingName: 'Fictional Studio', entityType: 'llc',
-  registrationNumber: 'MORROW-FAKE-ONLY', registeredAddress: 'Fictional registered address', operatingAddress: 'Fictional operating address',
+  registrationNumber: 'FEWORI-FAKE-ONLY', registeredAddress: 'Fictional registered address', operatingAddress: 'Fictional operating address',
   contactName: 'Fictional Business Contact', contactEmail: 'onboarding@example.com', contactPhone: '0000000000',
   website: 'https://example.com/store?secret=DO_NOT_FORWARD', industry: 'Crafts', businessDescription: 'Fictional e-commerce demo, no real business in operation.',
   expectedMonthlyVolumeCents: 100000, averageOrderValueCents: 1000, salesCountries: 'US', fulfillmentModel: 'self_fulfilled' };
@@ -140,7 +140,7 @@ async function main() {
     assert.equal(payload.metadata.merchant_id, 'mer_A');
     assert.equal(payload.company.name, business.legalName);
     assert.equal(payload.business_profile.url, 'https://example.com/store');
-    assert.doesNotMatch(JSON.stringify(payload), /DO_NOT_FORWARD|MORROW-FAKE-ONLY|tax_id|tos_acceptance|external_account|document/);
+    assert.doesNotMatch(JSON.stringify(payload), /DO_NOT_FORWARD|FEWORI-FAKE-ONLY|tax_id|tos_acceptance|external_account|document/);
     assert.deepEqual(sessionCalls[0], { account: 'acct_FICTIONALA', components: { account_onboarding: { enabled: true } } });
     const status = await connect.getStripeOnboardingStatus('acct_FICTIONALA');
     assert.equal(status.dueCount, 1);
@@ -161,7 +161,7 @@ async function main() {
     assert.equal(database.queryOne(db, 'SELECT COUNT(*) AS count FROM financial_events').count, 0);
     assert.equal(database.queryOne(db, 'SELECT COUNT(*) AS count FROM orders').count, 0);
     const SQL = await require('sql.js')({ locateFile: () => path.join(root, 'node_modules/sql.js/dist/sql-wasm.wasm') });
-    const reloaded = new SQL.Database(fs.readFileSync(process.env.MORROW_DB_PATH));
+    const reloaded = new SQL.Database(fs.readFileSync(process.env.FEWORI_DB_PATH));
     assert.equal(database.queryOne(reloaded, 'SELECT COUNT(*) AS count FROM merchant_kyc_submissions WHERE merchant_id = ?', ['mer_A']).count, 2);
     assert.equal(database.queryOne(reloaded, 'SELECT stripe_account_id FROM merchant_stripe_sandbox_accounts WHERE merchant_id = ?', ['mer_A']).stripe_account_id, 'acct_FICTIONALA');
     reloaded.close();

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const uploadRoot = path.resolve(process.env.MORROW_KYC_UPLOAD_DIR || 'data/kyc-uploads');
+const uploadRoot = path.resolve(process.env.FEWORI_KYC_UPLOAD_DIR || 'data/kyc-uploads');
 
 export const MAX_KYC_FILE_BYTES = 10 * 1024 * 1024;
 

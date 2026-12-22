@@ -8,11 +8,11 @@ import {
 } from '@/app/actions/kyc';
 import { requireMerchant } from '@/lib/auth';
 import {
-  isMorrowCompanyDocument,
+  isFeworiCompanyDocument,
   getMerchantKycDetail
 } from '@/lib/kyc';
 import { getUnreadNotificationCount } from '@/lib/product-moderation';
-import { Notice, PageHeader, Select, Icon, EphemeralToast, FieldLabel } from '@/components/morrow-ui';
+import { Notice, PageHeader, Select, Icon, EphemeralToast, FieldLabel } from '@/components/fewori-ui';
 import { Trash2 } from 'lucide-react';
 import { KycDocumentUploader } from './kyc-documents';
 import { KycFileCard } from './kyc-file-card';
@@ -102,7 +102,7 @@ export default async function MerchantKycPage({
   const errorParam = firstParam(searchParams?.error);
   const error = errorParam ? safeDecode(errorParam) : '';
   const submittedFlag = firstParam(searchParams?.submitted) === '1';
-  const visibleDocuments = documents.filter(document => document.status !== 'replaced' && !document.personId && isMorrowCompanyDocument(document.documentType));
+  const visibleDocuments = documents.filter(document => document.status !== 'replaced' && !document.personId && isFeworiCompanyDocument(document.documentType));
   const validDocumentCount = visibleDocuments.filter(document => document.status !== 'rejected').length;
   const termAccepted = Boolean(profile.termsAcceptedAt);
   const isApproved = kycCase.status === 'approved';

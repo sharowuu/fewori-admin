@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const uploadRoot = path.resolve(process.env.MORROW_UPLOAD_DIR || 'data/uploads');
+const uploadRoot = path.resolve(process.env.FEWORI_UPLOAD_DIR || 'data/uploads');
 
 const extensions: Record<string, string> = {
   'image/jpeg': 'jpg',

@@ -6,15 +6,15 @@ const Module = require('node:module');
 const { randomUUID } = require('node:crypto');
 const Stripe = require('stripe');
 const root = path.resolve(__dirname, '..');
-if (process.cwd() !== root) throw new Error('Run from morrow-app');
+if (process.cwd() !== root) throw new Error('Run from fewori-app');
 require('./load-local-typescript.cjs')();
 const resolve = Module._resolveFilename;
 Module._resolveFilename = function (request, parent, ...args) {
   return resolve.call(this, request.startsWith('@/') ? path.join(root, request.slice(2)) : request, parent, ...args);
 };
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'morrow-commission-test-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fewori-commission-test-'));
 Object.assign(process.env, {
-  MORROW_DB_PATH: path.join(tmp, 'test.db'), MORROW_STRIPE_SANDBOX: '0', MORROW_STRIPE_SANDBOX_CHECKOUT: '0',
+  FEWORI_DB_PATH: path.join(tmp, 'test.db'), FEWORI_STRIPE_SANDBOX: '0', FEWORI_STRIPE_SANDBOX_CHECKOUT: '0',
   STRIPE_SECRET_KEY: 'sk_test_FICTIONAL', NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: '', STRIPE_WEBHOOK_SECRET: 'whsec_FICTIONAL', NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3002'
 });
 const config = require('../lib/stripe-sandbox-checkout-config.ts');
@@ -27,7 +27,7 @@ const { POST } = require('../app/api/stripe/webhook/route.ts');
 const product = config.SANDBOX_COMMISSION_PRODUCT;
 const account = { id: 'acct_FICTIONALSTANDARD', type: 'standard', country: 'US', default_currency: 'usd',
   controller: { is_controller: true, fees: { payer: 'account' }, losses: { payments: 'stripe' }, requirement_collection: 'stripe', stripe_dashboard: { type: 'full' } },
-  metadata: { merchant_id: product.merchantId, morrow_environment: 'sandbox', morrow_fixture: config.SANDBOX_COMMISSION_FIXTURE },
+  metadata: { merchant_id: product.merchantId, fewori_environment: 'sandbox', fewori_fixture: config.SANDBOX_COMMISSION_FIXTURE },
   charges_enabled: true, details_submitted: true, capabilities: { card_payments: 'active' } };
 let tests = 0;
 async function check(name, run) { await run(); ++tests; console.log(`PASS ${name}`); }
@@ -42,7 +42,7 @@ let feeObjectDelta = 0;
 let platformId = config.SANDBOX_CHECKOUT_PLATFORM_ID;
 let platformBalanceDelta = 0;
 function request(session, { id = 'evt_' + randomUUID(), accountId = account.id, live = false, valid = true, flow } = {}) {
-  const object = flow ? { ...session, metadata: { ...session.metadata, morrow_flow: flow } } : session;
+  const object = flow ? { ...session, metadata: { ...session.metadata, fewori_flow: flow } } : session;
   const body = JSON.stringify({ id, type: 'checkout.session.completed', livemode: live, account: accountId, data: { object } });
   const signature = Stripe.webhooks.generateTestHeaderString({ payload: body, secret: valid ? 'whsec_FICTIONAL' : 'whsec_WRONG' });
   return POST(new Request('http://127.0.0.1:3002/api/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': signature }, body }));
@@ -55,18 +55,18 @@ function request(session, { id = 'evt_' + randomUUID(), accountId = account.id, 
   db.run('INSERT INTO merchants (id, name, created_at) VALUES (?, ?, ?)', [product.merchantId, 'Fictional commission', now]);
   db.run('INSERT INTO merchant_stripe_sandbox_accounts (merchant_id, stripe_account_id, onboarding_key, charges_enabled, created_at) VALUES (?, ?, ?, 1, ?)', [product.merchantId, account.id, randomUUID(), now]);
   initializeSandboxCheckout(db);
-  Object.assign(process.env, { MORROW_STRIPE_SANDBOX: '1', MORROW_STRIPE_SANDBOX_CHECKOUT: '1' });
+  Object.assign(process.env, { FEWORI_STRIPE_SANDBOX: '1', FEWORI_STRIPE_SANDBOX_CHECKOUT: '1' });
   const stripe = getStripe();
   stripe._requestSender._request = () => { throw new Error('Network forbidden'); };
   stripe.accounts.retrieve = async id => id ? (assert.equal(id, account.id), account) : { id: platformId };
   stripe.checkout.sessions.create = async (params, opts) => {
     assert.equal(opts.stripeAccount, account.id);
-    assert.equal(opts.idempotencyKey, `morrow-sandbox-checkout-${params.client_reference_id}`);
+    assert.equal(opts.idempotencyKey, `fewori-sandbox-checkout-${params.client_reference_id}`);
     assert.equal(params.payment_intent_data.application_fee_amount, 20);
     assert.equal(params.payment_intent_data.transfer_data, undefined);
     assert.equal(params.line_items[0].price_data.unit_amount, 1000);
     assert.equal(params.line_items[0].price_data.currency, 'usd');
-    assert.equal(params.metadata.morrow_flow, config.SANDBOX_COMMISSION_FLOW);
+    assert.equal(params.metadata.fewori_flow, config.SANDBOX_COMMISSION_FLOW);
     const id = `cs_test_FICTIONAL${++created}`;
     const s = { id, mode: 'payment', status: 'open', payment_status: 'unpaid', livemode: false, amount_total: 1000, currency: 'usd', expires_at: params.expires_at,
       client_reference_id: params.client_reference_id, metadata: params.metadata, url: `https://checkout.stripe.com/g/pay/${id}` };

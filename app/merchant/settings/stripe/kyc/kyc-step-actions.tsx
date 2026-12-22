@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { saveKycBusinessDraftAction } from '@/app/actions/kyc';
-import { Button } from '@/components/morrow-ui';
+import { Button } from '@/components/fewori-ui';
 import { useKycWizard, type KycStepId } from './kyc-form-wizard';
 
 const AUTOSAVE_MS = 1200;

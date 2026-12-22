@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Toast, ToastViewport } from '@/components/morrow-ui'; // 'use client'
+import { Toast, ToastViewport } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表
@@ -19,7 +19,7 @@ import { Toast, ToastViewport } from '@/components/morrow-ui'; // 'use client'
 
 ## 最小可运行示例
 ```tsx
-import { Toast, ToastViewport } from '@/components/morrow-ui';
+import { Toast, ToastViewport } from '@/components/fewori-ui';
 
 <ToastViewport>
   <Toast tone="success" motion="open" onClose={() => setOpen(false)}>

@@ -1,5 +1,5 @@
 import { AccountShell } from '@/app/account/account-shell';
-import { Notice, PageHeader } from '@/components/morrow-ui';
+import { Notice, PageHeader } from '@/components/fewori-ui';
 import { requireBuyer } from '@/lib/buyer-auth';
 import { listOrdersForBuyer } from '@/lib/orders';
 import { getTestVerificationCode, isTestVerificationEnabled } from '@/lib/test-verification';

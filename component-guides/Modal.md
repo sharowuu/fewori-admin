@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Modal } from '@/components/morrow-ui'; // 'use client'
+import { Modal } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表
@@ -22,7 +22,7 @@ import { Modal } from '@/components/morrow-ui'; // 'use client'
 
 ## 最小可运行示例
 ```tsx
-import { Modal, Button } from '@/components/morrow-ui';
+import { Modal, Button } from '@/components/fewori-ui';
 
 <Modal
   open={open}

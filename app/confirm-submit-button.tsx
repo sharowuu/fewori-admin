@@ -1,7 +1,7 @@
 'use client';
 
 import { type MouseEvent, useRef, useState } from 'react';
-import { Modal, Button } from '@/components/morrow-ui';
+import { Modal, Button } from '@/components/fewori-ui';
 
 export function ConfirmSubmitButton({
   children,

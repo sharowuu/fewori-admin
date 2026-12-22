@@ -3,7 +3,7 @@
 import { type FormEvent, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminLoginAction } from '@/app/actions/admin-auth';
-import { Button, Input } from '@/components/morrow-ui';
+import { Button, Input } from '@/components/fewori-ui';
 
 export function AdminLoginForm() {
   const router = useRouter();
@@ -35,7 +35,7 @@ export function AdminLoginForm() {
       </Button>
       <div className="demo-account mui-auth-demo">
         <span>演示管理员</span>
-        <code>admin@morrow.local</code>
+        <code>admin@fewori.local</code>
         <code>admin1234</code>
       </div>
     </form>

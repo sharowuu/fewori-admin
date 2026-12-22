@@ -1,9 +1,9 @@
-import { MorrowUi, NotFoundView } from '@/components/morrow-ui';
+import { FeworiUi, NotFoundView } from '@/components/fewori-ui';
 
 export default function NotFound() {
   return (
-    <MorrowUi as="div">
+    <FeworiUi as="div">
       <NotFoundView actionHref="/login" actionLabel="返回登录" />
-    </MorrowUi>
+    </FeworiUi>
   );
 }

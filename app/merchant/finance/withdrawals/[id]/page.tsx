@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { cancelWithdrawalAction } from '@/app/actions/finance';
 import { ConfirmSubmitButton } from '@/app/confirm-submit-button';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
-import { Notice, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { Notice, MetricCard, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireMerchant } from '@/lib/auth';
 import {
   WITHDRAWAL_STATUS_LABELS,

@@ -1,8 +1,8 @@
 /**
- * Morrow UI design tokens (Mercury redesign spec §2 / §3 / §5).
- * Scoped under .morrow-ui so existing pages keep their globals.css look.
+ * Fewori UI design tokens (Mercury redesign spec §2 / §3 / §5).
+ * Scoped under .fewori-ui so existing pages keep their globals.css look.
  */
-.morrow-ui {
+.fewori-ui {
   /* §2.1 Background */
   --mui-bg-page: #ffffff;
   --mui-bg-sidebar: #fbfcfd;
@@ -145,8 +145,8 @@
   text-rendering: optimizeLegibility;
 }
 
-.morrow-ui *,
-.morrow-ui *::before,
-.morrow-ui *::after {
+.fewori-ui *,
+.fewori-ui *::before,
+.fewori-ui *::after {
   box-sizing: border-box;
 }

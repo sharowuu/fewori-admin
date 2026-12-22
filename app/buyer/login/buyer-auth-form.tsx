@@ -3,7 +3,7 @@
 import { type FormEvent, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { buyerLoginAction, buyerRegisterAction } from '@/app/actions/buyer-auth';
-import { Button, Input } from '@/components/morrow-ui';
+import { Button, Input } from '@/components/fewori-ui';
 
 export function BuyerAuthForm({ mode }: { mode: 'login' | 'register' }) {
   const router = useRouter();
@@ -80,7 +80,7 @@ export function BuyerAuthForm({ mode }: { mode: 'login' | 'register' }) {
       {!isRegister ? (
         <div className="demo-account mui-auth-demo">
           <span>演示买家</span>
-          <code>buyer@morrow.local</code>
+          <code>buyer@fewori.local</code>
           <code>buyer1234</code>
         </div>
       ) : null}

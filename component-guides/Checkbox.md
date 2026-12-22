@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Checkbox } from '@/components/morrow-ui';
+import { Checkbox } from '@/components/fewori-ui';
 ```
 
 ## Props 表（继承 `Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>`）
@@ -18,7 +18,7 @@ import { Checkbox } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { Checkbox } from '@/components/morrow-ui';
+import { Checkbox } from '@/components/fewori-ui';
 
 <Checkbox name="isDefault" value="1" label="设为默认运费模板" defaultChecked={false} />
 ```

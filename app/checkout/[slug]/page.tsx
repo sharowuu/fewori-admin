@@ -8,7 +8,7 @@ import { CheckoutForm } from './checkout-form';
 import { getPlatformPrice, platformPaymentsEnabled } from '@/lib/platform-payments';
 import { merchantDirectEnabled } from '@/lib/merchant-direct-config';
 import { merchantDirectAvailability } from '@/lib/merchant-direct-payments';
-import { MorrowUi } from '@/components/morrow-ui';
+import { FeworiUi } from '@/components/fewori-ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,10 +31,10 @@ export default async function CheckoutPage({
     : null;
 
   return (
-    <MorrowUi as="div">
+    <FeworiUi as="div">
     <main className="checkout-page">
       <header className="checkout-nav mui-public-top">
-        <Link className="public-logo mui-public-logo" href={`/p/${encodeURIComponent(product.slug)}`}>MORROW<span>®</span></Link>
+        <Link className="public-logo mui-public-logo" href={`/p/${encodeURIComponent(product.slug)}`}>FEWORI<span>®</span></Link>
         <div className="checkout-nav-right">
           {buyer ? <span>已登录 · {buyer.email}</span> : <span><Link href="/buyer/login">买家登录</Link> · 游客结算</span>}
           <Link href="/orders/lookup">查询订单</Link>
@@ -74,6 +74,6 @@ export default async function CheckoutPage({
         </section>
       </div>
     </main>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

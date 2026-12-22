@@ -1,4 +1,4 @@
-# Morrow 单组件使用指南索引（component-guides）
+# Fewori 单组件使用指南索引（component-guides）
 
 本目录按单组件拆分，供开发者与 AI Coding Agent **按需读取**，避免一次性塞入全部文档撑爆上下文。
 
@@ -8,7 +8,7 @@
 ## 按职能索引（共 27 个导出模块）
 
 ### 布局与容器
-- [MorrowUi.md](MorrowUi.md) — 根作用域容器（`MorrowUi`）
+- [FeworiUi.md](FeworiUi.md) — 根作用域容器（`FeworiUi`）
 - [Sidebar.md](Sidebar.md) — 左侧导航栏与后台壳层（`Sidebar`, `AppShell`）
 - [PageHeader.md](PageHeader.md) — 页面顶栏标题与操作区（`PageHeader`）
 - [ErrorPages.md](ErrorPages.md) — 404 / 403 兜底页（`NotFoundView`, `ForbiddenView`）

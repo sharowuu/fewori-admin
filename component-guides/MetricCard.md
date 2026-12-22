@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { MetricCard } from '@/components/morrow-ui';
+import { MetricCard } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -21,7 +21,7 @@ import { MetricCard } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { MetricCard } from '@/components/morrow-ui';
+import { MetricCard } from '@/components/fewori-ui';
 
 <section className="mui-metrics">
   <MetricCard title="可提现余额" value="¥1,280.00" hint="满足最低 ¥10.00 提现门槛" />

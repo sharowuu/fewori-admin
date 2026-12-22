@@ -1,23 +1,23 @@
-# Morrow 设计系统视觉规范（DESIGN.md）
+# Fewori 设计系统视觉规范（DESIGN.md）
 
-> **本文档是 Morrow 项目视觉与样式的唯一真相源（Single Source of Truth）。**
-> 所有新页面、新组件、样式改造与 AI 生成界面，必须严格遵守本文档与 `components/morrow-ui/tokens.css`。
+> **本文档是 Fewori 项目视觉与样式的唯一真相源（Single Source of Truth）。**
+> 所有新页面、新组件、样式改造与 AI 生成界面，必须严格遵守本文档与 `components/fewori-ui/tokens.css`。
 
 ---
 
 ## 1. 唯一真相源与作用域（Single Source of Truth）
 
-- **唯一真相源**：`components/morrow-ui/tokens.css`（所有语义 Token 均定义在 `.morrow-ui` 作用域内）与 `components/morrow-ui/components.css`。
-- **根容器要求**：页面必须包裹在 `<MorrowUi>`（或使用已内置 `<MorrowUi>` 的 `MerchantShell` / `OpsShell` / `AccountShell`）之内，才能获得正确的 Token、字体与组件样式。
+- **唯一真相源**：`components/fewori-ui/tokens.css`（所有语义 Token 均定义在 `.fewori-ui` 作用域内）与 `components/fewori-ui/components.css`。
+- **根容器要求**：页面必须包裹在 `<FeworiUi>`（或使用已内置 `<FeworiUi>` 的 `MerchantShell` / `OpsShell` / `AccountShell`）之内，才能获得正确的 Token、字体与组件样式。
 - **历史样式冻结（Legacy / Frozen）**：
   - `app/globals.css`（旧版墨绿/米白主题，包含 944 处历史硬编码 hex）**仅用于兼容未迁移的历史页面，严禁向其中新增规则或在新代码里引用其旧 Token（如 `--accent`、`--paper`、`--ink`）**。
-  - `components/morrow-ui/legacy-in-mui.css`（历史类名视觉桥接层）**已冻结，严禁新增桥接规则**；新界面一律使用 `@/components/morrow-ui` 组件。
+  - `components/fewori-ui/legacy-in-mui.css`（历史类名视觉桥接层）**已冻结，严禁新增桥接规则**；新界面一律使用 `@/components/fewori-ui` 组件。
 
 ---
 
 ## 2. 颜色 Token（Colors）
 
-所有值均直接取自 `components/morrow-ui/tokens.css`，禁止在 TSX 或新 CSS 中硬编码 hex / rgba。
+所有值均直接取自 `components/fewori-ui/tokens.css`，禁止在 TSX 或新 CSS 中硬编码 hex / rgba。
 
 ### 2.1 背景与表面（Background & Surface）
 
@@ -153,7 +153,7 @@
 
 ### 4.5 层级（Z-Index）
 
-来自 `components/morrow-ui/components.css`：
+来自 `components/fewori-ui/components.css`：
 
 | 层级 | z-index | 对应组件 |
 |---|---|---|
@@ -169,13 +169,13 @@
 
 ### 5.1 图标（`lucide-react` + `<Icon>`）
 
-- 统一通过 `@/components/morrow-ui` 的 `<Icon icon={...} />` 渲染 `lucide-react` 图标，默认描边宽度 `MUI_ICON_STROKE = 2.25`（圆头圆角），禁止手写裸 SVG 替代标准业务图标。
-- 语义尺寸映射（定义于 `components/morrow-ui/Icon.tsx`）：
+- 统一通过 `@/components/fewori-ui` 的 `<Icon icon={...} />` 渲染 `lucide-react` 图标，默认描边宽度 `MUI_ICON_STROKE = 2.25`（圆头圆角），禁止手写裸 SVG 替代标准业务图标。
+- 语义尺寸映射（定义于 `components/fewori-ui/Icon.tsx`）：
   - `button`: `11px` | `sidebar`: `12px` | `badge`: `12px` | `buttonLg` / `iconButton` / `filter` / `close`: `13px` | 默认数值: `16px` | `empty`: `28px`。
 
 ### 5.2 动效与过渡（Motion & Transitions）
 
-定义于 `components/morrow-ui/components.css` 与 `components/morrow-ui/presence.ts`：
+定义于 `components/fewori-ui/components.css` 与 `components/fewori-ui/presence.ts`：
 
 - **缓动曲线**：
   - 进场：`--motion-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1)`
@@ -194,7 +194,7 @@
 ## 6. 硬红线（Do's & Don'ts）
 
 ### Do（必须遵守）
-1. **组件优先**：凡是按钮、输入框、多行文本、下拉选择、复选框、表格、状态徽标、指标卡、提示条、弹窗、抽屉、空状态，一律从 `@/components/morrow-ui` 引入 React 组件。
+1. **组件优先**：凡是按钮、输入框、多行文本、下拉选择、复选框、表格、状态徽标、指标卡、提示条、弹窗、抽屉、空状态，一律从 `@/components/fewori-ui` 引入 React 组件。
 2. **Token 优先**：自定义业务样式需要颜色、间距、圆角、阴影时，必须引用 `tokens.css` 的 CSS 变量（`var(--...)`）。
 3. **布局类名优先**：使用 `components.css` 已有的布局工具类（如 `.mui-stack`、`.mui-panel`、`.mui-panel__head`、`.mui-panel__body`、`.mui-field-grid`、`.mui-row-actions`、`.mui-muted`、`.mui-tiny`）组织页面结构。
 4. **合规验证**：修改任何 UI 文件后，必须运行 `npm run ds:check` 与 `npm run typecheck`，确保零新增违规。
@@ -204,4 +204,4 @@
 2. **禁止内联样式**：禁止在 TSX 中使用 `style={{ ... }}` 编写间距、对齐、边框、圆角、字号或颜色。
 3. **禁止硬编码色值**：禁止在 TSX 字符串或新 CSS 中出现 `#RRGGBB` / `#RGB` 字面量色值。
 4. **禁止复用历史旧类名**：禁止在新代码中引入 `primary-button`、`quiet-button`、`platform-table`、`form-select` 等 `app/globals.css` 遗留类名。
-5. **禁止修改冻结样式表**：禁止向 `app/globals.css` 或 `components/morrow-ui/legacy-in-mui.css` 追加新样式。
+5. **禁止修改冻结样式表**：禁止向 `app/globals.css` 或 `components/fewori-ui/legacy-in-mui.css` 追加新样式。

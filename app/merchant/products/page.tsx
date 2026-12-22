@@ -9,7 +9,7 @@ import { Notice,
   MetricCard,
   PageHeader,
   StatusBadge
-} from '@/components/morrow-ui';
+} from '@/components/fewori-ui';
 import { requireMerchant } from '@/lib/auth';
 import {
   getMerchantKycEligibility,

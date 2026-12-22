@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Notice, MetricCard, PageHeader, StatusBadge, FileTypeIcon } from '@/components/morrow-ui';
+import { Notice, MetricCard, PageHeader, StatusBadge, FileTypeIcon } from '@/components/fewori-ui';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
@@ -74,9 +74,9 @@ const eventActionLabels: Record<string, string> = {
 const RESULT_MESSAGES: Record<string, string> = {
   review_started: '已开始审核，该商家会收到审核开始通知。',
   info_requested: '已要求商家补充资料，审核记录已重新开放编辑。',
-  approved: 'Morrow 资料审核已通过。请查看下方 Stripe 测试开户状态。',
+  approved: 'Fewori 资料审核已通过。请查看下方 Stripe 测试开户状态。',
   stripe_bound: 'Stripe 测试子账户已绑定或同步，收款状态以 Stripe 核验为准。',
-  stripe_retry: 'Stripe 开户尚未完成。Morrow 的审核结果不变，请查看下方状态。',
+  stripe_retry: 'Stripe 开户尚未完成。Fewori 的审核结果不变，请查看下方状态。',
   rejected: '支付资质申请已拒绝，商家会收到审核说明。',
   suspended: '支付资质已暂停，商家会收到暂停原因。',
   restored: '支付资质已恢复，商家的 Stripe 开户入口已重新解锁。'
@@ -144,7 +144,7 @@ export default async function OpsKycDetailPage({
   const visibleDocuments = documents.filter(document => document.status !== 'replaced');
   const validDocumentCount = visibleDocuments.filter(document => document.status !== 'rejected').length;
   const latestSubmission = submissions[0] || null;
-  const stripeAccount = process.env.MORROW_STRIPE_SANDBOX === '1' ? await getMerchantStripeAccount(kycCase.merchantId) : null;
+  const stripeAccount = process.env.FEWORI_STRIPE_SANDBOX === '1' ? await getMerchantStripeAccount(kycCase.merchantId) : null;
   const stripeOnboarding = await getStripeOnboardingStatus(stripeAccount?.stripeAccountId);
   const provisioning = await getMerchantProvisioning(kycCase.merchantId);
   const stripeAccountId = stripeAccount?.stripeAccountId;
@@ -312,7 +312,7 @@ export default async function OpsKycDetailPage({
             </div>
           </section>
 
-          {process.env.MORROW_STRIPE_SANDBOX === '1' ? <section className="mui-panel">
+          {process.env.FEWORI_STRIPE_SANDBOX === '1' ? <section className="mui-panel">
             <div className="mui-panel__head"><h2 className="mui-identity__title">Stripe 测试开户</h2></div>
             <div className="mui-panel__body mui-stack">
               <div className="ops-info-list kyc-ops-info-list">
@@ -403,7 +403,7 @@ export default async function OpsKycDetailPage({
 
           <section className="kyc-compliance-note">
             <h2>平台预审边界</h2>
-            <p>Morrow 审核经营档案及企业资质。Stripe 单独接收支付验证资料和服务条款确认；两边的审核结果分别展示。</p>
+            <p>Fewori 审核经营档案及企业资质。Stripe 单独接收支付验证资料和服务条款确认；两边的审核结果分别展示。</p>
             <div><span>当前支付能力</span><strong>模拟支付</strong></div>
             <div><span>真实支付状态</span><strong>尚未接入</strong></div>
           </section>

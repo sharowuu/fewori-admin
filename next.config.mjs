@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
-  distDir: process.env.MORROW_STRIPE_SANDBOX === '1' ? '.next-stripe-sandbox' : '.next',
+  distDir: process.env.FEWORI_STRIPE_SANDBOX === '1' ? '.next-stripe-sandbox' : '.next',
   experimental: {
     serverComponentsExternalPackages: ['sql.js'],
     serverActions: {

@@ -4,7 +4,7 @@ import { type FormEvent, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createOrderAction } from '@/app/actions/orders';
-import { Button } from '@/components/morrow-ui';
+import { Button } from '@/components/fewori-ui';
 
 type CheckoutProduct = {
   slug: string;

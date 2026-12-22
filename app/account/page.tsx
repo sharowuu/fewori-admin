@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { AccountShell } from '@/app/account/account-shell';
-import { EmptyState, MetricCard, PageHeader, StatusBadge } from '@/components/morrow-ui';
+import { EmptyState, MetricCard, PageHeader, StatusBadge } from '@/components/fewori-ui';
 import { requireBuyer } from '@/lib/buyer-auth';
 import { listOrdersForBuyer } from '@/lib/orders';
 import { listBuyerNotifications, markBuyerNotificationsRead } from '@/lib/merchant-direct-after-sales';

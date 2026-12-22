@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Morrow — 商家后台',
+  title: 'Fewori — 商家后台',
   description: '独立商品页电商平台的最小后台'
 };
 

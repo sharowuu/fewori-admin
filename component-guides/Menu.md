@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Menu, MenuItem, MenuDivider, DropdownMenu } from '@/components/morrow-ui'; // 'use client'
+import { Menu, MenuItem, MenuDivider, DropdownMenu } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表
@@ -31,7 +31,7 @@ import { Menu, MenuItem, MenuDivider, DropdownMenu } from '@/components/morrow-u
 ## 最小可运行示例
 ```tsx
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { DropdownMenu, MenuItem, MenuDivider, Icon } from '@/components/morrow-ui';
+import { DropdownMenu, MenuItem, MenuDivider, Icon } from '@/components/fewori-ui';
 
 <DropdownMenu
   align="end"

@@ -1,12 +1,12 @@
-# MorrowUi
+# FeworiUi
 
 ## 适用场景 / 不适用场景
-- **适用**：包裹页面或 Layout 根节点，挂载 `.morrow-ui` 语义 Token、Inter + Noto Sans SC 字体与组件样式表。
+- **适用**：包裹页面或 Layout 根节点，挂载 `.fewori-ui` 语义 Token、Inter + Noto Sans SC 字体与组件样式表。
 - **不适用**：已在 `MerchantShell` / `OpsShell` / `AccountShell` 内部的页面无需重复包裹。
 
 ## 引入方式
 ```tsx
-import { MorrowUi } from '@/components/morrow-ui';
+import { FeworiUi } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -18,13 +18,13 @@ import { MorrowUi } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { MorrowUi } from '@/components/morrow-ui';
+import { FeworiUi } from '@/components/fewori-ui';
 
 export default function PublicCheckoutLayout({ children }: { children: React.ReactNode }) {
-  return <MorrowUi as="div">{children}</MorrowUi>;
+  return <FeworiUi as="div">{children}</FeworiUi>;
 }
 ```
 
 ## Do / Don't
-- **Do**：确保所有使用 Morrow UI 组件的路由都处于 `<MorrowUi>` 作用域内。
+- **Do**：确保所有使用 Fewori UI 组件的路由都处于 `<FeworiUi>` 作用域内。
 - **Don't**：禁止修改 `app/layout.tsx` 的全局 `body` 来强行覆盖历史页面。

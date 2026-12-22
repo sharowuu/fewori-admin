@@ -1,27 +1,27 @@
-/* Morrow UI component styles — all selectors under .morrow-ui / .mui-* */
+/* Fewori UI component styles — all selectors under .fewori-ui / .mui-* */
 
-.morrow-ui {
+.fewori-ui {
   font-family: var(--mui-font-inter), "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 /* ---------- Focus (§2.2: 2px #707393, offset 1px) ----------
    app/globals.css sets `button/a/input/textarea:focus-visible { outline: 2px solid var(--accent) }`
-   (old ink green #364a35). Override it only inside the .morrow-ui scope; specificity
+   (old ink green #364a35). Override it only inside the .fewori-ui scope; specificity
    (0,2,1) beats the global (0,1,1). Text fields keep their own inset focus ring. */
-.morrow-ui a:focus-visible,
-.morrow-ui button:focus-visible,
-.morrow-ui input:focus-visible,
-.morrow-ui textarea:focus-visible,
-.morrow-ui select:focus-visible,
-.morrow-ui summary:focus-visible,
-.morrow-ui [tabindex]:focus-visible {
+.fewori-ui a:focus-visible,
+.fewori-ui button:focus-visible,
+.fewori-ui input:focus-visible,
+.fewori-ui textarea:focus-visible,
+.fewori-ui select:focus-visible,
+.fewori-ui summary:focus-visible,
+.fewori-ui [tabindex]:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 1px;
 }
-.morrow-ui input.mui-input:focus-visible,
-.morrow-ui textarea.mui-textarea:focus-visible,
-.morrow-ui select.mui-select:focus-visible,
-.morrow-ui input.mui-checkbox__input:focus-visible {
+.fewori-ui input.mui-input:focus-visible,
+.fewori-ui textarea.mui-textarea:focus-visible,
+.fewori-ui select.mui-select:focus-visible,
+.fewori-ui input.mui-checkbox__input:focus-visible {
   outline: none;
 }
 .mui-modal__panel:focus,
@@ -66,24 +66,24 @@
   border-radius: var(--radius-pill);
 }
 .mui-btn--primary { background: var(--primary); color: var(--on-primary); }
-/* Anchor buttons: .morrow-ui a { color: link } must not override variant colors */
-.morrow-ui a.mui-btn { text-decoration: none; }
-.morrow-ui a.mui-btn--primary,
-.morrow-ui a.mui-btn--primary:hover,
-.morrow-ui a.mui-btn--primary:visited { color: var(--on-primary); }
-.morrow-ui a.mui-btn--secondary,
-.morrow-ui a.mui-btn--secondary:hover,
-.morrow-ui a.mui-btn--secondary:visited { color: var(--text-default); }
-.morrow-ui a.mui-btn--secondary:hover { color: var(--text-title); }
-.morrow-ui a.mui-btn--ghost,
-.morrow-ui a.mui-btn--ghost:hover,
-.morrow-ui a.mui-btn--ghost:visited { color: var(--text-default); }
-.morrow-ui a.mui-btn--danger,
-.morrow-ui a.mui-btn--danger:hover,
-.morrow-ui a.mui-btn--danger:visited { color: var(--error-text); }
-.morrow-ui a.mui-btn--elevated,
-.morrow-ui a.mui-btn--elevated:hover,
-.morrow-ui a.mui-btn--elevated:visited { color: var(--text-default); }
+/* Anchor buttons: .fewori-ui a { color: link } must not override variant colors */
+.fewori-ui a.mui-btn { text-decoration: none; }
+.fewori-ui a.mui-btn--primary,
+.fewori-ui a.mui-btn--primary:hover,
+.fewori-ui a.mui-btn--primary:visited { color: var(--on-primary); }
+.fewori-ui a.mui-btn--secondary,
+.fewori-ui a.mui-btn--secondary:hover,
+.fewori-ui a.mui-btn--secondary:visited { color: var(--text-default); }
+.fewori-ui a.mui-btn--secondary:hover { color: var(--text-title); }
+.fewori-ui a.mui-btn--ghost,
+.fewori-ui a.mui-btn--ghost:hover,
+.fewori-ui a.mui-btn--ghost:visited { color: var(--text-default); }
+.fewori-ui a.mui-btn--danger,
+.fewori-ui a.mui-btn--danger:hover,
+.fewori-ui a.mui-btn--danger:visited { color: var(--error-text); }
+.fewori-ui a.mui-btn--elevated,
+.fewori-ui a.mui-btn--elevated:hover,
+.fewori-ui a.mui-btn--elevated:visited { color: var(--text-default); }
 .mui-btn--primary:hover:not(:disabled) { background: var(--primary-hover); }
 .mui-btn--secondary { background: var(--bg-selected); color: var(--text-default); }
 .mui-btn--secondary:hover:not(:disabled) {
@@ -990,7 +990,7 @@
   }
 }
 
-.morrow-ui .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.fewori-ui .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 .mui-sidebar__item--muted { opacity: 0.45; pointer-events: none; cursor: not-allowed; }
 
 
@@ -1418,7 +1418,7 @@ a.mui-tabs__tab {
 .mui-breadcrumbs a { color: var(--text-link); text-decoration: none; }
 
 /* overflow guards */
-.morrow-ui { overflow-x: clip; }
+.fewori-ui { overflow-x: clip; }
 .mui-shell, .mui-shell__main, .mui-shell__content { min-width: 0; max-width: 100%; }
 .mui-panel, .mui-data-table-wrap { max-width: 100%; }
 .mui-data-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -1518,11 +1518,11 @@ a.mui-tabs__tab {
 .mui-row-clickable:hover td { background: var(--bg-hover); }
 .mui-badge-inline { display: inline-flex !important; width: auto !important; max-width: max-content; }
 .mui-link-plain,
-.morrow-ui a.mui-link-plain {
+.fewori-ui a.mui-link-plain {
   color: inherit;
   text-decoration: none;
 }
-.morrow-ui a.mui-link-plain:hover { color: var(--text-link); }
+.fewori-ui a.mui-link-plain:hover { color: var(--text-link); }
 .mui-menu .mui-menu__item { width: 100%; }
 .mui-menu form { margin: 0; }
 .mui-menu form .mui-menu__item,
@@ -1558,9 +1558,9 @@ a.mui-tabs__tab {
 }
 .mui-side-sticky,
 .mui-side-sticky--ops,
-.morrow-ui .ops-review-side-stack,
-.morrow-ui .kyc-ops-side,
-.morrow-ui .kyc-side-column {
+.fewori-ui .ops-review-side-stack,
+.fewori-ui .kyc-ops-side,
+.fewori-ui .kyc-side-column {
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;

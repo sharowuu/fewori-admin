@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Drawer } from '@/components/morrow-ui'; // 'use client'
+import { Drawer } from '@/components/fewori-ui'; // 'use client'
 ```
 
 ## Props 表
@@ -22,7 +22,7 @@ import { Drawer } from '@/components/morrow-ui'; // 'use client'
 
 ## 最小可运行示例
 ```tsx
-import { Drawer } from '@/components/morrow-ui';
+import { Drawer } from '@/components/fewori-ui';
 
 <Drawer open={open} onClose={() => setOpen(false)} title="物流轨迹详情" side="right">
   <div className="mui-stack">

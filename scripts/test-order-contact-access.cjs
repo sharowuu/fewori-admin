@@ -6,14 +6,14 @@ const path = require('node:path');
 const Module = require('node:module');
 const root = path.resolve(__dirname, '..');
 assert.equal(process.cwd(), root);
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'morrow-contact-test-'));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'fewori-contact-test-'));
 Object.assign(process.env, {
-  MORROW_DB_PATH: path.join(scratch, 'test.db'),
-  MORROW_KYC_UPLOAD_DIR: path.join(scratch, 'files'),
-  MORROW_STRIPE_SANDBOX: '0',
-  MORROW_STRIPE_SANDBOX_CHECKOUT: '0',
+  FEWORI_DB_PATH: path.join(scratch, 'test.db'),
+  FEWORI_KYC_UPLOAD_DIR: path.join(scratch, 'files'),
+  FEWORI_STRIPE_SANDBOX: '0',
+  FEWORI_STRIPE_SANDBOX_CHECKOUT: '0',
   NODE_ENV: 'test',
-  MORROW_TEST_VERIFICATION_CODE: '123456'
+  FEWORI_TEST_VERIFICATION_CODE: '123456'
 });
 require('./load-local-typescript.cjs')();
 const resolve = Module._resolveFilename;
@@ -93,7 +93,7 @@ async function main() {
   const byEmail = await orders.listOrdersByEmail('guest-overseas@example.com');
   assert.equal(byEmail.length, 1);
 
-  const passwordHash = hashPassword('morrow1234');
+  const passwordHash = hashPassword('fewori1234');
   const buyer = await createBuyerUser({
     email: 'guest-overseas@example.com',
     passwordHash,

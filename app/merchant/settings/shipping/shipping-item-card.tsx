@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { MoreHorizontal } from 'lucide-react';
-import { Button, DropdownMenu, Icon, MenuDivider, MenuItem, Modal } from '@/components/morrow-ui';
+import { Button, DropdownMenu, Icon, MenuDivider, MenuItem, Modal } from '@/components/fewori-ui';
 
 type DeleteAction = (formData: FormData) => void | Promise<void>;
 

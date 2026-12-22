@@ -20,7 +20,7 @@ export async function PlatformOrderCard({ orderId, merchantId }: { orderId: stri
   const isPaid = order.status === 'paid';
   return <section className="ops-card platform-finance">
     <h2>USD 平台代收与结算</h2>
-    <p className="platform-description">买家付款后由 Morrow 代收。确认收货后起算 20 个自然日；转入子账户不等于银行到账。</p>
+    <p className="platform-description">买家付款后由 Fewori 代收。确认收货后起算 20 个自然日；转入子账户不等于银行到账。</p>
     <dl className="platform-values">
       <div><dt>{isPaid ? '买家实付' : '订单金额'}</dt><dd>{usd(Number(order.amount_cents))}</dd></div>
       <div><dt>实际支付费</dt><dd>{isPaid ? usd(nullableCents(order.processing_fee_cents)) : '—'}</dd></div>

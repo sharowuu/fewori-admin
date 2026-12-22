@@ -157,7 +157,7 @@ export async function createSandboxCheckoutOrder(submissionId: string, product: 
 function validatedSession(session: Stripe.Checkout.Session, order: TestOrder) {
   return order.expiresAt > 0 && session.livemode === false && SESSION_ID.test(session.id)
     && session.mode === 'payment' && session.client_reference_id === order.id
-    && session.metadata?.morrow_flow === orderFlow(order.product) && session.metadata?.order_id === order.id
+    && session.metadata?.fewori_flow === orderFlow(order.product) && session.metadata?.order_id === order.id
     && session.amount_total === order.amountCents && session.currency === order.currency
     && session.expires_at === order.expiresAt && (!order.sessionId || order.sessionId === session.id);
 }
@@ -232,7 +232,7 @@ export async function startSandboxHostedCheckout(token: string): Promise<string 
   if (!account.charges_enabled || account.capabilities?.card_payments !== 'active') throw new CheckoutError('account_not_ready');
 
   const feeCents = expectedFee(database, current);
-  const metadata = { morrow_flow: orderFlow(current.product), order_id: current.id };
+  const metadata = { fewori_flow: orderFlow(current.product), order_id: current.id };
   const order = reserveCheckoutInventory(database, token, current.accountId);
   if (order.status === 'paid') return null;
   const stripe = getStripe();
@@ -254,7 +254,7 @@ export async function startSandboxHostedCheckout(token: string): Promise<string 
         payment_intent_data: { metadata, ...(feeCents ? { application_fee_amount: feeCents } : {}) },
         expires_at: order.expiresAt,
         success_url: `${orderUrl}?checkout=returned`, cancel_url: `${orderUrl}?checkout=cancelled`
-      }, { ...options, idempotencyKey: `morrow-sandbox-checkout-${order.id}` });
+      }, { ...options, idempotencyKey: `fewori-sandbox-checkout-${order.id}` });
   if (!validatedSession(session, order)) throw new CheckoutError('stripe_unavailable');
   const latest = byToken(database, token);
   if (latest?.status === 'paid') return null;
@@ -327,7 +327,7 @@ export async function applyVerifiedSandboxCheckoutEvent(event: Stripe.Event) {
   if (!isSandboxCheckoutEnabled() || event.livemode !== false) return 'ignored';
   if (event.type !== 'checkout.session.completed' && event.type !== 'checkout.session.expired') return 'ignored';
   const snapshot = event.data.object;
-  const tagged = snapshot.metadata?.morrow_flow === SANDBOX_CHECKOUT_FLOW || snapshot.metadata?.morrow_flow === SANDBOX_COMMISSION_FLOW;
+  const tagged = snapshot.metadata?.fewori_flow === SANDBOX_CHECKOUT_FLOW || snapshot.metadata?.fewori_flow === SANDBOX_COMMISSION_FLOW;
   if (!tagged) return 'ignored';
   if (!SESSION_ID.test(snapshot.id) || !snapshot.metadata?.order_id || !event.account) return 'mismatch';
   const database = await getDatabase();
@@ -358,7 +358,7 @@ export async function applyVerifiedSandboxCheckoutEvent(event: Stripe.Event) {
     if (intent.id !== paymentIntentId || intent.livemode !== false || intent.status !== 'succeeded'
       || intent.amount !== order.amountCents || intent.amount_received !== order.amountCents || intent.currency !== order.currency
       || intent.transfer_data !== null && intent.transfer_data !== undefined
-      || intent.metadata?.morrow_flow !== orderFlow(order.product) || intent.metadata?.order_id !== order.id) return 'mismatch';
+      || intent.metadata?.fewori_flow !== orderFlow(order.product) || intent.metadata?.order_id !== order.id) return 'mismatch';
     const fee = intent.application_fee_amount ?? 0;
     if (isCommission(order.product)) {
       const expected = expectedFee(database, order);

@@ -1,6 +1,6 @@
 'use client';
 
-import { Select } from '@/components/morrow-ui';
+import { Select } from '@/components/fewori-ui';
 
 export function MerchantFilterSelect({
   defaultValue,

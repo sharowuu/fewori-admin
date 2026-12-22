@@ -2,7 +2,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
-if (process.cwd() !== root) throw new Error('Run this command from morrow-app');
+if (process.cwd() !== root) throw new Error('Run this command from fewori-app');
 
 // Next.js loads .env.local itself. This launcher does not open or print that file.
 // Non-secret overrides keep the sandbox away from the original DB and port 3001.
@@ -11,13 +11,13 @@ const child = spawn(process.execPath, [require.resolve('next/dist/bin/next'), 'd
   stdio: 'inherit',
   env: {
     ...process.env,
-    MORROW_STRIPE_SANDBOX: '1',
-    MORROW_STRIPE_SANDBOX_CHECKOUT: '1',
-    MORROW_SANDBOX_PAYMENT_FLOW: process.env.MORROW_SANDBOX_PAYMENT_FLOW === 'platform' ? 'platform' : 'merchant_direct',
-    MORROW_DB_PATH: path.join(root, 'data/stripe-sandbox.db'),
-    MORROW_UPLOAD_DIR: path.join(root, 'data/stripe-sandbox-uploads'),
-    MORROW_KYC_UPLOAD_DIR: path.join(root, 'data/stripe-sandbox-kyc'),
-    MORROW_SECURE_COOKIE: '0',
+    FEWORI_STRIPE_SANDBOX: '1',
+    FEWORI_STRIPE_SANDBOX_CHECKOUT: '1',
+    FEWORI_SANDBOX_PAYMENT_FLOW: process.env.FEWORI_SANDBOX_PAYMENT_FLOW === 'platform' ? 'platform' : 'merchant_direct',
+    FEWORI_DB_PATH: path.join(root, 'data/stripe-sandbox.db'),
+    FEWORI_UPLOAD_DIR: path.join(root, 'data/stripe-sandbox-uploads'),
+    FEWORI_KYC_UPLOAD_DIR: path.join(root, 'data/stripe-sandbox-kyc'),
+    FEWORI_SECURE_COOKIE: '0',
     NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3002'
   }
 });

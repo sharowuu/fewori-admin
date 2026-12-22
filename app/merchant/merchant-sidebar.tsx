@@ -15,7 +15,7 @@ type MerchantSidebarProps = {
 
 type MerchantLanguage = 'zh-CN' | 'en';
 
-const LANGUAGE_STORAGE_KEY = 'morrow_merchant_language';
+const LANGUAGE_STORAGE_KEY = 'fewori_merchant_language';
 
 export function MerchantSidebar({
   merchantName,
@@ -75,7 +75,7 @@ export function MerchantSidebar({
       <div className="merchant-sidebar-brand">
         <span className="merchant-sidebar-brand-mark" aria-hidden="true">M</span>
         <div>
-          <strong>Morrow</strong>
+          <strong>Fewori</strong>
           <span>Merchant workspace</span>
         </div>
       </div>

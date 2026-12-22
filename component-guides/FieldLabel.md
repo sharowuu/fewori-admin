@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { FieldLabel, renderFieldLabel } from '@/components/morrow-ui';
+import { FieldLabel, renderFieldLabel } from '@/components/fewori-ui';
 ```
 
 ## Props 表
@@ -17,7 +17,7 @@ import { FieldLabel, renderFieldLabel } from '@/components/morrow-ui';
 
 ## 最小可运行示例
 ```tsx
-import { FieldLabel } from '@/components/morrow-ui';
+import { FieldLabel } from '@/components/fewori-ui';
 
 <div className="mui-field">
   <FieldLabel>主要销售国家/地区 *</FieldLabel>

@@ -12,7 +12,7 @@ export class StripeSandboxError extends Error {
 
 // Never return credential values to pages or log them. The runtime alone uses them.
 export function getStripeSandboxConfiguration() {
-  const enabled = process.env.MORROW_STRIPE_SANDBOX === '1';
+  const enabled = process.env.FEWORI_STRIPE_SANDBOX === '1';
   const secret = process.env.STRIPE_SECRET_KEY?.trim() || '';
   const publishable = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim() || '';
   let status: StripeSandboxConfigStatus = 'ready';
@@ -54,7 +54,7 @@ export function assertSandboxAccountOwnership(account: Stripe.Account, merchantI
   if (merchantId === SANDBOX_COMMISSION_PRODUCT.merchantId) {
     if (!isSandboxCheckoutEnabled() || account.country !== 'US' || account.default_currency !== 'usd'
       || !hasCommissionAccountResponsibilities(account) || account.metadata?.merchant_id !== merchantId
-      || account.metadata?.morrow_environment !== 'sandbox' || account.metadata?.morrow_fixture !== SANDBOX_COMMISSION_FIXTURE) {
+      || account.metadata?.fewori_environment !== 'sandbox' || account.metadata?.fewori_fixture !== SANDBOX_COMMISSION_FIXTURE) {
       throw new StripeSandboxError('account_mismatch');
     }
     return;
@@ -62,9 +62,9 @@ export function assertSandboxAccountOwnership(account: Stripe.Account, merchantI
   const customFixture = merchantId === SANDBOX_CHECKOUT_PRODUCT.merchantId;
   const expectedType = customFixture ? 'custom' : 'express';
   if (account.type !== expectedType || account.metadata?.merchant_id !== merchantId
-    || account.metadata?.morrow_environment !== 'sandbox'
+    || account.metadata?.fewori_environment !== 'sandbox'
     || (customFixture && (!isSandboxCheckoutEnabled() || account.country !== 'US'
-      || account.metadata?.morrow_fixture !== SANDBOX_CUSTOM_FIXTURE))) {
+      || account.metadata?.fewori_fixture !== SANDBOX_CUSTOM_FIXTURE))) {
     throw new StripeSandboxError('account_mismatch');
   }
 }
@@ -92,7 +92,7 @@ export function logStripeSandboxError(context: string, error: unknown) {
   const allowedTypes = ['StripeConnectionError', 'StripeAuthenticationError', 'StripeInvalidRequestError', 'StripePermissionError', 'StripeRateLimitError', 'StripeAPIError'];
   const type = allowedTypes.includes(String(candidate.type)) ? String(candidate.type) : 'unknown';
   const status = typeof candidate.statusCode === 'number' && candidate.statusCode >= 400 && candidate.statusCode <= 599 ? candidate.statusCode : 'unknown';
-  console.warn(`[Morrow sandbox] ${context}: ${safeCode}; type=${type}; status=${status}`);
+  console.warn(`[Fewori sandbox] ${context}: ${safeCode}; type=${type}; status=${status}`);
 }
 
 export function hasUnexpiredKyc(kyc: { approved: boolean; expiresAt: string | null }) {

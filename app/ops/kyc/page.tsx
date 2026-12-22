@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Notice, EmptyState, MetricCard, PageHeader, StatusBadge, DataTableRow } from '@/components/morrow-ui';
+import { Notice, EmptyState, MetricCard, PageHeader, StatusBadge, DataTableRow } from '@/components/fewori-ui';
 import { requireAdmin } from '@/lib/admin-auth';
 import {
   getKycQueueCounts,

@@ -7,10 +7,10 @@ import { getSandboxCheckoutOverview, inspectSandboxPaymentReadiness } from '@/li
 import { isSandboxCheckoutEnabled, SANDBOX_COMMISSION_PATH, SANDBOX_CHECKOUT_PRODUCT as product } from '@/lib/stripe-sandbox-checkout-config';
 import { checkoutErrorMessage } from './copy';
 import styles from './checkout.module.css';
-import { MorrowUi } from '@/components/morrow-ui';
+import { FeworiUi } from '@/components/fewori-ui';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Morrow · 10 美元沙箱订单', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+export const metadata = { title: 'Fewori · 10 美元沙箱订单', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 
 export default async function SandboxCheckoutPage({ searchParams }: {
   searchParams?: { error?: string; check?: string };
@@ -27,10 +27,10 @@ export default async function SandboxCheckoutPage({ searchParams }: {
   const error = checkoutErrorMessage(searchParams?.error);
 
   return (
-    <MorrowUi as="div">
+    <FeworiUi as="div">
     <main className={styles.main}>
       <nav className={styles.nav} aria-label="沙箱导航">
-        <Link className={styles.brand} href="/merchant/settings/stripe">MORROW</Link>
+        <Link className={styles.brand} href="/merchant/settings/stripe">FEWORI</Link>
         <span className={styles.flag}>Stripe 沙箱 · 无真实扣款</span>
       </nav>
       <header className={styles.intro}>
@@ -65,8 +65,8 @@ export default async function SandboxCheckoutPage({ searchParams }: {
           <Link className="quiet-button" href={SANDBOX_COMMISSION_PATH} prefetch={false}>查看 2% 抽佣测试</Link>
         </div>
       </section>
-      <p className={styles.support}>此处的测试商品、订单和支付记录独立于 Morrow 的模拟业务数据。</p>
+      <p className={styles.support}>此处的测试商品、订单和支付记录独立于 Fewori 的模拟业务数据。</p>
     </main>
-    </MorrowUi>
+    </FeworiUi>
   );
 }

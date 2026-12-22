@@ -7,10 +7,10 @@ import { getSandboxCheckoutOverview, inspectSandboxPaymentReadiness } from '@/li
 import { isSandboxCheckoutEnabled, SANDBOX_CHECKOUT_PATH, SANDBOX_COMMISSION_PRODUCT as product } from '@/lib/stripe-sandbox-checkout-config';
 import { checkoutErrorMessage } from '../copy';
 import styles from '../checkout.module.css';
-import { MorrowUi } from '@/components/morrow-ui';
+import { FeworiUi } from '@/components/fewori-ui';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Morrow · 2% 沙箱抽佣', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+export const metadata = { title: 'Fewori · 2% 沙箱抽佣', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 
 export default async function CommissionPage({ searchParams }: { searchParams?: { check?: string; error?: string } }) {
   if (!isSandboxCheckoutEnabled()) notFound();
@@ -22,21 +22,21 @@ export default async function CommissionPage({ searchParams }: { searchParams?: 
   }
   const canCreate = readiness?.ready && overview.configuration.webhookConfigured && overview.stock > 0;
   const error = checkoutErrorMessage(searchParams?.error);
-  return <MorrowUi as="div"><main className={styles.main}>
+  return <FeworiUi as="div"><main className={styles.main}>
     <nav className={styles.nav} aria-label="抽佣测试导航">
-      <Link className={styles.brand} href={SANDBOX_CHECKOUT_PATH}>MORROW</Link>
+      <Link className={styles.brand} href={SANDBOX_CHECKOUT_PATH}>FEWORI</Link>
       <span className={styles.flag}>Stripe 沙箱 · 无真实扣款</span>
     </nav>
     <header className={styles.intro}>
       <h1>2% 平台服务费测试</h1>
-      <p>买家直接向测试商家付款，Morrow 另收服务费。不是商家总费率 2%，也不是 5% 包干价。</p>
+      <p>买家直接向测试商家付款，Fewori 另收服务费。不是商家总费率 2%，也不是 5% 包干价。</p>
     </header>
     <section className={styles.card} aria-label="抽佣规则与测试状态">
       <h2>{product.title}</h2>
       <p className={styles.description}>仅测试一笔新订单。不改原 Custom/Express 绑定、已付款订单、人民币模拟余额或提现。</p>
       <dl className={styles.rows}>
         <div><dt>买家实付</dt><dd className={styles.total}>10.00 USD</dd></div>
-        <div><dt>Morrow 服务费</dt><dd>2% · 0.20 USD</dd></div>
+        <div><dt>Fewori 服务费</dt><dd>2% · 0.20 USD</dd></div>
         <div><dt>Stripe 处理费</dt><dd>商家承担 · 按实际账单核对</dd></div>
         <div><dt>商家净额</dt><dd>9.80 USD 再减 Stripe 实际处理费</dd></div>
         <div><dt>无法追回的商家负余额</dt><dd>必须核验 Stripe 为责任方</dd></div>
@@ -61,5 +61,5 @@ export default async function CommissionPage({ searchParams }: { searchParams?: 
       </div>
     </section>
     <p className={styles.support}>付款成功与佣金到账分别核对；未收到应用费/余额交易时显示待核对，不按估算显示实收。争议中心、完整对账和退款另行开发。</p>
-  </main></MorrowUi>;
+  </main></FeworiUi>;
 }

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { type FormEvent, useState, useTransition } from 'react';
 import { lookupOrdersAction } from '@/app/actions/orders';
 import type { OrderSummary } from '@/lib/orders';
-import { Button, Input } from '@/components/morrow-ui';
+import { Button, Input } from '@/components/fewori-ui';
 
 const money = new Intl.NumberFormat('zh-CN', {
   style: 'currency',

@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { submitKycAction } from '@/app/actions/kyc';
-import { Modal, Button, Checkbox } from '@/components/morrow-ui';
+import { Modal, Button, Checkbox } from '@/components/fewori-ui';
 
 function SubmitButton({ accepted }: { accepted: boolean }) {
   const { pending } = useFormStatus();
@@ -56,7 +56,7 @@ function SubmitDialog({
           required
           checked={accepted}
           onChange={event => setAccepted(event.target.checked)}
-          label="我确认提交的经营资料及附件准确，并知悉 Morrow 留存这些资料用于平台资质审核和后续风控。此确认不是接受 Stripe 的服务条款。"
+          label="我确认提交的经营资料及附件准确，并知悉 Fewori 留存这些资料用于平台资质审核和后续风控。此确认不是接受 Stripe 的服务条款。"
         />
 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>

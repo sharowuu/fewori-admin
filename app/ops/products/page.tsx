@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { EmptyState, MetricCard, PageHeader, StatusBadge, DataTableRow, EphemeralToast } from '@/components/morrow-ui';
+import { EmptyState, MetricCard, PageHeader, StatusBadge, DataTableRow, EphemeralToast } from '@/components/fewori-ui';
 import { MerchantFilterSelect } from './merchant-filter-select';
 import { requireAdmin } from '@/lib/admin-auth';
 import { listMerchantSummaries } from '@/lib/ops';

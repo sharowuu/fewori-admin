@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Icon, MUI_ICON_STROKE } from '@/components/morrow-ui';
+import { Icon, MUI_ICON_STROKE } from '@/components/fewori-ui';
 ```
 
 ## Props 表（继承 `Omit<LucideProps, 'size' | 'strokeWidth'>`）
@@ -20,7 +20,7 @@ import { Icon, MUI_ICON_STROKE } from '@/components/morrow-ui';
 ## 最小可运行示例
 ```tsx
 import { ShieldCheck } from 'lucide-react';
-import { Icon } from '@/components/morrow-ui';
+import { Icon } from '@/components/fewori-ui';
 
 <Icon icon={ShieldCheck} size="badge" />
 ```

@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { FilterChip } from '@/components/morrow-ui';
+import { FilterChip } from '@/components/fewori-ui';
 ```
 
 ## Props 表（继承 `ButtonHTMLAttributes<HTMLButtonElement>`）
@@ -20,7 +20,7 @@ import { FilterChip } from '@/components/morrow-ui';
 ## 最小可运行示例
 ```tsx
 import { Filter } from 'lucide-react';
-import { FilterChip } from '@/components/morrow-ui';
+import { FilterChip } from '@/components/fewori-ui';
 
 <FilterChip icon={Filter} active={status === 'pending'} onClick={toggleFilter}>
   状态：待审核

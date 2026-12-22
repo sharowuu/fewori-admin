@@ -29,4 +29,4 @@ check_key STRIPE_WEBHOOK_SECRET whsec_
 echo "STRIPE_CONNECT_COUNTRY：$(awk -F= '$1 == "STRIPE_CONNECT_COUNTRY" {print $2}' .env.local)"
 echo "STRIPE_PLATFORM_FEE_PERCENT：$(awk -F= '$1 == "STRIPE_PLATFORM_FEE_PERCENT" {print $2}' .env.local)"
 echo "NEXT_PUBLIC_APP_URL：$(awk -F= '$1 == "NEXT_PUBLIC_APP_URL" {print $2}' .env.local)"
-echo "MORROW_SECURE_COOKIE：$(awk -F= '$1 == "MORROW_SECURE_COOKIE" {print $2}' .env.local)"
+echo "FEWORI_SECURE_COOKIE：$(awk -F= '$1 == "FEWORI_SECURE_COOKIE" {print $2}' .env.local)"

@@ -6,7 +6,7 @@
 
 ## 引入方式
 ```tsx
-import { Select } from '@/components/morrow-ui'; // 'use client' 组件，可被 Server Component 直接导入
+import { Select } from '@/components/fewori-ui'; // 'use client' 组件，可被 Server Component 直接导入
 ```
 
 ## Props 表（继承 `SelectHTMLAttributes<HTMLSelectElement>`）
@@ -21,7 +21,7 @@ import { Select } from '@/components/morrow-ui'; // 'use client' 组件，可被
 
 ## 最小可运行示例
 ```tsx
-import { Select } from '@/components/morrow-ui';
+import { Select } from '@/components/fewori-ui';
 
 <Select
   label="运费计费方式"

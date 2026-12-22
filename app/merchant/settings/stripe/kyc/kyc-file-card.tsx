@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { Trash2 } from 'lucide-react';
-import { Button, FileTypeIcon } from '@/components/morrow-ui';
+import { Button, FileTypeIcon } from '@/components/fewori-ui';
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;

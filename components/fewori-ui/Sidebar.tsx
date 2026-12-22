@@ -121,7 +121,7 @@ export function Sidebar({ brand, groups, account, footer, className }: SidebarPr
     <>
       {drawer ? (
         <header className="mui-topbar">
-          <div className="mui-topbar__brand">{brand ?? 'Morrow'}</div>
+          <div className="mui-topbar__brand">{brand ?? 'Fewori'}</div>
           <button
             ref={drawer.triggerRef}
             type="button"
