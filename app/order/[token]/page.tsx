@@ -10,6 +10,7 @@ import {
 } from '@/app/actions/orders';
 import { getCurrentAdmin } from '@/lib/admin-auth';
 import { getOrderByToken } from '@/lib/orders';
+import { getProductById } from '@/lib/products';
 import { getPlatformOrder } from '@/lib/platform-payments';
 import { getMerchantDirectOrder, reconcileMerchantDirectPayment } from '@/lib/merchant-direct-payments';
 import {
@@ -23,13 +24,12 @@ import { logStripeSandboxError } from '@/lib/stripe-sandbox';
 import { merchantDirectEnabled } from '@/lib/merchant-direct-config';
 import { platformCheckoutAction, buyerPaymentRefreshAction } from '@/app/actions/platform-payments';
 import { matchCarrierTracking } from '@/lib/carrier-tracking';
-import { Notice, MorrowUi, StatusBadge } from '@/components/morrow-ui';
+import { Notice, MorrowUi, ButtonLink } from '@/components/morrow-ui';
 import { CopyTrackingButton } from './copy-tracking';
-import { RefundRequestModal } from './refund-request-modal';
 
 export const dynamic = 'force-dynamic';
 
-const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
+const dateTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
@@ -37,46 +37,18 @@ const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
   minute: '2-digit'
 });
 
-type ProgressStepId = 'placed' | 'paid' | 'shipped' | 'completed';
+const shortDateFormatter = new Intl.DateTimeFormat('zh-CN', {
+  month: 'long',
+  day: 'numeric'
+});
 
-function statusTone(completed: boolean, shipped: boolean, paid: boolean, status: string) {
-  if (completed) return 'success' as const;
-  if (shipped) return 'highlight' as const;
-  if (paid) return 'success' as const;
-  if (status === 'cancelled' || status === 'refunded') return 'error' as const;
-  return 'warning' as const;
-}
-
-function progressSteps(args: {
-  paid: boolean;
-  shipped: boolean;
-  completed: boolean;
-  cancelled: boolean;
-  refunded: boolean;
-}): { id: ProgressStepId; label: string; done: boolean; current: boolean }[] {
-  const { paid, shipped, completed, cancelled, refunded } = args;
-  const terminal = cancelled || refunded;
-  const currentId: ProgressStepId = completed
-    ? 'completed'
-    : shipped
-      ? 'shipped'
-      : paid
-        ? 'paid'
-        : 'placed';
-
-  const defs: { id: ProgressStepId; label: string; reached: boolean }[] = [
-    { id: 'placed', label: '已下单', reached: true },
-    { id: 'paid', label: '已付款', reached: paid || shipped || completed },
-    { id: 'shipped', label: '已发货', reached: shipped || completed },
-    { id: 'completed', label: '已完成', reached: completed }
-  ];
-
-  return defs.map(step => ({
-    id: step.id,
-    label: step.label,
-    done: step.reached && !terminal,
-    current: !terminal && step.id === currentId
-  }));
+function formatShortDate(iso: string | null | undefined) {
+  if (!iso) return null;
+  try {
+    return shortDateFormatter.format(new Date(iso));
+  } catch {
+    return null;
+  }
 }
 
 export default async function OrderConfirmationPage({
@@ -98,10 +70,11 @@ export default async function OrderConfirmationPage({
   await maybeAutoConfirmDirectOrder(params.token);
   let order = await getOrderByToken(params.token);
   if (!order) notFound();
-  const [platform, direct, admin] = await Promise.all([
+  const [platform, direct, admin, product] = await Promise.all([
     getPlatformOrder(order.id),
     getMerchantDirectOrder(order.id),
-    getCurrentAdmin()
+    getCurrentAdmin(),
+    getProductById(order.productId)
   ]);
   const afterSales = direct ? await listAfterSalesForOrder(order.id) : [];
   const openAfterSale = direct ? await getOpenAfterSale(order.id) : null;
@@ -123,6 +96,10 @@ export default async function OrderConfirmationPage({
   const completed = Boolean(order.confirmedAt);
   const cancelled = order.status === 'cancelled';
   const refunded = order.status === 'refunded';
+  const refundedCents = direct ? Number(direct.refunded_cents || 0) : 0;
+  const amountCents = direct ? Number(direct.amount_cents) : order.totalCents;
+  const remainingRefundableCents = Math.max(0, amountCents - refundedCents);
+  const fullyRefunded = refunded || (refundedCents > 0 && refundedCents >= amountCents);
   const checking = stripeOrder && returned && order.status === 'awaiting_payment';
   const awaitingReview = Boolean(
     direct
@@ -131,61 +108,73 @@ export default async function OrderConfirmationPage({
     && !direct.session_id
     && Number(direct.expires_at) - Math.floor(Date.now() / 1000) < 1800
   );
-  const justPaid = paid && (searchParams?.paid === '1' || returned);
   const isTestPayment = stripeOrder;
-  const statusText = completed
-    ? '已完成'
-    : shipped
-      ? '已发货'
-      : paid
-        ? '已付款'
-        : cancelled
-          ? '已取消'
-          : refunded
-            ? '已退款'
-            : checking
-              ? '待核验'
-              : awaitingReview
-                ? '待核对'
-                : '待付款';
-
-  const steps = progressSteps({ paid, shipped, completed, cancelled, refunded });
+  const buyAgainHref = product?.slug ? `/p/${encodeURIComponent(product.slug)}` : null;
+  const canRequestAfterSale = Boolean(
+    direct
+    && order.status === 'paid'
+    && !openAfterSale
+    && remainingRefundableCents > 0
+  );
+  const afterSaleHref = canRequestAfterSale
+    ? `/order/${encodeURIComponent(order.publicToken)}/return`
+    : null;
   const carrierMatch = matchCarrierTracking(order.carrier, order.trackingNumber);
 
-  let title: string;
-  let subtitle: string | null;
-  if (justPaid) {
-    title = '谢谢，你的订单已确认';
-    subtitle = null;
+  // Status card — one skeleton, content swaps by state (Shopify OSP style)
+  let statusTitle: string;
+  let statusDate: string | null;
+  let statusDescription: string;
+  let showTracking = false;
+
+  if (cancelled) {
+    statusTitle = '已取消';
+    statusDate = formatShortDate(order.updatedAt) || formatShortDate(order.createdAt);
+    statusDescription = '订单已取消。';
+  } else if (fullyRefunded) {
+    statusTitle = '已退款';
+    statusDate = formatShortDate(order.updatedAt);
+    statusDescription = '退款已处理完成。';
   } else if (completed) {
-    title = '订单已完成';
-    subtitle = '感谢你的购买。';
+    statusTitle = '已完成';
+    statusDate = formatShortDate(order.confirmedAt);
+    statusDescription = '你已确认收货。';
   } else if (shipped) {
-    title = '商家已发货';
-    subtitle = '确认收到商品后可以完成订单。';
+    statusTitle = '运输中';
+    statusDate = formatShortDate(order.shippedAt) || formatShortDate(order.updatedAt);
+    statusDescription = '这票货正在运输中。';
+    showTracking = true;
   } else if (paid) {
-    title = '已付款，等待发货';
-    subtitle = '商家正在准备你的订单。';
-  } else if (cancelled) {
-    title = '订单已关闭';
-    subtitle = '如仍需购买，请从商品页重新下单。';
-  } else if (refunded) {
-    title = '订单已退款';
-    subtitle = '退款已处理完成。';
+    statusTitle = '已确认';
+    statusDate = formatShortDate(order.paidAt) || formatShortDate(order.createdAt);
+    statusDescription = '我们已收到你的订单。';
   } else if (checking) {
-    title = '正在确认付款';
-    subtitle = '请不要重复付款。';
+    statusTitle = verifyFailed ? '暂时无法确认付款' : '正在确认付款';
+    statusDate = formatShortDate(order.updatedAt);
+    statusDescription = verifyFailed
+      ? '请稍后刷新支付状态，不要重复付款。'
+      : '请不要重复付款。';
+  } else if (awaitingReview) {
+    statusTitle = '待核对';
+    statusDate = formatShortDate(order.updatedAt);
+    statusDescription = '原收银台状态待核对，请勿重复下单。';
   } else if (checkoutCancelled) {
-    title = '付款未完成';
-    subtitle = '你可以继续支付当前订单，无需重新下单。';
+    statusTitle = '付款未完成';
+    statusDate = formatShortDate(order.createdAt);
+    statusDescription = '你可以继续支付当前订单，无需重新下单。';
   } else {
-    title = '订单已创建';
-    subtitle = paymentPaused
+    statusTitle = '待付款';
+    statusDate = formatShortDate(order.createdAt);
+    statusDescription = paymentPaused
       ? '此订单的付款方式已暂停。'
       : stripeOrder
         ? '请完成付款以锁定库存。'
         : '订单当前为待付款状态。';
   }
+
+  const displayTotalCents = fullyRefunded
+    ? 0
+    : Math.max(0, order.totalCents - refundedCents);
 
   return (
     <MorrowUi as="div">
@@ -198,116 +187,138 @@ export default async function OrderConfirmationPage({
           </div>
         </header>
 
-        <section className="mui-order-hero">
-          <div className="mui-order-hero__title-row">
-            <h1 className="mui-public-product__title">{title}</h1>
-            {isTestPayment ? <span className="mui-order-test-tag">测试</span> : null}
+        <div className="mui-order-shell">
+        {/* Top: order number + date + actions (Shopify: Buy again / Request return) */}
+        <section className="mui-order-header">
+          <div className="mui-order-header__meta">
+            <h1 className="mui-order-header__title">
+              订单 {order.orderNumber}
+              {isTestPayment ? <span className="mui-order-test-tag">测试</span> : null}
+            </h1>
+            <p className="mui-muted mui-order-header__date">
+              {formatShortDate(order.createdAt) || dateTimeFormatter.format(new Date(order.createdAt))}
+            </p>
           </div>
-          {subtitle ? <p className="mui-muted">{subtitle}</p> : null}
-          <p className="mui-tiny">订单号 <strong>{order.orderNumber}</strong></p>
+          <div className="mui-order-header__actions">
+            {afterSaleHref ? (
+              <ButtonLink href={afterSaleHref} variant="secondary">
+                申请退货
+              </ButtonLink>
+            ) : null}
+            {buyAgainHref ? (
+              <ButtonLink href={buyAgainHref} variant="secondary">
+                再次购买
+              </ButtonLink>
+            ) : null}
+          </div>
         </section>
 
         {searchParams?.error ? <Notice tone="error"><p>{searchParams.error}</p></Notice> : null}
         {searchParams?.cancelled ? <Notice tone="success"><p>未付款订单已取消。</p></Notice> : null}
         {searchParams?.reconciled && searchParams.note ? <Notice tone="info"><p>{searchParams.note}</p></Notice> : null}
+        {searchParams?.aftersale ? <Notice tone="success"><p>售后申请已提交，等待商家处理。</p></Notice> : null}
 
         <div className="mui-order-layout">
           <div className="mui-order-layout__main mui-stack">
-            {/* Progress */}
-            <section className="mui-panel">
-              <div className="mui-panel__head">
-                <h2 className="mui-identity__title">订单进度</h2>
-                <StatusBadge tone={statusTone(completed, shipped, paid, order.status)}>{statusText}</StatusBadge>
-              </div>
-              <div className="mui-panel__body">
-                {cancelled || refunded ? (
-                  <Notice tone="error">
-                    <p><strong>{cancelled ? '已取消' : '已退款'}</strong> · 这是订单的结束状态。</p>
-                  </Notice>
-                ) : (
-                  <ol className="mui-order-progress" aria-label="订单进度">
-                    {steps.map((step, index) => (
-                      <li
-                        key={step.id}
-                        className={[
-                          'mui-order-progress__item',
-                          step.done ? 'mui-order-progress__item--done' : null,
-                          step.current ? 'mui-order-progress__item--current' : null
-                        ].filter(Boolean).join(' ')}
-                      >
-                        {index > 0 ? <span className="mui-order-progress__connector" aria-hidden="true" /> : null}
-                        <span className="mui-order-progress__dot" aria-hidden="true">
-                          {step.done && !step.current ? '✓' : index + 1}
-                        </span>
-                        <span className="mui-order-progress__label">{step.label}</span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                <p className="mui-tiny" style={{ marginTop: 12 }}>
-                  下单时间 {dateFormatter.format(new Date(order.createdAt))}
-                </p>
-              </div>
-            </section>
-
-            {/* Logistics — primary after progress */}
-            {(paid || shipped || completed) && !cancelled ? (
-              <section className="mui-panel">
-                <div className="mui-panel__head">
-                  <h2 className="mui-identity__title">物流</h2>
+            {/* Single status card */}
+            <section className="mui-panel mui-order-status-card" aria-label="订单状态">
+              <div className="mui-panel__body mui-stack">
+                <div className="mui-order-status-card__head">
+                  <h2 className="mui-order-status-card__title">{statusTitle}</h2>
+                  {statusDate ? <p className="mui-muted">{statusDate}</p> : null}
                 </div>
-                <div className="mui-panel__body mui-stack">
-                  {shipped ? (
-                    <>
-                      <div>
-                        <span className="mui-tiny">物流公司</span>
-                        <p className="mui-identity__title">{order.carrier || '—'}</p>
-                      </div>
-                      <div>
-                        <span className="mui-tiny">物流单号</span>
-                        <div className="mui-order-tracking-row">
+                <p className="mui-order-status-card__desc">{statusDescription}</p>
+
+                {showTracking ? (
+                  <div className="mui-order-status-card__tracking mui-stack">
+                    <div>
+                      <span className="mui-tiny">物流公司</span>
+                      <p className="mui-identity__title">{order.carrier || '—'}</p>
+                    </div>
+                    <div>
+                      <span className="mui-tiny">物流单号</span>
+                      <div className="mui-order-tracking-row">
+                        {carrierMatch && order.trackingNumber ? (
+                          <p className="mui-identity__title">
+                            <a
+                              className="mui-link"
+                              href={carrierMatch.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {order.trackingNumber}
+                            </a>
+                          </p>
+                        ) : (
                           <p className="mui-identity__title">{order.trackingNumber || '—'}</p>
-                          {order.trackingNumber ? (
-                            <CopyTrackingButton trackingNumber={order.trackingNumber} />
-                          ) : null}
-                        </div>
-                      </div>
-                      <div>
-                        <span className="mui-tiny">发货时间</span>
-                        <p className="mui-identity__title">
-                          {order.shippedAt ? dateFormatter.format(new Date(order.shippedAt)) : '—'}
-                        </p>
+                        )}
+                        {order.trackingNumber ? (
+                          <CopyTrackingButton trackingNumber={order.trackingNumber} />
+                        ) : null}
                       </div>
                       {carrierMatch ? (
-                        <p>
+                        <p className="mui-tiny" style={{ marginTop: 4 }}>
                           <a
                             className="mui-link"
                             href={carrierMatch.url}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            到{carrierMatch.label}网站查看
+                            到{carrierMatch.label}网站查询
                           </a>
                         </p>
                       ) : null}
-                    </>
-                  ) : (
-                    <p className="mui-muted">商家尚未发货</p>
-                  )}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            {/* After-sale results stay on this page */}
+            {direct && (order.status === 'paid' || order.status === 'refunded') && afterSales.length > 0 ? (
+              <section className="mui-panel mui-order-secondary" aria-label="售后进度">
+                <div className="mui-panel__head">
+                  <h2 className="mui-identity__title">售后</h2>
+                </div>
+                <div className="mui-panel__body mui-stack">
+                  {afterSales.map(item => (
+                    <Notice
+                      key={item.id}
+                      tone={item.status === 'rejected' ? 'error' : item.status === 'approved_waiting_stripe' ? 'warning' : 'info'}
+                    >
+                      <p>
+                        <strong>
+                          {afterSaleStatusLabel(
+                            item,
+                            order.status,
+                            refundedCents,
+                            amountCents
+                          )}
+                        </strong>
+                        {' · '}{item.kind === 'return' ? '退货' : '退款'}
+                        <br />原因：{item.reason}
+                        {item.status === 'rejected' && item.decisionReason ? (
+                          <><br />拒绝原因：{item.decisionReason}</>
+                        ) : null}
+                      </p>
+                    </Notice>
+                  ))}
+                  {shipped && !completed && !fullyRefunded ? (
+                    <p className="mui-tiny">
+                      若买家未确认收货，发货 {DIRECT_AUTO_CONFIRM_DAYS} 天后打开本页会自动确认。
+                    </p>
+                  ) : null}
                 </div>
               </section>
             ) : null}
 
-            {/* Confirm receipt — keep existing rules */}
+            {/* Confirm receipt — secondary */}
             {completed ? (
-              <Notice tone="success">
-                <p>
-                  <strong>已确认收货</strong>
-                  {' · '}确认时间：{order.confirmedAt ? dateFormatter.format(new Date(order.confirmedAt)) : '—'}
-                </p>
-              </Notice>
-            ) : shipped ? (
-              <section className="mui-panel">
+              <p className="mui-tiny mui-order-secondary-note">
+                确认收货时间：{order.confirmedAt ? dateTimeFormatter.format(new Date(order.confirmedAt)) : '—'}
+              </p>
+            ) : shipped && !fullyRefunded && !cancelled ? (
+              <section className="mui-panel mui-order-secondary">
                 <div className="mui-panel__body mui-stack">
                   <div>
                     <h2 className="mui-identity__title">已经收到商品？</h2>
@@ -319,77 +330,39 @@ export default async function OrderConfirmationPage({
                   </div>
                   <form action={confirmOrderReceiptAction}>
                     <input type="hidden" name="token" value={order.publicToken} />
-                    <button className="mui-btn mui-btn--primary" type="submit">确认收货</button>
+                    <button className="mui-btn mui-btn--secondary" type="submit">确认收货</button>
                   </form>
                 </div>
               </section>
             ) : null}
 
-            {/* After-sales — secondary, below logistics */}
-            {direct && (order.status === 'paid' || order.status === 'refunded') ? (
-              <section className="mui-panel mui-order-secondary">
-                <div className="mui-panel__head">
-                  <h2 className="mui-identity__title">售后</h2>
+            {/* Contact + shipping details */}
+            <section className="mui-panel" aria-label="订单详情">
+              <div className="mui-panel__head">
+                <h2 className="mui-identity__title">详情</h2>
+              </div>
+              <div className="mui-panel__body mui-order-details">
+                <div>
+                  <span className="mui-tiny">联系方式</span>
+                  <p className="mui-identity__title">{order.customerPhone || '—'}</p>
+                  {order.customerEmail ? <p className="mui-muted">{order.customerEmail}</p> : null}
                 </div>
-                <div className="mui-panel__body mui-stack">
-                  {searchParams?.aftersale ? <Notice tone="success"><p>售后申请已更新。</p></Notice> : null}
-                  {afterSales.map(item => (
-                    <Notice
-                      key={item.id}
-                      tone={item.status === 'rejected' ? 'error' : item.status === 'approved_waiting_stripe' ? 'warning' : 'info'}
-                    >
-                      <p>
-                        <strong>
-                          {afterSaleStatusLabel(
-                            item,
-                            order.status,
-                            Number(direct.refunded_cents || 0),
-                            Number(direct.amount_cents)
-                          )}
-                        </strong>
-                        {' · '}{item.kind === 'return' ? '退货' : '退款'} {(item.amountCents / 100).toFixed(2)} USD
-                        <br />原因：{item.reason}
-                        {item.status === 'rejected' && item.decisionReason ? (
-                          <><br />拒绝原因：{item.decisionReason}</>
-                        ) : null}
-                      </p>
-                    </Notice>
-                  ))}
-                  {Number(direct.refunded_cents || 0) > 0 && order.status !== 'refunded' ? (
-                    <Notice tone="info">
-                      <p>已登记退款 {(Number(direct.refunded_cents) / 100).toFixed(2)} USD（累计），尚未全额退款。</p>
-                    </Notice>
-                  ) : null}
-
-                  {order.status === 'paid' && !openAfterSale && order.fulfillmentStatus !== 'fulfilled' ? (
-                    <RefundRequestModal
-                      orderId={order.id}
-                      token={order.publicToken}
-                      kind="refund"
-                      maxAmountDollars={Math.max(0, Number(direct.amount_cents) - Number(direct.refunded_cents || 0)) / 100}
-                      defaultAmountDollars={(Math.max(0, Number(direct.amount_cents) - Number(direct.refunded_cents || 0)) / 100).toFixed(2)}
-                    />
-                  ) : null}
-
-                  {order.status === 'paid' && !openAfterSale && order.fulfillmentStatus === 'fulfilled' ? (
-                    <RefundRequestModal
-                      orderId={order.id}
-                      token={order.publicToken}
-                      kind="return"
-                      maxAmountDollars={Math.max(0, Number(direct.amount_cents) - Number(direct.refunded_cents || 0)) / 100}
-                    />
-                  ) : null}
-
-                  {shipped && !completed ? (
-                    <p className="mui-tiny">
-                      若买家未确认收货，发货 {DIRECT_AUTO_CONFIRM_DAYS} 天后打开本页会自动确认。
-                    </p>
-                  ) : null}
+                <div>
+                  <span className="mui-tiny">收货地址</span>
+                  <p className="mui-identity__title">{order.customerName}</p>
+                  <p className="mui-muted">
+                    {order.shippingAddress}
+                    <br />
+                    {order.shippingProvince} {order.shippingCity}
+                    {order.shippingPostal ? ` ${order.shippingPostal}` : ''}
+                    <br />
+                    {order.shippingCountry}
+                  </p>
                 </div>
-              </section>
-            ) : null}
+              </div>
+            </section>
 
-            {/* Admin tools — keep, but secondary so they don't overshadow buyer view */}
+            {/* Admin tools — de-emphasized */}
             {admin ? (
               <section className="mui-panel mui-order-admin">
                 <div className="mui-panel__head">
@@ -450,7 +423,7 @@ export default async function OrderConfirmationPage({
             ) : null}
           </div>
 
-          {/* Sidebar: product, amounts, shipping address — Shopify-like */}
+          {/* Order summary — right on desktop, below on mobile */}
           <aside className="mui-order-layout__aside mui-stack">
             <section className="mui-panel">
               <div className="mui-panel__head">
@@ -469,40 +442,39 @@ export default async function OrderConfirmationPage({
                 </div>
 
                 <div className="mui-order-totals">
-                  <div><span className="mui-tiny">商品小计</span><strong className="mui-money">{money.format(order.subtotalCents / 100)}</strong></div>
+                  <div>
+                    <span className="mui-tiny">商品小计</span>
+                    <strong className="mui-money">{money.format(order.subtotalCents / 100)}</strong>
+                  </div>
                   <div>
                     <span className="mui-tiny">运费{order.shippingTemplateName ? ` · ${order.shippingTemplateName}` : ''}</span>
                     <strong className="mui-money">{money.format(order.shippingCents / 100)}</strong>
                   </div>
+                  {refundedCents > 0 ? (
+                    <div>
+                      <span className="mui-tiny">已退款</span>
+                      <strong className="mui-money">−{money.format(refundedCents / 100)}</strong>
+                    </div>
+                  ) : null}
                   <div>
-                    <span className="mui-tiny">{paid && stripeOrder ? '已付合计' : '应付合计'}</span>
-                    <strong className="mui-money">{money.format(order.totalCents / 100)}</strong>
+                    <span className="mui-tiny">
+                      {fullyRefunded
+                        ? '合计'
+                        : paid && stripeOrder
+                          ? '已付合计'
+                          : paid
+                            ? '合计'
+                            : '应付合计'}
+                    </span>
+                    <strong className="mui-money">{money.format(displayTotalCents / 100)}</strong>
                   </div>
-                </div>
-              </div>
-            </section>
-
-            <section className="mui-panel">
-              <div className="mui-panel__head">
-                <h2 className="mui-identity__title">收货信息</h2>
-              </div>
-              <div className="mui-panel__body mui-stack">
-                <div>
-                  <span className="mui-tiny">收货人</span>
-                  <p className="mui-identity__title">{order.customerName}</p>
-                  <p className="mui-muted">{order.customerPhone}<br />{order.customerEmail}</p>
-                </div>
-                <div>
-                  <span className="mui-tiny">收货地址</span>
-                  <p className="mui-identity__title">{order.shippingProvince} {order.shippingCity}</p>
-                  <p className="mui-muted">{order.shippingAddress}<br />{order.shippingPostal || ''} {order.shippingCountry}</p>
                 </div>
               </div>
             </section>
           </aside>
         </div>
 
-        {/* Round6 #8: payment actions at page bottom, after shipping address */}
+        {/* Unpaid: pay + cancel, inside this skeleton */}
         {checkoutCancelled && order.status === 'awaiting_payment' ? (
           <Notice tone="warning"><p><strong>付款未完成</strong> · 你可以继续支付原来的订单，不会新建订单。</p></Notice>
         ) : null}
@@ -522,7 +494,6 @@ export default async function OrderConfirmationPage({
                       ? (checkoutCancelled ? '继续完成付款' : '完成付款')
                       : '完成模拟支付'}
               </h2>
-              {stripeOrder ? <span className="mui-order-test-tag">测试</span> : null}
             </div>
             <div className="mui-panel__body mui-order-payment__body">
               {checking ? (
@@ -550,7 +521,7 @@ export default async function OrderConfirmationPage({
                     </button>
                   </form>
                 ) : null}
-                {!checking && !awaitingReview && direct ? (
+                {!checking && !awaitingReview && (direct || order.currency === 'CNY') ? (
                   <form action={cancelOrderAction}>
                     <input type="hidden" name="token" value={order.publicToken} />
                     <button className="mui-btn mui-btn--secondary" type="submit">取消未付款订单</button>
@@ -567,6 +538,7 @@ export default async function OrderConfirmationPage({
             </div>
           </section>
         ) : null}
+        </div>
       </main>
     </MorrowUi>
   );

@@ -12,7 +12,9 @@
     "sandbox:prepare-custom": "node scripts/prepare-custom-stripe-sandbox.cjs",
     "sandbox:prepare-commission": "node scripts/prepare-commission-stripe-sandbox.cjs",
     "sandbox:test": "node scripts/test-stripe-sandbox.cjs && node scripts/test-stripe-sandbox-checkout.cjs && node scripts/test-stripe-sandbox-commission.cjs && node scripts/test-stripe-sandbox-onboarding.cjs && node scripts/test-platform-payments.cjs && node scripts/test-merchant-direct-payments.cjs && node scripts/test-order-contact-access.cjs && node scripts/test-merchant-direct-after-sales.cjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "ds:check": "node scripts/check-design-system.mjs",
+    "ds:report": "node scripts/check-design-system.mjs --report"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

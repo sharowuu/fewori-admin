@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { EmptyState, MetricCard, PageHeader, Select, StatusBadge, DataTableRow, EphemeralToast } from '@/components/morrow-ui';
+import { EmptyState, MetricCard, PageHeader, StatusBadge, DataTableRow, EphemeralToast } from '@/components/morrow-ui';
+import { MerchantFilterSelect } from './merchant-filter-select';
 import { requireAdmin } from '@/lib/admin-auth';
 import { listMerchantSummaries } from '@/lib/ops';
 import {
@@ -121,9 +122,7 @@ export default async function OpsProductsPage({
           <form className="moderation-filter-form ops-products-filter" action="/ops/products">
             {status !== 'all' ? <input type="hidden" name="status" value={status} /> : null}
             <div className="ops-products-filter__merchant">
-              <Select
-                name="merchantId"
-                aria-label="商家"
+              <MerchantFilterSelect
                 defaultValue={merchantId}
                 options={[{ value: '', label: '全部商家' }, ...merchants.map(merchant => ({ value: merchant.id, label: merchant.name }))]}
               />

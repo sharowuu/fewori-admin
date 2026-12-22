@@ -2,6 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { getDatabase, persistDatabase, queryAll, queryOne } from './db';
 import { getMerchantKycEligibility } from './kyc';
 import {
+  getProductDisplayImageUrl,
+  type ProductDisplayImageMode,
+  type ProductIntroContent,
+  type ProductIntroTemplate
+} from './product-intro';
+import {
   getProductById,
   mapProduct,
   type Product,
@@ -30,6 +36,11 @@ export type ReviewSnapshot = {
     stock: number;
     slug: string;
     imageUrl: string | null;
+    enhancedImageUrl?: string | null;
+    displayImageMode?: ProductDisplayImageMode;
+    displayImageUrl?: string | null;
+    introTemplate?: ProductIntroTemplate;
+    intro?: ProductIntroContent | null;
     shippingTemplateId: string | null;
     refundPolicyId: string | null;
   };
@@ -244,6 +255,11 @@ export async function buildReviewSnapshot(product: Product) {
       stock: product.stock,
       slug: product.slug,
       imageUrl: product.imageUrl,
+      enhancedImageUrl: product.enhancedImageUrl,
+      displayImageMode: product.displayImageMode,
+      displayImageUrl: getProductDisplayImageUrl(product),
+      introTemplate: product.introTemplate,
+      intro: product.intro,
       shippingTemplateId: product.shippingTemplateId,
       refundPolicyId: product.refundPolicyId
     },

@@ -66,3 +66,41 @@ export function contentTypeForPath(filePath: string) {
     default: return 'application/octet-stream';
   }
 }
+
+export async function saveEnhancedProductImage(buffer: Buffer, mimeType: string) {
+  const ext = extensions[mimeType] || 'png';
+  if (buffer.length === 0 || buffer.length > MAX_IMAGE_BYTES * 2) {
+    throw new Error('美化后的图片大小异常');
+  }
+
+  const filename = `enhanced-${randomUUID()}.${ext}`;
+  const directory = path.join(uploadRoot, 'products');
+  await fs.mkdir(directory, { recursive: true });
+  await fs.writeFile(path.join(directory, filename), buffer);
+
+  return `/media/products/${filename}`;
+}
+
+export async function readProductImageBuffer(imageUrl: string | null): Promise<{
+  buffer: Buffer;
+  mimeType: string;
+  filename: string;
+} | null> {
+  if (!imageUrl || !imageUrl.startsWith('/media/products/')) return null;
+  const filename = imageUrl.slice('/media/products/'.length);
+  if (!filename || filename.includes('/') || filename.includes('\\') || filename.includes('..')) {
+    return null;
+  }
+  const filePath = resolveUploadPath(['products', filename]);
+  if (!filePath) return null;
+  try {
+    const buffer = await fs.readFile(filePath);
+    return {
+      buffer,
+      mimeType: contentTypeForPath(filePath),
+      filename
+    };
+  } catch {
+    return null;
+  }
+}

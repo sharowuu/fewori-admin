@@ -2257,21 +2257,42 @@
   .morrow-ui .mui-order-info { grid-template-columns: 1fr; }
 }
 
-/* Buyer order status page — Shopify-like two-column layout */
+/* Buyer order status page — Shopify OSP skeleton (status card + summary) */
 .morrow-ui .mui-order-page {
   max-width: 1040px;
 }
-.morrow-ui .mui-order-hero {
+.morrow-ui .mui-order-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.morrow-ui .mui-order-header__meta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 24px;
+  gap: 4px;
+  min-width: 0;
 }
-.morrow-ui .mui-order-hero__title-row {
+.morrow-ui .mui-order-header__title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+.morrow-ui .mui-order-header__date {
+  margin: 0;
+}
+.morrow-ui .mui-order-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .morrow-ui .mui-order-test-tag {
   display: inline-flex;
@@ -2283,8 +2304,42 @@
   color: var(--text-secondary);
   font-size: max(11px, var(--font-size-tiny));
   line-height: 1.4;
+  font-weight: 500;
 }
-/* Round6 #8: payment block at page bottom */
+.morrow-ui .mui-order-status-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.morrow-ui .mui-order-status-card__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.morrow-ui .mui-order-status-card__desc {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.morrow-ui .mui-order-status-card__tracking {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+}
+.morrow-ui .mui-order-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+@media (max-width: 640px) {
+  .morrow-ui .mui-order-details {
+    grid-template-columns: 1fr;
+  }
+}
+.morrow-ui .mui-order-secondary-note {
+  margin: 0;
+  color: var(--text-tertiary);
+}
 .morrow-ui .mui-order-payment {
   margin-top: 16px;
 }
@@ -2305,7 +2360,6 @@
   align-items: center;
   gap: 8px;
 }
-
 .morrow-ui .mui-order-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.9fr);
@@ -2315,65 +2369,6 @@
 .morrow-ui .mui-order-layout__main,
 .morrow-ui .mui-order-layout__aside {
   min-width: 0;
-}
-.morrow-ui .mui-order-progress {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  align-items: flex-start;
-}
-.morrow-ui .mui-order-progress__item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-tertiary);
-  position: relative;
-  min-width: 0;
-}
-.morrow-ui .mui-order-progress__connector {
-  width: 28px;
-  height: 2px;
-  background: var(--border-default);
-  margin: 0 4px;
-  flex: 0 0 auto;
-}
-.morrow-ui .mui-order-progress__dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  border: 1px solid var(--border-default);
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  background: var(--bg-surface);
-  flex: 0 0 auto;
-}
-.morrow-ui .mui-order-progress__label {
-  font-size: 13px;
-  white-space: nowrap;
-  margin-right: 4px;
-}
-.morrow-ui .mui-order-progress__item--done {
-  color: var(--text-default);
-}
-.morrow-ui .mui-order-progress__item--done .mui-order-progress__dot {
-  background: var(--success-bg, var(--bg-selected));
-  border-color: transparent;
-  color: var(--success-text, var(--text-default));
-}
-.morrow-ui .mui-order-progress__item--done .mui-order-progress__connector {
-  background: var(--success-text, var(--primary));
-}
-.morrow-ui .mui-order-progress__item--current {
-  color: var(--text-default);
-  font-weight: 600;
-}
-.morrow-ui .mui-order-progress__item--current .mui-order-progress__dot {
-  border-color: var(--primary);
-  color: var(--primary);
 }
 .morrow-ui .mui-order-tracking-row {
   display: flex;
@@ -2388,15 +2383,56 @@
 .morrow-ui .mui-order-admin {
   border-style: dashed;
 }
+.morrow-ui .mui-order-shell {
+  display: contents;
+}
+.morrow-ui .mui-order-return-page {
+  max-width: 960px;
+}
+.morrow-ui .mui-order-return-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.9fr);
+  gap: 20px;
+  align-items: start;
+}
+.morrow-ui .mui-order-return-layout__main,
+.morrow-ui .mui-order-return-layout__aside {
+  min-width: 0;
+}
+.morrow-ui .mui-order-return-form__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 4px;
+}
 @media (max-width: 860px) {
-  .morrow-ui .mui-order-layout {
-    grid-template-columns: 1fr;
+  /* Mobile follows confirmed-community: summary, order no./date, actions, status, details */
+  .morrow-ui .mui-order-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .morrow-ui .mui-order-shell > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  .morrow-ui .mui-order-layout,
+  .morrow-ui .mui-order-layout__main {
+    display: contents;
   }
   .morrow-ui .mui-order-layout__aside {
-    order: 2;
+    order: -2;
+  }
+  .morrow-ui .mui-order-header {
+    order: -1;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .morrow-ui .mui-order-return-layout {
+    grid-template-columns: 1fr;
   }
 }
-
 
 /* G6/G7 floor: kill warm olive leftovers inside MorrowUi */
 .morrow-ui,
@@ -2833,4 +2869,551 @@
 }
 .morrow-ui .stripe-settings-grid {
   display: block;
+}
+
+/* AI Product Intro & 3 Templates */
+.morrow-ui .mui-intro-layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+.morrow-ui .mui-intro-layout .mui-intro-top-grid {
+  padding: 24px 0;
+  max-width: none;
+}
+.morrow-ui .mui-intro-body-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 8px;
+}
+.morrow-ui .mui-intro-media img,
+.morrow-ui .mui-intro-media .mui-public-product__placeholder {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-panel);
+  background: var(--bg-subtle, var(--bg-surface));
+  border: 1px solid var(--border-default);
+  display: block;
+}
+.morrow-ui .mui-intro-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+}
+.morrow-ui .mui-intro-paragraph {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.7;
+  color: var(--text-default);
+}
+.morrow-ui .mui-intro-highlights-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.morrow-ui .mui-intro-highlights-list li {
+  padding: 14px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--bg-subtle, var(--bg-page));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.morrow-ui .mui-intro-highlights-list strong {
+  color: var(--text-title);
+  font-size: 15px;
+}
+.morrow-ui .mui-intro-highlights-list p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-size: 14px;
+}
+.morrow-ui .mui-intro-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.morrow-ui .mui-intro-detail-item {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-default);
+}
+.morrow-ui .mui-intro-detail-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.morrow-ui .mui-intro-detail-item h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--text-title);
+}
+.morrow-ui .mui-intro-usecases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.morrow-ui .mui-intro-usecases li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle, var(--bg-page));
+  color: var(--text-default);
+  font-size: 13px;
+}
+
+/* Template 2: 图文卖点页 */
+.morrow-ui .mui-intro-layout--visual_highlights {
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 20px;
+}
+.morrow-ui .mui-intro-vh-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.morrow-ui .mui-intro-vh-hero__media img,
+.morrow-ui .mui-intro-vh-hero__media .mui-public-product__placeholder {
+  aspect-ratio: 4 / 3;
+  max-height: 520px;
+}
+.morrow-ui .mui-intro-vh-hero__buy-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.morrow-ui .mui-intro-vh-hero__price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.morrow-ui .mui-intro-vh-hero__price-row .mui-public-product__price {
+  margin: 0;
+}
+.morrow-ui .mui-intro-vh-quick-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.morrow-ui .mui-intro-vh-quick-facts strong {
+  color: var(--text-title);
+}
+.morrow-ui .mui-intro-vh-segments {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.morrow-ui .mui-intro-vh-segment {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+}
+.morrow-ui .mui-intro-vh-segment__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.morrow-ui .mui-intro-vh-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--bg-subtle, var(--bg-page));
+  border: 1px solid var(--border-default);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.morrow-ui .mui-intro-vh-segment__copy h2 {
+  margin: 0;
+  font-size: 19px;
+  color: var(--text-title);
+  line-height: 1.35;
+}
+.morrow-ui .mui-intro-vh-segment__copy p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.morrow-ui .mui-intro-vh-segment__visual img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-default);
+  display: block;
+}
+.morrow-ui .mui-intro-vh-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Template 3: 规格详情页 */
+.morrow-ui .mui-intro-quick-specs {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  width: 100%;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--bg-subtle, var(--bg-page));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.morrow-ui .mui-intro-quick-specs dt {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-bottom: 2px;
+}
+.morrow-ui .mui-intro-quick-specs dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-title);
+}
+.morrow-ui .mui-intro-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.morrow-ui .mui-intro-highlight-card {
+  padding: 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle, var(--bg-page));
+}
+.morrow-ui .mui-intro-highlight-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--text-title);
+}
+.morrow-ui .mui-intro-highlight-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.morrow-ui .mui-intro-specs-body {
+  padding: 0;
+}
+.morrow-ui .mui-intro-specs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.morrow-ui .mui-intro-specs-table th,
+.morrow-ui .mui-intro-specs-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-default);
+  vertical-align: top;
+}
+.morrow-ui .mui-intro-specs-table tr:last-child th,
+.morrow-ui .mui-intro-specs-table tr:last-child td {
+  border-bottom: none;
+}
+.morrow-ui .mui-intro-specs-table th {
+  width: 34%;
+  color: var(--text-secondary);
+  font-weight: 500;
+  background: var(--bg-subtle, var(--bg-page));
+}
+.morrow-ui .mui-intro-specs-table td {
+  color: var(--text-title);
+}
+
+/* Compact preview inside merchant editor sidebar */
+.morrow-ui .mui-intro-layout--compact {
+  padding: 0;
+  max-width: none;
+}
+.morrow-ui .mui-intro-layout--compact .mui-intro-top-grid {
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 0 0 16px;
+}
+.morrow-ui .mui-intro-layout--compact .mui-intro-highlights-list,
+.morrow-ui .mui-intro-layout--compact .mui-intro-highlights-grid,
+.morrow-ui .mui-intro-layout--compact .mui-intro-vh-segment {
+  grid-template-columns: 1fr;
+}
+.morrow-ui .mui-intro-layout--compact .mui-intro-quick-specs {
+  grid-template-columns: 1fr;
+}
+.morrow-ui .mui-intro-layout--compact .mui-public-product__title {
+  font-size: 22px;
+}
+.morrow-ui .mui-intro-layout--compact .mui-public-product__price strong {
+  font-size: 24px;
+}
+
+/* Mobile vertical stacking for all 3 templates */
+@media (max-width: 900px) {
+  .morrow-ui .mui-intro-layout {
+    padding: 0 16px 36px;
+  }
+  .morrow-ui .mui-intro-layout .mui-intro-top-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 16px 0;
+  }
+  .morrow-ui .mui-intro-highlights-list,
+  .morrow-ui .mui-intro-highlights-grid,
+  .morrow-ui .mui-intro-vh-segment {
+    grid-template-columns: 1fr;
+  }
+  .morrow-ui .mui-intro-quick-specs {
+    grid-template-columns: 1fr;
+  }
+  .morrow-ui .mui-intro-specs-table th {
+    width: 40%;
+  }
+}
+
+/* Merchant AI Intro & Template Studio */
+.morrow-ui .ai-intro-studio {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  padding: 18px;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.morrow-ui .ai-intro-studio__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.morrow-ui .ai-intro-studio__head h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: var(--text-title);
+}
+.morrow-ui .ai-intro-studio__head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.morrow-ui .ai-template-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 720px) {
+  .morrow-ui .ai-template-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.morrow-ui .ai-template-card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 12px;
+  background: var(--bg-page);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.morrow-ui .ai-template-card:hover {
+  border-color: var(--border-strong, var(--text-secondary));
+}
+.morrow-ui .ai-template-card.is-selected {
+  border-color: var(--text-title);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--text-title);
+}
+.morrow-ui .ai-template-card strong {
+  font-size: 14px;
+  color: var(--text-title);
+}
+.morrow-ui .ai-template-card span {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.morrow-ui .ai-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.morrow-ui .ai-editor-box {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 14px;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.morrow-ui .ai-editor-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-default);
+}
+.morrow-ui .ai-title-suggestion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px dashed var(--border-strong, var(--border-default));
+  background: var(--bg-surface);
+}
+.morrow-ui .ai-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.morrow-ui .ai-list-group__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.morrow-ui .ai-list-group__head strong {
+  font-size: 14px;
+  color: var(--text-title);
+}
+.morrow-ui .ai-list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+}
+.morrow-ui .ai-list-row__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.morrow-ui .ai-list-row__spec-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .morrow-ui .ai-list-row__spec-fields {
+    grid-template-columns: 1fr;
+  }
+}
+.morrow-ui .ai-image-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .morrow-ui .ai-image-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.morrow-ui .ai-image-choice {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 10px;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+}
+.morrow-ui .ai-image-choice.is-selected {
+  border-color: var(--text-title);
+  box-shadow: 0 0 0 1px var(--text-title);
+  background: var(--bg-surface);
+}
+.morrow-ui .ai-image-choice img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+}
+.morrow-ui .ai-image-choice__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-title);
+}
+.morrow-ui .ops-intro-compare-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@media (max-width: 640px) {
+  .morrow-ui .ops-intro-compare-images {
+    grid-template-columns: 1fr;
+  }
+}
+.morrow-ui .ops-intro-compare-card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 10px;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.morrow-ui .ops-intro-compare-card img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+}
+
+/* AI Intro polish */
+.morrow-ui .mui-intro-layout .mui-public-product__facts {
+  width: 100%;
+}
+.morrow-ui .preview-public-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-default);
 }

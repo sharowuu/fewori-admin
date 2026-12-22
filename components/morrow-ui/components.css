@@ -2291,3 +2291,7 @@ a.mui-tabs__tab {
       visibility 0s;
   }
 }
+
+/* Design system layout modifiers (replacing inline styles) */
+.mui-row-actions--start { justify-content: flex-start; }
+.mui-breadcrumbs--spaced { margin-bottom: var(--space-12); }

@@ -17,6 +17,13 @@ import {
 } from '@/lib/products';
 import { getProductStatusTone } from '@/lib/ui-status';
 import { ModerationActionBar } from './moderation-actions';
+import {
+  getIntroTemplateLabel,
+  getProductDisplayImageUrl,
+  hasStructuredIntro,
+  normalizeDisplayImageMode,
+  normalizeIntroTemplate
+} from '@/lib/product-intro';
 
 export const dynamic = 'force-dynamic';
 
@@ -115,6 +122,20 @@ export default async function OpsProductDetailPage({
     || reviews[0]
     || null;
   const snapshot = latestSnapshotReview?.snapshot;
+  const reviewIntroTemplate = normalizeIntroTemplate(snapshot?.product.introTemplate ?? product.introTemplate);
+  const reviewIntro = snapshot?.product.intro !== undefined ? snapshot.product.intro : product.intro;
+  const reviewEnhancedImageUrl = snapshot?.product.enhancedImageUrl !== undefined
+    ? snapshot.product.enhancedImageUrl
+    : product.enhancedImageUrl;
+  const reviewDisplayImageMode = normalizeDisplayImageMode(
+    snapshot?.product.displayImageMode ?? product.displayImageMode
+  );
+  const reviewDisplayImageUrl = getProductDisplayImageUrl({
+    imageUrl: snapshot?.product.imageUrl ?? product.imageUrl,
+    enhancedImageUrl: reviewEnhancedImageUrl,
+    displayImageMode: reviewDisplayImageMode
+  });
+  const reviewOriginalImageUrl = snapshot?.product.imageUrl ?? product.imageUrl;
   const rejectionCount = reviews.filter(review => review.status === 'rejected').length;
   const approvedCount = reviews.filter(review => review.status === 'approved').length;
   const notice = typeof searchParams?.approved === 'string'
@@ -213,6 +234,114 @@ export default async function OpsProductDetailPage({
                   </div>
                 </div>
               </div>
+            </div>
+          </section>
+
+
+          <section className="mui-panel">
+            <div className="mui-panel__head">
+              <div><h2 className="mui-identity__title">将公开的介绍页、模板与选用图片</h2></div>
+              <span className="mui-tiny">模板：{getIntroTemplateLabel(reviewIntroTemplate)}</span>
+            </div>
+            <div className="mui-panel__body mui-stack">
+              <div className="ops-merchant-info-row">
+                <span>选用模板</span>
+                <strong>{getIntroTemplateLabel(reviewIntroTemplate)}</strong>
+              </div>
+              <div className="ops-merchant-info-row">
+                <span>公开页展示图</span>
+                <strong>
+                  {reviewDisplayImageMode === 'enhanced' && reviewEnhancedImageUrl
+                    ? 'AI 保守美化图（订单记录仍使用商品原图）'
+                    : '商品原图'}
+                </strong>
+              </div>
+
+              {reviewEnhancedImageUrl ? (
+                <div className="ops-intro-compare-images">
+                  <div className="ops-intro-compare-card">
+                    <span className="mui-tiny">
+                      真实商品原图（订单记录图）{reviewDisplayImageMode === 'original' ? ' · 当前公开选用' : ''}
+                    </span>
+                    {reviewOriginalImageUrl ? <img src={reviewOriginalImageUrl} alt="商品原图" /> : <span className="mui-muted">无原图</span>}
+                  </div>
+                  <div className="ops-intro-compare-card">
+                    <span className="mui-tiny">
+                      AI 美化图（仅介绍页展示）{reviewDisplayImageMode === 'enhanced' ? ' · 当前公开选用' : ''}
+                    </span>
+                    <img src={reviewEnhancedImageUrl} alt="AI 美化图" />
+                  </div>
+                </div>
+              ) : reviewDisplayImageUrl ? (
+                <div className="ops-intro-compare-card" style={{ maxWidth: 260 }}>
+                  <span className="mui-tiny">公开页展示图（商品原图）</span>
+                  <img src={reviewDisplayImageUrl} alt={product.title} />
+                </div>
+              ) : null}
+
+              {hasStructuredIntro(reviewIntro) && reviewIntro ? (
+                <div className="mui-stack">
+                  {reviewIntro.summary ? (
+                    <div>
+                      <span className="mui-tiny">简短导语</span>
+                      <p className="mui-intro-paragraph">{reviewIntro.summary}</p>
+                    </div>
+                  ) : null}
+                  {reviewIntro.highlights.length > 0 ? (
+                    <div>
+                      <span className="mui-tiny">核心卖点（{reviewIntro.highlights.length} 条）</span>
+                      <ul className="mui-intro-highlights-list" style={{ marginTop: 8 }}>
+                        {reviewIntro.highlights.map((item, idx) => (
+                          <li key={`ops-hl-${idx}`}>
+                            <strong>{item.title}</strong>
+                            {item.body ? <p>{item.body}</p> : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {reviewIntro.detailSections.length > 0 ? (
+                    <div>
+                      <span className="mui-tiny">详情分段（{reviewIntro.detailSections.length} 段）</span>
+                      <div className="mui-intro-detail-list" style={{ marginTop: 8 }}>
+                        {reviewIntro.detailSections.map((sec, idx) => (
+                          <div className="mui-intro-detail-item" key={`ops-sec-${idx}`}>
+                            {sec.heading ? <h3>{sec.heading}</h3> : null}
+                            <p className="mui-intro-paragraph">{sec.body}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                  {reviewIntro.useCases.length > 0 ? (
+                    <div>
+                      <span className="mui-tiny">适用场景</span>
+                      <ul className="mui-intro-usecases" style={{ marginTop: 8 }}>
+                        {reviewIntro.useCases.map((uc, idx) => (
+                          <li key={`ops-uc-${idx}`}>{uc}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {reviewIntro.specs.length > 0 ? (
+                    <div>
+                      <span className="mui-tiny">规格参数表（{reviewIntro.specs.length} 项，商家提供）</span>
+                      <table className="mui-intro-specs-table" style={{ marginTop: 8, border: '1px solid var(--border-default)' }}>
+                        <tbody>
+                          {reviewIntro.specs.map((spec, idx) => (
+                            <tr key={`ops-sp-${idx}`}>
+                              <th scope="row">{spec.label}</th>
+                              <td>{spec.value}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <p className="mui-muted">未配置结构化介绍，公开商品页将按「{getIntroTemplateLabel(reviewIntroTemplate)}」模板展示原有商品描述。</p>
+              )}
             </div>
           </section>
 

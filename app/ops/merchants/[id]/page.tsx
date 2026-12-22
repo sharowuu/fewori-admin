@@ -30,7 +30,7 @@ export default async function OpsMerchantDetailPage({
   searchParams
 }: {
   params: { id: string };
-  searchParams?: { updated?: string; rateUpdated?: string; error?: string };
+  searchParams?: { updated?: string; rateUpdated?: string; error?: string; tab?: string };
 }) {
   await requireAdmin();
   const merchant = await getMerchantDetail(params.id);
@@ -38,6 +38,7 @@ export default async function OpsMerchantDetailPage({
   const kyc = await getMerchantKycEligibility(merchant.id);
   const rate = await getMerchantRate(merchant.id);
   const rateLogs = platformPaymentsEnabled() ? await listPlatformAudits(merchant.id) : [];
+  const showOrders = searchParams?.tab === 'orders';
   const kycHref = kyc.caseId ? `/ops/kyc/${encodeURIComponent(kyc.caseId)}` : '/ops/kyc';
 
   return (
@@ -123,9 +124,54 @@ export default async function OpsMerchantDetailPage({
       <section className="mui-split">
         <div className="mui-panel">
           <div className="mui-panel__head">
-            <h2 className="mui-identity__title">商品</h2>
-            <span className="mui-tiny">{merchant.productCount} 个</span>
+            <div className="mui-tabs" role="tablist" aria-label="商品和最近订单">
+              <Link
+                className={['mui-tabs__tab', showOrders ? null : 'mui-tabs__tab--active'].filter(Boolean).join(' ')}
+                href={`/ops/merchants/${encodeURIComponent(merchant.id)}`}
+                role="tab"
+                aria-selected={!showOrders}
+              >
+                商品
+                <span className="mui-tabs__count">{merchant.productCount}</span>
+              </Link>
+              <Link
+                className={['mui-tabs__tab', showOrders ? 'mui-tabs__tab--active' : null].filter(Boolean).join(' ')}
+                href={`/ops/merchants/${encodeURIComponent(merchant.id)}?tab=orders`}
+                role="tab"
+                aria-selected={showOrders}
+              >
+                最近订单
+                <span className="mui-tabs__count">{merchant.orderCount}</span>
+              </Link>
+            </div>
           </div>
+          {showOrders ? (
+            <div className="mui-scroll-list--sm">
+              {merchant.orders.length === 0 ? (
+                <div className="mui-panel__body mui-muted">这个商家还没有订单。</div>
+              ) : (
+                <div className="mui-row-list">
+                  {merchant.orders.slice(0, 6).map(order => (
+                    <div className="mui-row ops-recent-orders__row" key={order.id}>
+                      <div className="ops-recent-orders__main">
+                        <p className="mui-identity__title ops-recent-orders__number">
+                          <Link className="mui-link" href={'/order/' + order.publicToken}>
+                            {order.orderNumber}
+                          </Link>
+                        </p>
+                        <p className="mui-identity__sub">{order.productTitle}</p>
+                        <p className="mui-tiny ops-recent-orders__hint">打开订单页后，管理员可补查商家直收付款状态。</p>
+                      </div>
+                      <span className="mui-tiny ops-recent-orders__status">{orderStatus(order.status, order.fulfillmentStatus, order.confirmedAt)}</span>
+                      <span className="mui-money ops-recent-orders__amount">
+                        {new Intl.NumberFormat('zh-CN', { style: 'currency', currency: order.currency }).format(order.totalCents / 100)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
           <div className="mui-scroll-list--table">
             {merchant.products.length === 0 ? (
               <div className="mui-panel__body mui-muted">这个商家还没有商品。</div>
@@ -154,6 +200,7 @@ export default async function OpsMerchantDetailPage({
               </div>
             )}
           </div>
+          )}
         </div>
 
         <aside className="mui-stack mui-side-sticky--ops" style={{ position: 'sticky', top: 24, maxHeight: 'calc(100vh - 120px)', overflow: 'auto' }}>
@@ -192,36 +239,6 @@ export default async function OpsMerchantDetailPage({
               <Link className="mui-link" href={kycHref}>
                 查看商家档案与开户状态
               </Link>
-            </div>
-          </div>
-          <div className="mui-panel ops-recent-orders">
-            <div className="mui-panel__head">
-              <h2 className="mui-identity__title">最近订单</h2>
-            </div>
-            <div className="mui-scroll-list--sm">
-              {merchant.orders.length === 0 ? (
-                <div className="mui-panel__body mui-muted">这个商家还没有订单。</div>
-              ) : (
-                <div className="mui-row-list">
-                  {merchant.orders.slice(0, 6).map(order => (
-                    <div className="mui-row ops-recent-orders__row" key={order.id}>
-                      <div className="ops-recent-orders__main">
-                        <p className="mui-identity__title ops-recent-orders__number">
-                          <Link className="mui-link" href={'/order/' + order.publicToken}>
-                            {order.orderNumber}
-                          </Link>
-                        </p>
-                        <p className="mui-identity__sub">{order.productTitle}</p>
-                        <p className="mui-tiny ops-recent-orders__hint">打开订单页后，管理员可补查商家直收付款状态。</p>
-                      </div>
-                      <span className="mui-tiny ops-recent-orders__status">{orderStatus(order.status, order.fulfillmentStatus, order.confirmedAt)}</span>
-                      <span className="mui-money ops-recent-orders__amount">
-                        {new Intl.NumberFormat('zh-CN', { style: 'currency', currency: order.currency }).format(order.totalCents / 100)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         </aside>

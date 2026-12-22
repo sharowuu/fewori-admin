@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "scope": "app/**/*.tsx (excluding app/dev/ui/**)",
+  "rules": [
+    "inline-style",
+    "raw-button",
+    "raw-input",
+    "raw-textarea",
+    "raw-select",
+    "raw-table",
+    "hardcoded-hex"
+  ],
+  "total": 276,
+  "perRule": {
+    "inline-style": 123,
+    "raw-button": 77,
+    "raw-input": 56,
+    "raw-textarea": 7,
+    "raw-select": 1,
+    "raw-table": 12,
+    "hardcoded-hex": 0
+  },
+  "files": {
+    "app/account/account-shell.tsx": {
+      "inline-style": 2
+    },
+    "app/account/claim-orders/claim-orders-form.tsx": {
+      "raw-input": 2
+    },
+    "app/account/claim-orders/page.tsx": {
+      "inline-style": 1
+    },
+    "app/account/page.tsx": {
+      "inline-style": 1
+    },
+    "app/buyer/login/buyer-auth-form.tsx": {
+      "inline-style": 1
+    },
+    "app/checkout/[slug]/checkout-form.tsx": {
+      "raw-input": 8
+    },
+    "app/confirm-submit-button.tsx": {
+      "inline-style": 5,
+      "raw-button": 1
+    },
+    "app/date-input.tsx": {
+      "raw-input": 1
+    },
+    "app/form-select.tsx": {
+      "raw-button": 1
+    },
+    "app/login/auth-form.tsx": {
+      "inline-style": 1
+    },
+    "app/merchant/finance/direct/page.tsx": {
+      "inline-style": 2
+    },
+    "app/merchant/finance/page.tsx": {
+      "inline-style": 4,
+      "raw-table": 3
+    },
+    "app/merchant/finance/withdrawals/[id]/page.tsx": {
+      "inline-style": 1
+    },
+    "app/merchant/merchant-shell.tsx": {
+      "inline-style": 1,
+      "raw-button": 1
+    },
+    "app/merchant/merchant-sidebar.tsx": {
+      "raw-button": 4
+    },
+    "app/merchant/notifications/page.tsx": {
+      "inline-style": 1,
+      "raw-button": 2
+    },
+    "app/merchant/orders/[id]/page.tsx": {
+      "inline-style": 8,
+      "raw-button": 6,
+      "raw-input": 5
+    },
+    "app/merchant/orders/page.tsx": {
+      "raw-table": 1
+    },
+    "app/merchant/products/[id]/edit/page.tsx": {
+      "inline-style": 1,
+      "raw-button": 2,
+      "raw-input": 3
+    },
+    "app/merchant/products/new/page.tsx": {
+      "inline-style": 1
+    },
+    "app/merchant/products/new/product-form.tsx": {
+      "inline-style": 4,
+      "raw-button": 19,
+      "raw-input": 13,
+      "raw-textarea": 3
+    },
+    "app/merchant/products/page.tsx": {
+      "raw-table": 1
+    },
+    "app/merchant/products/product-row-actions.tsx": {
+      "inline-style": 7,
+      "raw-button": 2
+    },
+    "app/merchant/settings/shipping/delete-template-button.tsx": {
+      "inline-style": 4,
+      "raw-button": 1
+    },
+    "app/merchant/settings/shipping/shipping-item-card.tsx": {
+      "inline-style": 4,
+      "raw-button": 1
+    },
+    "app/merchant/settings/stripe/embedded-onboarding.tsx": {
+      "raw-button": 2
+    },
+    "app/merchant/settings/stripe/kyc/kyc-file-card.tsx": {
+      "inline-style": 1
+    },
+    "app/merchant/settings/stripe/kyc/kyc-people.tsx": {
+      "inline-style": 6
+    },
+    "app/merchant/settings/stripe/kyc/kyc-step-actions.tsx": {
+      "inline-style": 1
+    },
+    "app/merchant/settings/stripe/kyc/kyc-submit-panel.tsx": {
+      "inline-style": 4
+    },
+    "app/merchant/settings/stripe/kyc/page.tsx": {
+      "inline-style": 2,
+      "raw-input": 11,
+      "raw-textarea": 3
+    },
+    "app/merchant/settings/stripe/kyc/sales-region-select.tsx": {
+      "inline-style": 1,
+      "raw-button": 2,
+      "raw-input": 1
+    },
+    "app/merchant/settings/stripe/page.tsx": {
+      "inline-style": 2
+    },
+    "app/merchant/settings/stripe/sandbox-submit-button.tsx": {
+      "raw-button": 1
+    },
+    "app/ops/finance/direct/page.tsx": {
+      "raw-button": 1,
+      "raw-input": 1
+    },
+    "app/ops/finance/page.tsx": {
+      "inline-style": 2
+    },
+    "app/ops/finance/settlements/page.tsx": {
+      "inline-style": 1
+    },
+    "app/ops/finance/transactions/page.tsx": {
+      "inline-style": 3,
+      "raw-button": 1,
+      "raw-input": 1,
+      "raw-table": 1
+    },
+    "app/ops/finance/withdrawals/[id]/page.tsx": {
+      "inline-style": 7
+    },
+    "app/ops/finance/withdrawals/[id]/withdrawal-actions.tsx": {
+      "inline-style": 2,
+      "raw-button": 1
+    },
+    "app/ops/finance/withdrawals/page.tsx": {
+      "inline-style": 4,
+      "raw-button": 1,
+      "raw-input": 1,
+      "raw-table": 1
+    },
+    "app/ops/kyc/[id]/kyc-review-actions.tsx": {
+      "inline-style": 8,
+      "raw-button": 2
+    },
+    "app/ops/kyc/[id]/page.tsx": {
+      "inline-style": 2,
+      "raw-button": 1
+    },
+    "app/ops/kyc/page.tsx": {
+      "inline-style": 2,
+      "raw-button": 1,
+      "raw-input": 1,
+      "raw-table": 1
+    },
+    "app/ops/login/admin-login-form.tsx": {
+      "inline-style": 1
+    },
+    "app/ops/merchants/[id]/page.tsx": {
+      "inline-style": 4,
+      "raw-button": 1,
+      "raw-input": 2
+    },
+    "app/ops/merchants/page.tsx": {
+      "inline-style": 1,
+      "raw-button": 1,
+      "raw-input": 1,
+      "raw-table": 1
+    },
+    "app/ops/ops-shell.tsx": {
+      "inline-style": 1,
+      "raw-button": 1
+    },
+    "app/ops/products/[id]/moderation-actions.tsx": {
+      "inline-style": 6,
+      "raw-button": 6
+    },
+    "app/ops/products/[id]/page.tsx": {
+      "inline-style": 10,
+      "raw-table": 1
+    },
+    "app/ops/products/page.tsx": {
+      "raw-button": 1,
+      "raw-input": 1,
+      "raw-table": 1
+    },
+    "app/order/[token]/copy-tracking.tsx": {
+      "raw-button": 1
+    },
+    "app/order/[token]/page.tsx": {
+      "inline-style": 1,
+      "raw-button": 8,
+      "raw-input": 1
+    },
+    "app/order/[token]/return/return-request-form.tsx": {
+      "inline-style": 2,
+      "raw-textarea": 1,
+      "raw-select": 1
+    },
+    "app/orders/lookup/order-lookup-form.tsx": {
+      "raw-button": 1,
+      "raw-input": 2
+    },
+    "app/platform-finance-panel.tsx": {
+      "raw-button": 4,
+      "raw-input": 1,
+      "raw-table": 1
+    }
+  }
+}

@@ -23,6 +23,7 @@ import {
 } from '@/lib/products';
 import { getMerchantRefundPolicies, getMerchantShippingTemplates } from '@/lib/shipping';
 import { getPlatformPrice, platformPaymentsEnabled } from '@/lib/platform-payments';
+import { getProductAiConfigStatus } from '@/lib/product-ai';
 import { platformPriceAction } from '@/app/actions/platform-payments';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
 import { Notice, PageHeader } from '@/components/morrow-ui';
@@ -192,6 +193,7 @@ export default async function EditProductPage({
             href: '/merchant/settings/stripe/kyc'
           }}
           sandboxUsd={platformPaymentsEnabled()}
+          aiConfig={getProductAiConfigStatus()}
           initial={{
             id: product.id,
             title: product.title,
@@ -201,7 +203,11 @@ export default async function EditProductPage({
             imageUrl: product.imageUrl,
             shippingTemplateId: product.shippingTemplateId,
             refundPolicyId: product.refundPolicyId,
-            shippingUsdCents: usdPrice ? Number(usdPrice.shipping_usd_cents) : (platformPaymentsEnabled() ? 0 : null)
+            shippingUsdCents: usdPrice ? Number(usdPrice.shipping_usd_cents) : (platformPaymentsEnabled() ? 0 : null),
+            introTemplate: product.introTemplate,
+            intro: product.intro,
+            enhancedImageUrl: product.enhancedImageUrl,
+            displayImageMode: product.displayImageMode
           }}
         />
       ) : (

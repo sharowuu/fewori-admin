@@ -92,7 +92,19 @@ export function Select({
       above = true;
     }
     setDropUp(above);
-    const width = Math.max(rect.width, 180);
+    const minWidth = Math.max(rect.width, 180);
+    let contentWidth = minWidth;
+    const panel = panelRef.current;
+    if (panel) {
+      const previousWidth = panel.style.width;
+      panel.style.width = 'max-content';
+      contentWidth = Math.ceil(panel.getBoundingClientRect().width);
+      panel.style.width = previousWidth;
+    }
+    const width = Math.min(
+      Math.max(minWidth, contentWidth),
+      Math.max(minWidth, window.innerWidth - gutter * 2)
+    );
     const left = Math.min(Math.max(gutter, rect.left), Math.max(gutter, window.innerWidth - gutter - width));
     setCoords({ top, left, width });
   }

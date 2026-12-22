@@ -11,7 +11,7 @@ import {
 } from '@/app/actions/shipping';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
 import { NewShippingPanel, ShippingItemCard } from '@/app/merchant/settings/shipping/shipping-item-card';
-import { Notice, Checkbox, EmptyState, PageHeader, Select } from '@/components/morrow-ui';
+import { Button, Checkbox, EmptyState, Input, Notice, PageHeader, Select, Textarea } from '@/components/morrow-ui';
 import { requireMerchant } from '@/lib/auth';
 import { getUnreadNotificationCount } from '@/lib/product-moderation';
 import {
@@ -76,13 +76,13 @@ export default async function ShippingSettingsPage({
 
       {searchParams?.error ? (
         <Notice tone="error">
-<p>{searchParams.error}</p>
-</Notice>
+          <p>{searchParams.error}</p>
+        </Notice>
       ) : null}
       {notice ? (
         <Notice tone="success">
-<p>{notice}</p>
-</Notice>
+          <p>{notice}</p>
+        </Notice>
       ) : null}
 
       <div className="settings-grid shipping-settings-grid">
@@ -93,28 +93,48 @@ export default async function ShippingSettingsPage({
               <NewShippingPanel label="新建运费模板" variant="header">
                 <form key={`create-shipping-template-${templates.length}`} className="shipping-template-form" action={createShippingTemplateAction}>
                   <div className="shipping-form-grid">
-                    <label className="mui-field">
-                      <span>模板名称</span>
-                      <input className="mui-input" name="name" type="text" required maxLength={40} placeholder="例如：中国大陆标准快递" />
-                    </label>
-                    <label className="mui-field">
-                      <span>运费规则</span>
-                      <Select name="rateType" label="计费方式" defaultValue="flat" options={[...SHIPPING_RATE_OPTIONS]} />
-                    </label>
-                    <label className="mui-field">
-                      <span>固定运费（元）</span>
-                      <input className="mui-input" name="fee" type="number" inputMode="decimal" min="0" step="0.01" placeholder="例如：12.00" />
-                    </label>
-                    <label className="mui-field">
-                      <span>满额包邮门槛（元）</span>
-                      <input className="mui-input" name="freeOver" type="number" inputMode="decimal" min="0" step="0.01" placeholder="例如：199.00" />
-                    </label>
+                    <Input
+                      id="new-shipping-name"
+                      label="模板名称"
+                      name="name"
+                      type="text"
+                      required
+                      maxLength={40}
+                      placeholder="例如：中国大陆标准快递"
+                    />
+                    <Select
+                      id="new-shipping-rateType"
+                      name="rateType"
+                      label="计费方式"
+                      defaultValue="flat"
+                      options={[...SHIPPING_RATE_OPTIONS]}
+                    />
+                    <Input
+                      id="new-shipping-fee"
+                      label="固定运费（元）"
+                      name="fee"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.01"
+                      placeholder="例如：12.00"
+                    />
+                    <Input
+                      id="new-shipping-freeOver"
+                      label="满额包邮门槛（元）"
+                      name="freeOver"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.01"
+                      placeholder="例如：199.00"
+                    />
                   </div>
                   <div className="shipping-template-actions">
                     <Checkbox id="shipping-template-make-default" name="makeDefault" value="1" label="创建后设为默认模板" />
-                    <button className="mui-btn mui-btn--primary" type="submit">
+                    <Button variant="primary" type="submit">
                       创建模板
-                    </button>
+                    </Button>
                   </div>
                 </form>
               </NewShippingPanel>
@@ -127,7 +147,7 @@ export default async function ShippingSettingsPage({
                     title={template.name}
                     subtitle={describeShippingRule(template)}
                     badge={template.isDefault ? <span className="shipping-item-card__badge">默认</span> : null}
-                    deleteHiddenFields={<input className="mui-input" type="hidden" name="templateId" value={template.id} />}
+                    deleteHiddenFields={<input type="hidden" name="templateId" value={template.id} />}
                     deleteAction={deleteShippingTemplateAction}
                     deleteTitle={`确认删除运费模板「${template.name}」？`}
                     deleteDescription={`${shippingUsage[template.id] ? `该模板正被 ${shippingUsage[template.id]} 个商品使用，` : '当前没有商品使用该模板。'}${template.isDefault ? '删除后系统会自动选择另一份模板作为默认模板。' : '使用该模板的商品会切换到当前默认模板。'}`}
@@ -135,49 +155,58 @@ export default async function ShippingSettingsPage({
                     deleteDisabledReason="至少需要保留一个运费模板"
                   >
                     <form className="shipping-template-form" action={updateShippingTemplateAction}>
-                      <input className="mui-input" type="hidden" name="templateId" value={template.id} />
+                      <input type="hidden" name="templateId" value={template.id} />
                       <div className="shipping-form-grid">
-                        <label className="mui-field">
-                          <span>模板名称</span>
-                          <input className="mui-input" name="name" type="text" required maxLength={40} defaultValue={template.name} />
-                        </label>
-                        <Select name="rateType" label="计费方式" defaultValue={template.rateType} options={[...SHIPPING_RATE_OPTIONS]} />
-                        <label className="mui-field">
-                          <span>固定运费（元）</span>
-                          <input className="mui-input"
-                            name="fee"
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="0.01"
-                            defaultValue={(template.feeCents / 100).toFixed(2)}
-                          />
-                          <small>包邮模板会忽略此金额。</small>
-                        </label>
-                        <label className="mui-field">
-                          <span>满额包邮门槛（元）</span>
-                          <input className="mui-input"
-                            name="freeOver"
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="0.01"
-                            defaultValue={template.freeOverCents === null ? '' : (template.freeOverCents / 100).toFixed(2)}
-                            placeholder="仅“满额包邮”需要填写"
-                          />
-                        </label>
+                        <Input
+                          id={`shipping-name-${template.id}`}
+                          label="模板名称"
+                          name="name"
+                          type="text"
+                          required
+                          maxLength={40}
+                          defaultValue={template.name}
+                        />
+                        <Select
+                          id={`shipping-rateType-${template.id}`}
+                          name="rateType"
+                          label="计费方式"
+                          defaultValue={template.rateType}
+                          options={[...SHIPPING_RATE_OPTIONS]}
+                        />
+                        <Input
+                          id={`shipping-fee-${template.id}`}
+                          label="固定运费（元）"
+                          name="fee"
+                          type="number"
+                          inputMode="decimal"
+                          min="0"
+                          step="0.01"
+                          defaultValue={(template.feeCents / 100).toFixed(2)}
+                          hint="包邮模板会忽略此金额。"
+                        />
+                        <Input
+                          id={`shipping-freeOver-${template.id}`}
+                          label="满额包邮门槛（元）"
+                          name="freeOver"
+                          type="number"
+                          inputMode="decimal"
+                          min="0"
+                          step="0.01"
+                          defaultValue={template.freeOverCents === null ? '' : (template.freeOverCents / 100).toFixed(2)}
+                          placeholder="仅“满额包邮”需要填写"
+                        />
                       </div>
                       <div className="shipping-template-actions">
                         {!template.isDefault ? (
-                          <button className="mui-btn mui-btn--ghost" type="submit" formAction={setDefaultShippingTemplateAction}>
+                          <Button variant="ghost" type="submit" formAction={setDefaultShippingTemplateAction}>
                             设为默认
-                          </button>
+                          </Button>
                         ) : (
                           <span className="shipping-default-note">当前默认模板</span>
                         )}
-                        <button className="mui-btn mui-btn--primary" type="submit">
+                        <Button variant="primary" type="submit">
                           保存模板
-                        </button>
+                        </Button>
                       </div>
                     </form>
                   </ShippingItemCard>
@@ -199,47 +228,57 @@ export default async function ShippingSettingsPage({
                     title={policy.title}
                     subtitle={policy.returnWindowDays === null ? '未设置固定退货期限' : `${policy.returnWindowDays} 天退货期限`}
                     badge={policy.isDefault ? <span className="shipping-item-card__badge">默认</span> : null}
-                    deleteHiddenFields={<input className="mui-input" type="hidden" name="policyId" value={policy.id ?? ''} />}
+                    deleteHiddenFields={<input type="hidden" name="policyId" value={policy.id ?? ''} />}
                     deleteAction={deleteRefundPolicyAction}
                     deleteTitle={`确认删除退款政策「${policy.title}」？`}
                     deleteDescription={`${refundUsage[policy.id ?? ''] ? `该政策正被 ${refundUsage[policy.id ?? '']} 个商品使用，` : '当前没有商品使用该政策。'}${refundPolicies.length > 1 ? '删除后系统会自动选择另一份政策作为默认政策。' : '删除后，商品将使用系统提供的安全默认退款文案。'}`}
                   >
                     <form className="shipping-template-form" action={updateRefundPolicyAction}>
-                      <input className="mui-input" type="hidden" name="policyId" value={policy.id ?? ''} />
+                      <input type="hidden" name="policyId" value={policy.id ?? ''} />
                       <div className="refund-policy-form">
-                        <label className="mui-field">
-                          <span>政策标题</span>
-                          <input className="mui-input" name="title" type="text" required maxLength={80} defaultValue={policy.title} />
-                        </label>
-                        <label className="mui-field">
-                          <span>政策正文</span>
-                          <textarea name="content" required minLength={10} maxLength={10000} rows={7} defaultValue={policy.content} />
-                        </label>
-                        <label className="mui-field">
-                          <span>退货期限（天）</span>
-                          <input className="mui-input"
-                            name="returnWindowDays"
-                            type="number"
-                            inputMode="numeric"
-                            min="0"
-                            max="3650"
-                            step="1"
-                            defaultValue={policy.returnWindowDays ?? ''}
-                            placeholder="选填，例如：30"
-                          />
-                        </label>
+                        <Input
+                          id={`refund-title-${policy.id}`}
+                          label="政策标题"
+                          name="title"
+                          type="text"
+                          required
+                          maxLength={80}
+                          defaultValue={policy.title}
+                        />
+                        <Textarea
+                          id={`refund-content-${policy.id}`}
+                          label="政策正文"
+                          name="content"
+                          required
+                          minLength={10}
+                          maxLength={10000}
+                          rows={7}
+                          defaultValue={policy.content}
+                        />
+                        <Input
+                          id={`refund-window-${policy.id}`}
+                          label="退货期限（天）"
+                          name="returnWindowDays"
+                          type="number"
+                          inputMode="numeric"
+                          min="0"
+                          max="3650"
+                          step="1"
+                          defaultValue={policy.returnWindowDays ?? ''}
+                          placeholder="选填，例如：30"
+                        />
                       </div>
                       <div className="shipping-template-actions">
                         {!policy.isDefault ? (
-                          <button className="mui-btn mui-btn--ghost" type="submit" formAction={setDefaultRefundPolicyAction}>
+                          <Button variant="ghost" type="submit" formAction={setDefaultRefundPolicyAction}>
                             设为默认
-                          </button>
+                          </Button>
                         ) : (
                           <span className="shipping-default-note">当前默认政策</span>
                         )}
-                        <button className="mui-btn mui-btn--primary" type="submit">
+                        <Button variant="primary" type="submit">
                           保存政策
-                        </button>
+                        </Button>
                       </div>
                     </form>
                   </ShippingItemCard>
@@ -253,24 +292,42 @@ export default async function ShippingSettingsPage({
               <NewShippingPanel label="新建退款政策">
                 <form key={`create-refund-policy-${refundPolicies.length}`} className="shipping-template-form" action={createRefundPolicyAction}>
                   <div className="refund-policy-form">
-                    <label className="mui-field">
-                      <span>政策标题</span>
-                      <input className="mui-input" name="title" type="text" required maxLength={80} placeholder="例如：7 天无理由退货" />
-                    </label>
-                    <label className="mui-field">
-                      <span>政策正文</span>
-                      <textarea name="content" required minLength={10} maxLength={10000} rows={7} placeholder="说明可退货条件、商品状态、退款方式和运费承担方式。" />
-                    </label>
-                    <label className="mui-field">
-                      <span>退货期限（天）</span>
-                      <input className="mui-input" name="returnWindowDays" type="number" inputMode="numeric" min="0" max="3650" step="1" placeholder="选填，例如：30" />
-                    </label>
+                    <Input
+                      id="new-refund-title"
+                      label="政策标题"
+                      name="title"
+                      type="text"
+                      required
+                      maxLength={80}
+                      placeholder="例如：7 天无理由退货"
+                    />
+                    <Textarea
+                      id="new-refund-content"
+                      label="政策正文"
+                      name="content"
+                      required
+                      minLength={10}
+                      maxLength={10000}
+                      rows={7}
+                      placeholder="说明可退货条件、商品状态、退款方式和运费承担方式。"
+                    />
+                    <Input
+                      id="new-refund-window"
+                      label="退货期限（天）"
+                      name="returnWindowDays"
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      max="3650"
+                      step="1"
+                      placeholder="选填，例如：30"
+                    />
                   </div>
                   <div className="shipping-template-actions">
                     <Checkbox id="refund-policy-make-default" name="makeDefault" value="1" label="创建后设为默认政策" />
-                    <button className="mui-btn mui-btn--primary" type="submit">
+                    <Button variant="primary" type="submit">
                       创建政策
-                    </button>
+                    </Button>
                   </div>
                 </form>
               </NewShippingPanel>

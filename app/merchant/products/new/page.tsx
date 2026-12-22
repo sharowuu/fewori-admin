@@ -11,6 +11,7 @@ import { MerchantShell } from '@/app/merchant/merchant-shell';
 import { PageHeader } from '@/components/morrow-ui';
 import { getUnreadNotificationCount } from '@/lib/product-moderation';
 import { platformPaymentsEnabled } from '@/lib/platform-payments';
+import { getProductAiConfigStatus } from '@/lib/product-ai';
 
 export default async function NewProductPage() {
   const merchant = await requireMerchant();
@@ -39,6 +40,7 @@ export default async function NewProductPage() {
         refundPolicies={refundPolicies}
         kyc={kycGate}
         sandboxUsd={platformPaymentsEnabled()}
+        aiConfig={getProductAiConfigStatus()}
       />
     </MerchantShell>
   );

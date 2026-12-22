@@ -290,6 +290,10 @@ async function createDatabase() {
       blocked_by_admin_id TEXT,
       approved_shipping_snapshot TEXT,
       approved_refund_snapshot TEXT,
+      intro_template TEXT NOT NULL DEFAULT 'standard',
+      intro_json TEXT,
+      enhanced_image_url TEXT,
+      display_image_mode TEXT NOT NULL DEFAULT 'original',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       published_at TEXT,
@@ -675,7 +679,11 @@ async function createDatabase() {
     ['blocked_at', 'TEXT'],
     ['blocked_by_admin_id', 'TEXT'],
     ['approved_shipping_snapshot', 'TEXT'],
-    ['approved_refund_snapshot', 'TEXT']
+    ['approved_refund_snapshot', 'TEXT'],
+    ['intro_template', "TEXT NOT NULL DEFAULT 'standard'"],
+    ['intro_json', 'TEXT'],
+    ['enhanced_image_url', 'TEXT'],
+    ['display_image_mode', "TEXT NOT NULL DEFAULT 'original'"]
   ];
   for (const [name, definition] of productReviewColumns) {
     if (!productColumnNames.has(name)) {

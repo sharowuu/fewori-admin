@@ -195,3 +195,30 @@ All balances and payouts are simulated. Never call a real Payout or bank API.
 - The project is not currently a Git repository.
 - Internal KYC is not Stripe identity verification or full AML/KYC compliance.
 - No production SMS, email verification, password recovery, MFA, or rate limiting.
+## UI 与组件系统规则（强约束）
+
+任何涉及页面、组件、样式或前端界面的新增与改动，必须严格遵守以下规则：
+
+### 1. 强制阅读顺序
+动手写任何 UI 代码前，按以下顺序阅读规范：
+1. `DESIGN.md`（视觉与语义 Token 唯一真相源）
+2. `USAGE.md`（27 个组件模块路由表、历史写法替换对照与页面组合范式）
+3. `component-guides/<Component>.md`（按需读取本次要用到的单组件 Props 与约束，避免上下文膨胀）
+
+### 2. 组件与样式硬规则
+- **统一入口引入**：必须从 `@/components/morrow-ui` 引入组件，禁止深层路径引入。
+- **禁止裸 HTML 控件**：在 `app/**/*.tsx` 中禁止直接编写 `<button>`、`<input>`（`type="hidden"` 及组件库内部文件输入除外）、`<textarea>`、`<select>`、`<table>`，必须使用对应的 Morrow UI 组件（`Button` / `ButtonLink`、`Input`、`Textarea`、`Select`、`Checkbox`、`Upload`、`Table` 家族）。
+- **禁止内联样式**：禁止在 TSX 中使用 `style={{ ... }}` 编写布局、间距、圆角、边框、阴影、字号或颜色；优先复用 `components/morrow-ui/components.css` 中的布局类与 `tokens.css` 的语义 CSS 变量。
+- **禁止硬编码色值**：禁止在 TSX 中出现 `#RGB` / `#RRGGBB` 等字面量色值。
+- **禁止向旧样式表追加规则**：`app/globals.css` 与 `components/morrow-ui/legacy-in-mui.css` 均已冻结，禁止向其中添加新样式或在新代码里使用历史类名（如 `primary-button`、`quiet-button`、`platform-table`）。
+
+### 3. 强制验证门禁
+每次修改 UI 或页面代码后，必须运行并通过以下两条命令（缺一不可）：
+
+```bash
+npm run ds:check
+npm run typecheck
+```
+
+- `npm run ds:check` 会对照 `scripts/design-system-baseline.json` 逐文件校验，**任何文件新增 1 条违规都会返回非零退出码并阻断**。
+- 可运行 `npm run ds:report` 查看全仓各规则违规分布与待迁移文件清单。

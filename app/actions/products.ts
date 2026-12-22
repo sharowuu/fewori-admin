@@ -19,7 +19,23 @@ import {
   withdrawProductReview
 } from '@/lib/product-moderation';
 import { getRefundPolicyForMerchant, getShippingTemplateForMerchant } from '@/lib/shipping';
-import { deleteUploadedImage, isUploadedFile, saveProductImage } from '@/lib/uploads';
+import {
+  deleteUploadedImage,
+  isUploadedFile,
+  readProductImageBuffer,
+  saveEnhancedProductImage,
+  saveProductImage
+} from '@/lib/uploads';
+import {
+  normalizeDisplayImageMode,
+  normalizeIntroTemplate,
+  parseProductIntroJson,
+  type ProductIntroContent
+} from '@/lib/product-intro';
+import {
+  enhanceProductImageWithAi,
+  generateProductIntroWithAi
+} from '@/lib/product-ai';
 import { platformPaymentsEnabled, savePlatformPrice } from '@/lib/platform-payments';
 
 export type ProductMutationResult =
@@ -54,6 +70,136 @@ function reviewFailureMessage(reason: string) {
   if (reason === 'usd_price_required') return '请先填写 USD 沙箱售价和运费后再提交审核';
   if (reason === 'not_found') return '没有找到这个商品';
   return '提交审核失败，请稍后重试';
+}
+
+
+function parseSafeEnhancedImageUrl(value: FormDataEntryValue | null): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!/^\/media\/products\/enhanced-[a-zA-Z0-9._-]+$/.test(trimmed)) return null;
+  return trimmed;
+}
+
+function parseProductIntroFields(formData: FormData) {
+  const introTemplate = normalizeIntroTemplate(formData.get('introTemplate'));
+  const rawIntroJson = formData.get('introJson');
+  const intro = typeof rawIntroJson === 'string' ? parseProductIntroJson(rawIntroJson) : null;
+  const enhancedImageUrl = parseSafeEnhancedImageUrl(formData.get('enhancedImageUrl'));
+  const displayImageMode = enhancedImageUrl
+    ? normalizeDisplayImageMode(formData.get('displayImageMode'))
+    : 'original';
+  return { introTemplate, intro, enhancedImageUrl, displayImageMode };
+}
+
+export type GenerateIntroActionResult =
+  | { ok: true; intro: ProductIntroContent }
+  | { ok: false; configured: boolean; missingEnv?: string[]; error: string };
+
+export type EnhanceImageActionResult =
+  | { ok: true; enhancedImageUrl: string }
+  | { ok: false; configured: boolean; missingEnv?: string[]; error: string };
+
+export async function generateProductIntroAction(formData: FormData): Promise<GenerateIntroActionResult> {
+  const merchant = await requireMerchant();
+  const title = String(formData.get('title') || '').trim();
+  const description = String(formData.get('description') || '').trim();
+  const productId = String(formData.get('productId') || '').trim();
+
+  if (!title) {
+    return { ok: false, configured: true, error: '请先填写商品名称再使用 AI 生成' };
+  }
+  if (!description) {
+    return { ok: false, configured: true, error: '请先填写简短商品说明再使用 AI 生成' };
+  }
+
+  let existingImageUrl: string | null = null;
+  if (productId) {
+    const existing = await getProductById(productId, merchant.merchantId);
+    if (!existing) {
+      return { ok: false, configured: true, error: '没有找到这个商品' };
+    }
+    if (existing.reviewStatus === 'pending' || existing.status === 'published' || existing.status === 'blocked') {
+      return { ok: false, configured: true, error: '当前商品状态不可编辑，不能生成新介绍' };
+    }
+    existingImageUrl = existing.imageUrl;
+  }
+
+  let imageDataUrl: string | null = null;
+  const uploaded = formData.get('image');
+  if (isUploadedFile(uploaded) && uploaded.size > 0) {
+    const buffer = Buffer.from(await uploaded.arrayBuffer());
+    const mime = uploaded.type || 'image/jpeg';
+    imageDataUrl = `data:${mime};base64,${buffer.toString('base64')}`;
+  } else if (existingImageUrl) {
+    const img = await readProductImageBuffer(existingImageUrl);
+    if (img) {
+      imageDataUrl = `data:${img.mimeType};base64,${img.buffer.toString('base64')}`;
+    }
+  }
+
+  return generateProductIntroWithAi({
+    title,
+    description,
+    imageDataUrl
+  });
+}
+
+export async function enhanceProductImageAction(formData: FormData): Promise<EnhanceImageActionResult> {
+  const merchant = await requireMerchant();
+  const productId = String(formData.get('productId') || '').trim();
+
+  let existingImageUrl: string | null = null;
+  if (productId) {
+    const existing = await getProductById(productId, merchant.merchantId);
+    if (!existing) {
+      return { ok: false, configured: true, error: '没有找到这个商品' };
+    }
+    if (existing.reviewStatus === 'pending' || existing.status === 'published' || existing.status === 'blocked') {
+      return { ok: false, configured: true, error: '当前商品状态不可编辑，不能美化图片' };
+    }
+    existingImageUrl = existing.imageUrl;
+  }
+
+  let imageBuffer: Buffer | null = null;
+  let mimeType = 'image/jpeg';
+  let filename = 'product.jpg';
+
+  const uploaded = formData.get('image');
+  if (isUploadedFile(uploaded) && uploaded.size > 0) {
+    imageBuffer = Buffer.from(await uploaded.arrayBuffer());
+    mimeType = uploaded.type || 'image/jpeg';
+    filename = 'upload.jpg';
+  } else if (existingImageUrl) {
+    const img = await readProductImageBuffer(existingImageUrl);
+    if (img) {
+      imageBuffer = img.buffer;
+      mimeType = img.mimeType;
+      filename = img.filename;
+    }
+  }
+
+  if (!imageBuffer || imageBuffer.length === 0) {
+    return { ok: false, configured: true, error: '请先上传一张商品原图再进行美化' };
+  }
+
+  const result = await enhanceProductImageWithAi({
+    imageBuffer,
+    mimeType,
+    filename
+  });
+  if (!result.ok) return result;
+
+  try {
+    const enhancedImageUrl = await saveEnhancedProductImage(result.buffer, result.mimeType);
+    return { ok: true, enhancedImageUrl };
+  } catch (error) {
+    return {
+      ok: false,
+      configured: true,
+      error: error instanceof Error ? error.message : '保存美化图片失败'
+    };
+  }
 }
 
 function parseProductForm(formData: FormData) {
@@ -121,6 +267,7 @@ export async function createProductAction(formData: FormData): Promise<ProductMu
     return { ok: false, error: '请上传一张商品封面图' };
   }
 
+  const introFields = parseProductIntroFields(formData);
   let imageUrl: string | null = null;
   try {
     imageUrl = await saveProductImage(image);
@@ -132,7 +279,11 @@ export async function createProductAction(formData: FormData): Promise<ProductMu
       stock: parsed.data.stock,
       imageUrl,
       shippingTemplateId: configuration.shippingTemplate.id,
-      refundPolicyId: configuration.refundPolicy.id
+      refundPolicyId: configuration.refundPolicy.id,
+      introTemplate: introFields.introTemplate,
+      intro: introFields.intro,
+      enhancedImageUrl: introFields.enhancedImageUrl,
+      displayImageMode: introFields.displayImageMode
     });
 
     await persistSandboxUsdPrice(
@@ -186,6 +337,7 @@ export async function updateProductAction(formData: FormData): Promise<ProductMu
   );
   if (!configuration.ok) return configuration;
 
+  const introFields = parseProductIntroFields(formData);
   const image = formData.get('image');
   let nextImageUrl = existing.imageUrl;
   let newlySavedImage: string | null = null;
@@ -198,6 +350,11 @@ export async function updateProductAction(formData: FormData): Promise<ProductMu
 
     if (!nextImageUrl) return { ok: false, error: '请上传一张商品封面图' };
 
+    const nextEnhancedImageUrl = newlySavedImage && introFields.enhancedImageUrl === existing.enhancedImageUrl
+      ? null
+      : introFields.enhancedImageUrl;
+    const nextDisplayImageMode = nextEnhancedImageUrl ? introFields.displayImageMode : 'original';
+
     const updateResult = await updateProduct({
       id: productId.data,
       merchantId: merchant.merchantId,
@@ -207,7 +364,11 @@ export async function updateProductAction(formData: FormData): Promise<ProductMu
       stock: parsed.data.stock,
       imageUrl: nextImageUrl,
       shippingTemplateId: configuration.shippingTemplate.id,
-      refundPolicyId: configuration.refundPolicy.id
+      refundPolicyId: configuration.refundPolicy.id,
+      introTemplate: introFields.introTemplate,
+      intro: introFields.intro,
+      enhancedImageUrl: nextEnhancedImageUrl,
+      displayImageMode: nextDisplayImageMode
     });
 
     if (updateResult === 'not_found') return { ok: false, error: '没有找到这个商品' };
@@ -224,6 +385,9 @@ export async function updateProductAction(formData: FormData): Promise<ProductMu
 
     if (newlySavedImage && existing.imageUrl) {
       await deleteUploadedImage(existing.imageUrl);
+    }
+    if (existing.enhancedImageUrl && existing.enhancedImageUrl !== nextEnhancedImageUrl) {
+      await deleteUploadedImage(existing.enhancedImageUrl);
     }
 
     let submitted = false;
@@ -328,6 +492,7 @@ export async function deleteProductAction(formData: FormData) {
   revalidatePath('/ops/products');
   if (result.ok) {
     await deleteUploadedImage(result.imageUrl);
+    await deleteUploadedImage(result.enhancedImageUrl);
     redirect('/merchant/products?deleted=1');
   }
 

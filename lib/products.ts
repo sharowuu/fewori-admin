@@ -1,6 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { getDatabase, persistDatabase, queryAll, queryOne, writeDatabase } from './db';
 import { ensureMerchantShippingDefaults } from './shipping';
+import {
+  DEFAULT_INTRO_TEMPLATE,
+  normalizeDisplayImageMode,
+  normalizeIntroTemplate,
+  parseProductIntroJson,
+  serializeProductIntro,
+  type ProductDisplayImageMode,
+  type ProductIntroContent,
+  type ProductIntroTemplate
+} from './product-intro';
 
 export const DEMO_MERCHANT_ID = 'mer_1';
 
@@ -31,6 +41,10 @@ export type Product = {
   blockedByAdminId: string | null;
   approvedShippingSnapshot: string | null;
   approvedRefundSnapshot: string | null;
+  introTemplate: ProductIntroTemplate;
+  intro: ProductIntroContent | null;
+  enhancedImageUrl: string | null;
+  displayImageMode: ProductDisplayImageMode;
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
@@ -76,6 +90,10 @@ export function mapProduct(row: Record<string, unknown>): Product {
     blockedByAdminId: row.blocked_by_admin_id ? String(row.blocked_by_admin_id) : null,
     approvedShippingSnapshot: row.approved_shipping_snapshot ? String(row.approved_shipping_snapshot) : null,
     approvedRefundSnapshot: row.approved_refund_snapshot ? String(row.approved_refund_snapshot) : null,
+    introTemplate: normalizeIntroTemplate(row.intro_template),
+    intro: parseProductIntroJson(row.intro_json ? String(row.intro_json) : null),
+    enhancedImageUrl: row.enhanced_image_url ? String(row.enhanced_image_url) : null,
+    displayImageMode: normalizeDisplayImageMode(row.display_image_mode),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
     publishedAt: row.published_at ? String(row.published_at) : null
@@ -155,6 +173,10 @@ export async function createProduct(input: {
   imageUrl: string;
   shippingTemplateId: string;
   refundPolicyId: string | null;
+  introTemplate?: ProductIntroTemplate;
+  intro?: ProductIntroContent | null;
+  enhancedImageUrl?: string | null;
+  displayImageMode?: ProductDisplayImageMode;
 }) {
   const database = await getDatabase();
   const id = `prd_${randomUUID().replaceAll('-', '').slice(0, 20)}`;
@@ -162,12 +184,18 @@ export async function createProduct(input: {
   const now = new Date().toISOString();
   const slug = await createUniqueSlug(input.title);
 
+  const introTemplate = normalizeIntroTemplate(input.introTemplate ?? DEFAULT_INTRO_TEMPLATE);
+  const introJson = serializeProductIntro(input.intro);
+  const enhancedImageUrl = input.enhancedImageUrl || null;
+  const displayImageMode = enhancedImageUrl ? normalizeDisplayImageMode(input.displayImageMode) : 'original';
+
   writeDatabase(database, `
     INSERT INTO products (
       id, merchant_id, title, description, price_cents, stock, slug, image_url,
       shipping_template_id, refund_policy_id, status, review_status,
+      intro_template, intro_json, enhanced_image_url, display_image_mode,
       created_at, updated_at, published_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', 'not_submitted', ?, ?, NULL)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', 'not_submitted', ?, ?, ?, ?, ?, ?, NULL)
   `, [
     id,
     merchantId,
@@ -179,6 +207,10 @@ export async function createProduct(input: {
     input.imageUrl,
     input.shippingTemplateId,
     input.refundPolicyId,
+    introTemplate,
+    introJson,
+    enhancedImageUrl,
+    displayImageMode,
     now,
     now
   ]);
@@ -237,6 +269,10 @@ export async function updateProduct(input: {
   imageUrl: string;
   shippingTemplateId: string;
   refundPolicyId: string | null;
+  introTemplate?: ProductIntroTemplate;
+  intro?: ProductIntroContent | null;
+  enhancedImageUrl?: string | null;
+  displayImageMode?: ProductDisplayImageMode;
   merchantId?: string;
 }): Promise<UpdateProductResult> {
   const database = await getDatabase();
@@ -250,10 +286,16 @@ export async function updateProduct(input: {
   if (String(existing.status) === 'blocked') return 'blocked';
 
   const now = new Date().toISOString();
+  const introTemplate = normalizeIntroTemplate(input.introTemplate ?? DEFAULT_INTRO_TEMPLATE);
+  const introJson = serializeProductIntro(input.intro);
+  const enhancedImageUrl = input.enhancedImageUrl || null;
+  const displayImageMode = enhancedImageUrl ? normalizeDisplayImageMode(input.displayImageMode) : 'original';
   writeDatabase(database, `
     UPDATE products
     SET title = ?, description = ?, price_cents = ?, stock = ?, image_url = ?,
-        shipping_template_id = ?, refund_policy_id = ?, updated_at = ?
+        shipping_template_id = ?, refund_policy_id = ?,
+        intro_template = ?, intro_json = ?, enhanced_image_url = ?, display_image_mode = ?,
+        updated_at = ?
     WHERE id = ? AND merchant_id = ?
   `, [
     input.title,
@@ -263,6 +305,10 @@ export async function updateProduct(input: {
     input.imageUrl,
     input.shippingTemplateId,
     input.refundPolicyId,
+    introTemplate,
+    introJson,
+    enhancedImageUrl,
+    displayImageMode,
     now,
     input.id,
     merchantId
@@ -310,13 +356,13 @@ export async function setProductOfflineForEdit(id: string, merchantId: string) {
 }
 
 export type DeleteProductResult =
-  | { ok: true; imageUrl: string | null }
+  | { ok: true; imageUrl: string | null; enhancedImageUrl: string | null }
   | { ok: false; reason: 'not_found' | 'pending_review' | 'published' | 'blocked' | 'has_orders' | 'previously_published' };
 
 export async function deleteProduct(id: string, merchantId: string): Promise<DeleteProductResult> {
   const database = await getDatabase();
   const product = queryOne(database, `
-    SELECT id, image_url, status, review_status, published_at
+    SELECT id, image_url, enhanced_image_url, status, review_status, published_at
     FROM products WHERE id = ? AND merchant_id = ? LIMIT 1
   `, [id, merchantId]);
   if (!product) return { ok: false, reason: 'not_found' };
@@ -341,5 +387,5 @@ export async function deleteProduct(id: string, merchantId: string): Promise<Del
     throw error;
   }
 
-  return { ok: true, imageUrl: product.image_url ? String(product.image_url) : null };
+  return { ok: true, imageUrl: product.image_url ? String(product.image_url) : null, enhancedImageUrl: product.enhanced_image_url ? String(product.enhanced_image_url) : null };
 }

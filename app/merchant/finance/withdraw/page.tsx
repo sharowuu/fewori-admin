@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { MerchantShell } from '@/app/merchant/merchant-shell';
 import { requestWithdrawalAction } from '@/app/actions/finance';
-import { Notice, ButtonLink, PageHeader } from '@/components/morrow-ui';
+import { Button, ButtonLink, Input, Notice, PageHeader, Textarea } from '@/components/morrow-ui';
 import { requireMerchant } from '@/lib/auth';
 import { getFinanceSummary, MIN_WITHDRAWAL_CENTS, WITHDRAWAL_FEE_CENTS } from '@/lib/finance';
 import { formatFinanceMoney } from '@/lib/finance-ui';
@@ -39,7 +39,7 @@ export default async function WithdrawPage({
       active="finance"
       notificationCount={notificationCount}
     >
-      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+      <div className="mui-breadcrumbs mui-breadcrumbs--spaced">
         <Link href="/merchant/finance">资金</Link>
         <span>/</span>
         <span>申请提现</span>
@@ -48,17 +48,17 @@ export default async function WithdrawPage({
 
       {error ? (
         <Notice tone="error">
-<p>{error}</p>
-</Notice>
+          <p>{error}</p>
+        </Notice>
       ) : null}
       {!canWithdraw ? (
         <Notice tone="warning">
-<p>
+          <p>
             {finance.pendingWithdrawalCount > 0
               ? '当前已有处理中的提现申请，请等待处理完成后再提交。'
               : `当前可提现余额不足最低提现额 ${formatFinanceMoney(MIN_WITHDRAWAL_CENTS)}。`}
           </p>
-</Notice>
+        </Notice>
       ) : null}
 
       <div className="mui-narrow">
@@ -81,73 +81,78 @@ export default async function WithdrawPage({
           <div className="mui-panel__body">
             {canWithdraw ? (
               <form action={requestWithdrawalAction} className="mui-stack">
-                <label className="mui-field">
-                  <span>提现金额（元）</span>
-                  <input
-                    className="mui-input"
-                    name="amount"
-                    type="number"
-                    inputMode="decimal"
-                    min={minimum}
-                    max={finance.availableCents / 100}
-                    step="0.01"
-                    required
-                    defaultValue={(finance.availableCents / 100).toFixed(2)}
-                    placeholder={`最低 ${minimum.toFixed(2)} 元`}
-                  />
-                  <small>
-                    最低提现 {formatFinanceMoney(MIN_WITHDRAWAL_CENTS)}，手续费{' '}
-                    {formatFinanceMoney(WITHDRAWAL_FEE_CENTS)}。
-                  </small>
-                </label>
+                <Input
+                  label="提现金额（元）"
+                  name="amount"
+                  type="number"
+                  inputMode="decimal"
+                  min={minimum}
+                  max={finance.availableCents / 100}
+                  step="0.01"
+                  required
+                  defaultValue={(finance.availableCents / 100).toFixed(2)}
+                  placeholder={`最低 ${minimum.toFixed(2)} 元`}
+                  hint={`最低提现 ${formatFinanceMoney(MIN_WITHDRAWAL_CENTS)}，手续费 ${formatFinanceMoney(WITHDRAWAL_FEE_CENTS)}。`}
+                />
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-                  <label className="mui-field">
-                    <span>银行名称</span>
-                    <input className="mui-input" name="bankName" type="text" required maxLength={80} placeholder="例如：中国工商银行" />
-                  </label>
-                  <label className="mui-field">
-                    <span>账户户名</span>
-                    <input className="mui-input" name="bankAccountHolder" type="text" required maxLength={80} placeholder="与银行开户名一致" />
-                  </label>
-                  <label className="mui-field">
-                    <span>银行卡后四位</span>
-                    <input
-                      className="mui-input"
-                      name="bankAccountLast4"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="\d{4}"
-                      maxLength={4}
-                      required
-                      placeholder="例如：4821"
-                    />
-                    <small>为保护账户信息，仅保存后四位。</small>
-                  </label>
-                  <label className="mui-field">
-                    <span>账户标签（选填）</span>
-                    <input className="mui-input" name="bankAccountLabel" type="text" maxLength={80} placeholder="例如：公司对公账户" />
-                  </label>
+                <div className="mui-field-grid">
+                  <Input
+                    label="银行名称"
+                    name="bankName"
+                    type="text"
+                    required
+                    maxLength={80}
+                    placeholder="例如：中国工商银行"
+                  />
+                  <Input
+                    label="账户户名"
+                    name="bankAccountHolder"
+                    type="text"
+                    required
+                    maxLength={80}
+                    placeholder="与银行开户名一致"
+                  />
+                  <Input
+                    label="银行卡后四位"
+                    name="bankAccountLast4"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="\d{4}"
+                    maxLength={4}
+                    required
+                    placeholder="例如：4821"
+                    hint="为保护账户信息，仅保存后四位。"
+                  />
+                  <Input
+                    label="账户标签（选填）"
+                    name="bankAccountLabel"
+                    type="text"
+                    maxLength={80}
+                    placeholder="例如：公司对公账户"
+                  />
                 </div>
 
-                <label className="mui-field">
-                  <span>备注（选填）</span>
-                  <textarea className="mui-textarea" name="merchantNote" rows={4} maxLength={500} placeholder="补充说明，例如预计到账用途" />
-                </label>
+                <Textarea
+                  label="备注（选填）"
+                  name="merchantNote"
+                  rows={4}
+                  maxLength={500}
+                  placeholder="补充说明，例如预计到账用途"
+                />
 
-                <div className="mui-row-actions" style={{ justifyContent: 'flex-start' }}>
+                <div className="mui-row-actions mui-row-actions--start">
                   <ButtonLink href="/merchant/finance" variant="secondary">
                     取消
                   </ButtonLink>
-                  <button className="mui-btn mui-btn--primary" type="submit">
+                  <Button variant="primary" type="submit">
                     提交提现申请
-                  </button>
+                  </Button>
                 </div>
               </form>
             ) : (
               <div className="mui-stack">
                 <p className="mui-muted">当前无法提交提现申请。</p>
-                <div className="mui-row-actions" style={{ justifyContent: 'flex-start' }}>
+                <div className="mui-row-actions mui-row-actions--start">
                   <ButtonLink href="/merchant/finance" variant="secondary">
                     返回资金
                   </ButtonLink>

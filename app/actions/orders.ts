@@ -36,6 +36,7 @@ import {
   updateDirectOrderShipping
 } from '@/lib/merchant-direct-after-sales';
 import {
+  getMerchantDirectOrder,
   reconcileMerchantDirectPaymentForMerchant,
   reviewMerchantDirectOrderForAdmin
 } from '@/lib/merchant-direct-payments';
@@ -393,9 +394,9 @@ export async function adminReconcileDirectPaymentAction(formData: FormData) {
 const refundRequestSchema = z.object({
   orderId: z.string().trim().min(1),
   token: z.string().trim().min(1),
-  amountCents: z.coerce.number().int().positive().optional(),
-  amountDollars: z.coerce.number().positive().optional(),
-  reason: z.string().trim().min(2, '请填写原因').max(500, '原因过长'),
+  reason: z.string().trim().max(500).optional(),
+  reasonCode: z.string().trim().max(100).optional(),
+  note: z.string().trim().max(500).optional(),
   kind: z.enum(['refund', 'return']).optional()
 });
 
@@ -404,32 +405,50 @@ export async function applyDirectRefundRequestAction(formData: FormData) {
   const parsed = refundRequestSchema.safeParse({
     orderId: formData.get('orderId'),
     token: formData.get('token'),
-    amountCents: formData.get('amountCents') || undefined,
-    amountDollars: formData.get('amountDollars') || undefined,
-    reason: formData.get('reason'),
+    reason: formData.get('reason') || undefined,
+    reasonCode: formData.get('reasonCode') || undefined,
+    note: formData.get('note') || undefined,
     kind: formData.get('kind') || 'refund'
   });
   if (!parsed.success) {
     const token = String(formData.get('token') || '');
-    redirect('/order/' + token + '?error=' + encodeURIComponent(parsed.error.issues[0]?.message || '请检查售后信息'));
+    redirect('/order/' + token + '/return?error=' + encodeURIComponent(parsed.error.issues[0]?.message || '请检查售后信息'));
   }
 
-  const amountCents = parsed.data.amountCents
-    ?? Math.round((parsed.data.amountDollars || 0) * 100);
+  const reasonBase = (parsed.data.reasonCode || parsed.data.reason || '').trim();
+  const note = (parsed.data.note || '').trim();
+  const reason = note && reasonBase
+    ? `${reasonBase}：${note}`.slice(0, 500)
+    : (reasonBase || note);
+  if (reason.length < 2) {
+    redirect('/order/' + parsed.data.token + '/return?error=' + encodeURIComponent('请选择原因'));
+  }
+
+  // Buyer never chooses the amount: ignore any amount in the form and always
+  // request the remaining refundable amount computed on the server.
+  const order = await getOrderByToken(parsed.data.token);
+  const direct = order && order.id === parsed.data.orderId
+    ? await getMerchantDirectOrder(order.id)
+    : null;
+  if (!order || !direct) {
+    redirect('/order/' + parsed.data.token + '/return?error=' + encodeURIComponent('订单不可用'));
+  }
+  const amountCents = Math.max(0, Number(order.totalCents) - Number(direct.refunded_cents || 0));
+
   if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-    redirect('/order/' + parsed.data.token + '?error=' + encodeURIComponent('请填写有效退款金额'));
+    redirect('/order/' + parsed.data.token + '/return?error=' + encodeURIComponent('没有可申请的退款金额'));
   }
 
   const result = await applyDirectRefundRequest({
     orderId: parsed.data.orderId,
     amountCents,
-    reason: parsed.data.reason,
+    reason,
     kind: parsed.data.kind || 'refund',
     token: parsed.data.token,
     buyerId: buyer?.id || null
   });
   if (!result.ok) {
-    redirect('/order/' + parsed.data.token + '?error=' + encodeURIComponent(result.error));
+    redirect('/order/' + parsed.data.token + '/return?error=' + encodeURIComponent(result.error));
   }
   revalidatePath('/order/' + parsed.data.token);
   revalidatePath('/merchant/orders/' + parsed.data.orderId);
