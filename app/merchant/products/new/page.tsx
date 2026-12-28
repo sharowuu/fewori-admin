@@ -29,7 +29,7 @@ export default async function NewProductPage() {
   };
   return (
     <MerchantShell merchantName={merchant.name} merchantEmail={merchant.email} active="products" notificationCount={notificationCount}>
-      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+      <div className="mui-breadcrumbs mui-breadcrumbs--spaced">
         <Link href="/merchant/products">商品</Link>
         <span>/</span>
         <span>新建商品</span>

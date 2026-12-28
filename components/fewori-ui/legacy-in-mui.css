@@ -123,8 +123,8 @@
 .fewori-ui .finance-metric-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--space-12);
-  margin: 0 0 var(--space-24);
+  gap: var(--space-16);
+  margin: 0 0 var(--space-16);
 }
 .fewori-ui .stats .stat,
 .fewori-ui .ops-stats > div,
@@ -132,7 +132,7 @@
 .fewori-ui .finance-kpi,
 .fewori-ui .finance-metric-strip > div,
 .fewori-ui .ops-side-metric {
-  padding: var(--space-16);
+  padding: var(--space-16) var(--space-20);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
   background: var(--bg-surface);
@@ -155,7 +155,7 @@
 .fewori-ui .finance-metric-strip strong,
 .fewori-ui .ops-side-metric strong {
   display: block;
-  margin-top: var(--space-4);
+  margin-top: 0;
   color: var(--text-title);
   font-size: 28px;
   font-weight: var(--font-weight-title);
@@ -165,7 +165,7 @@
 .fewori-ui .ops-stats > div > small,
 .fewori-ui .finance-kpi > small {
   display: block;
-  margin-top: var(--space-4);
+  margin-top: 0;
   color: var(--text-secondary);
   font-size: var(--font-size-tiny);
   line-height: var(--line-height-tiny);
@@ -261,7 +261,7 @@
 .fewori-ui .finance-status {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 24px;
   padding: 0 8px;
   border-radius: var(--radius-badge);
@@ -343,7 +343,7 @@
 .fewori-ui label.field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-8);
   margin: 0 0 var(--space-16);
   color: var(--text-default);
   font-size: var(--font-size-body);
@@ -414,7 +414,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: var(--space-32);
+  padding: var(--space-24);
   background: var(--bg-sidebar);
   border-right: 1px solid var(--border-default);
 }
@@ -422,7 +422,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-32);
+  padding: var(--space-24);
   min-width: 0;
 }
 .fewori-ui .auth-form-wrap,
@@ -440,7 +440,7 @@
   gap: var(--space-8);
 }
 .fewori-ui .auth-feature-list span {
-  padding: 6px 12px;
+  padding: 8px 12px;
   border-radius: var(--radius-pill);
   background: var(--bg-selected);
   color: var(--text-secondary);
@@ -533,7 +533,7 @@
 .fewori-ui .ops-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: var(--space-24);
+  gap: var(--space-16);
 }
 .fewori-ui .ops-search {
   display: flex;
@@ -1146,7 +1146,7 @@
 .fewori-ui .ops-overview-columns {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: var(--space-24);
+  gap: var(--space-16);
 }
 .fewori-ui .ops-overview-merchant-row {
   grid-template-columns: minmax(0, 1.4fr) auto auto auto;
@@ -1584,7 +1584,7 @@
 .fewori-ui .kyc-wizard .kyc-business-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: var(--space-16);
 }
 .fewori-ui .kyc-wizard .kyc-fieldset {
   border: 0;
@@ -1593,12 +1593,12 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: var(--space-16);
 }
 .fewori-ui .kyc-wizard .kyc-main-column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: var(--space-16);
 }
 .fewori-ui .kyc-wizard .kyc-form-section.mui-panel,
 .fewori-ui .kyc-wizard .kyc-section-card.mui-panel,
@@ -1609,7 +1609,7 @@
 .fewori-ui .kyc-wizard .kyc-tab-pane[data-kyc-pane="submit"] {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: var(--space-16);
 }
 .fewori-ui .kyc-wizard .kyc-tab-pane[data-kyc-pane="documents"] {
   margin: 0;
@@ -1634,7 +1634,7 @@
 .fewori-ui .shipping-settings-grid > .settings-side {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   min-height: 100%;
 }
 .fewori-ui .shipping-settings-grid .mui-panel {
@@ -1649,13 +1649,13 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 8px;
+  padding: 16px 20px;
 }
 .fewori-ui .shipping-item-card__title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 .fewori-ui .shipping-item-card__title strong {
   font-size: var(--font-size-body);
@@ -1663,14 +1663,14 @@
   color: var(--text-title);
 }
 .fewori-ui .shipping-item-card__badge {
-  padding: 2px 6px;
+  padding: 4px 8px;
   border-radius: 999px;
   background: var(--success-bg);
   color: var(--success-text);
   font-size: var(--font-size-tiny);
 }
 .fewori-ui .shipping-item-card__copy > p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--text-secondary);
   font-size: var(--font-size-tiny);
 }
@@ -1679,11 +1679,11 @@
   padding: 0;
 }
 .fewori-ui .shipping-new-panel {
-  margin-top: 12px;
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 16px;
 }
 .fewori-ui .shipping-new-panel__body {
   width: 100%;
@@ -1698,10 +1698,10 @@
   z-index: auto;
   max-height: none;
   overflow: visible;
-  margin-bottom: 20px;
-  padding: 16px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-card);
   background: var(--bg-surface);
 }
 .fewori-ui .checkout-page .eyebrow {
@@ -1717,9 +1717,15 @@
   color: var(--text-secondary);
 }
 .fewori-ui .checkout-section-head h2,
-.fewori-ui .checkout-product strong,
-.fewori-ui .checkout-heading h1 {
+.fewori-ui .checkout-product strong {
   font-size: var(--font-size-body);
+  color: var(--text-title);
+}
+.fewori-ui .checkout-heading h1 {
+  font-family: inherit;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-title);
   color: var(--text-title);
 }
 .fewori-ui .checkout-product div span {
@@ -1807,7 +1813,7 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   align-self: start;
 }
 .fewori-ui .ops-review-side-stack > *,
@@ -1952,12 +1958,12 @@
   box-sizing: border-box;
   box-shadow: var(--shadow-card);
   border: 1px solid var(--border-default);
-  padding: var(--space-32);
+  padding: var(--space-16) var(--space-20);
   background: var(--bg-surface);
 }
 @media (max-width: 800px) {
   .fewori-ui .mui-auth-card.auth-form-wrap {
-    padding: var(--space-24);
+    padding: var(--space-16) var(--space-20);
   }
 }
 .fewori-ui .mui-auth-card > h2 {
@@ -2091,11 +2097,13 @@
 }
 .fewori-ui .checkout-section.mui-panel,
 .fewori-ui .order-access-card.mui-panel {
-  padding: 16px;
+  padding: 16px 20px;
   margin-bottom: 16px;
 }
 .fewori-ui .checkout-section .mui-panel__head {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+  padding: 0;
+  border-bottom: 0;
 }
 .fewori-ui .stripe-help-card {
   background: var(--bg-surface) !important;
@@ -2155,7 +2163,7 @@
 .fewori-ui .mui-public-top__actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .fewori-ui .mui-public-product {
   display: grid;
@@ -2165,7 +2173,7 @@
   max-width: 1120px;
   margin: 0 auto;
 }
-@media (max-width: 900px) {
+@media (max-width: 800px) {
   .fewori-ui .mui-public-product {
     grid-template-columns: 1fr;
     padding: 16px;
@@ -2189,14 +2197,14 @@
 .fewori-ui .mui-public-product__title {
   margin: 0 0 8px;
   color: var(--text-title);
-  font-size: clamp(28px, 4vw, 40px);
-  line-height: 1.15;
-  font-weight: var(--font-weight-title, 600);
+  font-size: var(--font-size-hero);
+  line-height: var(--line-height-hero);
+  font-weight: var(--font-weight-title);
 }
 .fewori-ui .mui-public-product__price {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 8px;
   margin: 16px 0 8px;
 }
 .fewori-ui .mui-public-product__price strong {
@@ -2205,23 +2213,23 @@
   font-variant-numeric: tabular-nums;
 }
 .fewori-ui .mui-public-product__facts {
-  margin: 20px 0;
+  margin: 16px 0 0;
 }
 .fewori-ui .mui-public-product__copy {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   align-items: flex-start;
 }
 .fewori-ui .mui-order-page {
   max-width: 720px;
   margin: 0 auto;
-  padding: 0 16px 48px;
+  padding: 0 24px 48px;
 }
 .fewori-ui .mui-order-line {
   display: grid;
   grid-template-columns: 64px 1fr auto;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
 }
 .fewori-ui .mui-order-line__thumb {
@@ -2246,7 +2254,7 @@
 .fewori-ui .mui-order-info {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 .fewori-ui .mui-order-info {
   display: grid;
@@ -2267,7 +2275,7 @@
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .fewori-ui .mui-order-header__meta {
   display: flex;
@@ -2277,12 +2285,12 @@
 }
 .fewori-ui .mui-order-header__title {
   margin: 0;
-  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-  font-weight: 650;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
   letter-spacing: -0.02em;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .fewori-ui .mui-order-header__date {
@@ -2297,7 +2305,7 @@
 .fewori-ui .mui-order-test-tag {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid var(--border-default);
   background: var(--bg-subtle, var(--bg-surface));
@@ -2309,12 +2317,12 @@
 .fewori-ui .mui-order-status-card__head {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
 }
 .fewori-ui .mui-order-status-card__title {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 650;
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
   letter-spacing: -0.01em;
 }
 .fewori-ui .mui-order-status-card__desc {
@@ -2363,7 +2371,7 @@
 .fewori-ui .mui-order-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.9fr);
-  gap: 20px;
+  gap: 16px;
   align-items: start;
 }
 .fewori-ui .mui-order-layout__main,
@@ -2373,7 +2381,7 @@
 .fewori-ui .mui-order-tracking-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .fewori-ui .mui-order-secondary,
@@ -2392,7 +2400,7 @@
 .fewori-ui .mui-order-return-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.9fr);
-  gap: 20px;
+  gap: 16px;
   align-items: start;
 }
 .fewori-ui .mui-order-return-layout__main,
@@ -2568,6 +2576,10 @@
   padding-right: 0;
 }
 @media (max-width: 800px) {
+  .fewori-ui .auth-form-panel,
+  .fewori-ui .mui-auth-form-panel {
+    padding: var(--space-16);
+  }
   .fewori-ui .date-input-shell,
   .fewori-ui .input-with-prefix,
   .fewori-ui .input-with-suffix,
@@ -2711,7 +2723,7 @@
 .fewori-ui .kyc-approved-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.7fr);
-  gap: var(--space-24);
+  gap: var(--space-16);
   align-items: start;
 }
 @media (max-width: 900px) {
@@ -2858,14 +2870,14 @@
 }
 .fewori-ui .stripe-missing-items ul {
   margin: 8px 0 0;
-  padding-left: 18px;
+  padding-left: 16px;
 }
 .fewori-ui .stripe-missing-items li {
   margin: 4px 0;
 }
 .fewori-ui .stripe-aux-sync {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 .fewori-ui .stripe-settings-grid {
   display: block;
@@ -2878,14 +2890,14 @@
   padding: 0 24px 48px;
 }
 .fewori-ui .mui-intro-layout .mui-intro-top-grid {
-  padding: 24px 0;
+  padding: 24px 0 16px;
   max-width: none;
 }
 .fewori-ui .mui-intro-body-stack {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  margin-top: 8px;
+  gap: 16px;
+  margin-top: 0;
 }
 .fewori-ui .mui-intro-media img,
 .fewori-ui .mui-intro-media .mui-public-product__placeholder {
@@ -2919,13 +2931,13 @@
   gap: 16px;
 }
 .fewori-ui .mui-intro-highlights-list li {
-  padding: 14px 16px;
+  padding: 16px 20px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
   background: var(--bg-subtle, var(--bg-page));
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .fewori-ui .mui-intro-highlights-list strong {
   color: var(--text-title);
@@ -2940,7 +2952,7 @@
 .fewori-ui .mui-intro-detail-list {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 .fewori-ui .mui-intro-detail-item {
   padding-bottom: 16px;
@@ -2961,10 +2973,10 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 .fewori-ui .mui-intro-usecases li {
-  padding: 6px 12px;
+  padding: 8px 12px;
   border-radius: 999px;
   border: 1px solid var(--border-default);
   background: var(--bg-subtle, var(--bg-page));
@@ -2977,8 +2989,8 @@
   max-width: 860px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding-top: 20px;
+  gap: 16px;
+  padding-top: 24px;
 }
 .fewori-ui .mui-intro-vh-hero {
   display: flex;
@@ -2993,7 +3005,7 @@
 .fewori-ui .mui-intro-vh-hero__buy-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .fewori-ui .mui-intro-vh-hero__price-row {
   display: flex;
@@ -3008,8 +3020,8 @@
 .fewori-ui .mui-intro-vh-quick-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 20px;
-  padding-top: 12px;
+  gap: 8px 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--border-default);
   font-size: 13px;
   color: var(--text-secondary);
@@ -3025,9 +3037,9 @@
 .fewori-ui .mui-intro-vh-segment {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-  gap: 20px;
+  gap: 16px;
   align-items: center;
-  padding: 20px;
+  padding: 16px 20px;
 }
 .fewori-ui .mui-intro-vh-segment__copy {
   display: flex;
@@ -3040,7 +3052,7 @@
   justify-content: center;
   width: 32px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
   background: var(--bg-subtle, var(--bg-page));
   border: 1px solid var(--border-default);
   font-size: 12px;
@@ -3076,19 +3088,19 @@
 /* Template 3: 规格详情页 */
 .fewori-ui .mui-intro-quick-specs {
   margin: 4px 0 0;
-  padding: 10px 12px;
+  padding: 12px 16px;
   width: 100%;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
   background: var(--bg-subtle, var(--bg-page));
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 16px;
 }
 .fewori-ui .mui-intro-quick-specs dt {
   font-size: 12px;
   color: var(--text-tertiary);
-  margin-bottom: 2px;
+  margin-bottom: 8px;
 }
 .fewori-ui .mui-intro-quick-specs dd {
   margin: 0;
@@ -3099,16 +3111,16 @@
 .fewori-ui .mui-intro-highlights-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 .fewori-ui .mui-intro-highlight-card {
-  padding: 14px;
+  padding: 16px 20px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border-default);
   background: var(--bg-subtle, var(--bg-page));
 }
 .fewori-ui .mui-intro-highlight-card h3 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 15px;
   color: var(--text-title);
 }
@@ -3166,7 +3178,8 @@
   grid-template-columns: 1fr;
 }
 .fewori-ui .mui-intro-layout--compact .mui-public-product__title {
-  font-size: 22px;
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
 }
 .fewori-ui .mui-intro-layout--compact .mui-public-product__price strong {
   font-size: 24px;
@@ -3175,11 +3188,11 @@
 /* Mobile vertical stacking for all 3 templates */
 @media (max-width: 900px) {
   .fewori-ui .mui-intro-layout {
-    padding: 0 16px 36px;
+    padding: 0 16px 32px;
   }
   .fewori-ui .mui-intro-layout .mui-intro-top-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
     padding: 16px 0;
   }
   .fewori-ui .mui-intro-highlights-list,
@@ -3199,7 +3212,7 @@
 .fewori-ui .ai-intro-studio {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-panel);
-  padding: 18px;
+  padding: 16px 20px;
   background: var(--bg-surface);
   display: flex;
   flex-direction: column;
@@ -3213,8 +3226,9 @@
   flex-wrap: wrap;
 }
 .fewori-ui .ai-intro-studio__head h3 {
-  margin: 0 0 4px;
-  font-size: 16px;
+  margin: 0 0 8px;
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
   color: var(--text-title);
 }
 .fewori-ui .ai-intro-studio__head p {
@@ -3225,7 +3239,7 @@
 .fewori-ui .ai-template-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 16px;
 }
 @media (max-width: 720px) {
   .fewori-ui .ai-template-grid {
@@ -3241,7 +3255,7 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 .fewori-ui .ai-template-card:hover {
@@ -3264,25 +3278,25 @@
 .fewori-ui .ai-action-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 .fewori-ui .ai-editor-box {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
-  padding: 14px;
+  padding: 16px 20px;
   background: var(--bg-page);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .fewori-ui .ai-editor-banner {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--border-default);
 }
 .fewori-ui .ai-title-suggestion {
@@ -3291,7 +3305,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 10px 12px;
+  padding: 12px 16px;
   border-radius: var(--radius-control);
   border: 1px dashed var(--border-strong, var(--border-default));
   background: var(--bg-surface);
@@ -3299,7 +3313,7 @@
 .fewori-ui .ai-list-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
 }
 .fewori-ui .ai-list-group__head {
   display: flex;
@@ -3316,7 +3330,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-items: start;
-  padding: 10px;
+  padding: 12px 16px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
   background: var(--bg-surface);
@@ -3339,7 +3353,7 @@
 .fewori-ui .ai-image-compare-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 @media (max-width: 640px) {
   .fewori-ui .ai-image-compare-grid {
@@ -3349,7 +3363,7 @@
 .fewori-ui .ai-image-choice {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
-  padding: 10px;
+  padding: 12px 16px;
   background: var(--bg-page);
   display: flex;
   flex-direction: column;
@@ -3365,7 +3379,7 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border-default);
 }
 .fewori-ui .ai-image-choice__label {
@@ -3379,7 +3393,7 @@
 .fewori-ui .ops-intro-compare-images {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
   margin-bottom: 16px;
 }
 @media (max-width: 640px) {
@@ -3390,7 +3404,7 @@
 .fewori-ui .ops-intro-compare-card {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
-  padding: 10px;
+  padding: 12px 16px;
   background: var(--bg-page);
   display: flex;
   flex-direction: column;
@@ -3400,7 +3414,7 @@
   width: 100%;
   max-height: 240px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border-default);
 }
 
@@ -3413,7 +3427,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
   margin-bottom: 12px;
   border-bottom: 1px solid var(--border-default);
 }
+

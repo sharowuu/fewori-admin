@@ -68,7 +68,7 @@ export default async function OpsWithdrawalsPage({
 
   return (
     <>
-      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+      <div className="mui-breadcrumbs mui-breadcrumbs--spaced">
         <Link href="/ops/finance">财务对账</Link>
         <span>/</span>
         <span>处理提现</span>

@@ -77,7 +77,7 @@ export function DeleteTemplateButton({
           </div>
         }
       >
-        <div className="mui-stack" style={{ gap: 12 }}>
+        <div className="mui-stack">
           <p className="mui-muted" style={{ margin: 0 }}>{description}</p>
           <p className="mui-muted" style={{ margin: 0 }}>
             <strong>历史订单不会受到影响：</strong>

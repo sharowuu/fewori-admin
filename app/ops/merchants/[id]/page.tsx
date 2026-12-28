@@ -43,7 +43,7 @@ export default async function OpsMerchantDetailPage({
 
   return (
     <>
-      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+      <div className="mui-breadcrumbs mui-breadcrumbs--spaced">
         <Link href="/ops/merchants">商家管理</Link>
         <span>/</span>
         <span>{merchant.name}</span>
@@ -80,7 +80,7 @@ export default async function OpsMerchantDetailPage({
       ) : null}
 
       {platformPaymentsEnabled() && !merchantDirectEnabled() ? (
-        <section className="mui-panel" style={{ marginBottom: 24 }}>
+        <section className="mui-panel" style={{ marginBottom: 16 }}>
           <div className="mui-panel__head">
             <h2 className="mui-identity__title">USD 支付服务费配置</h2>
           </div>
@@ -122,7 +122,7 @@ export default async function OpsMerchantDetailPage({
       </section>
 
       <section className="mui-split">
-        <div className="mui-panel">
+        <div className="mui-panel mui-panel--tabs">
           <div className="mui-panel__head">
             <div className="mui-tabs" role="tablist" aria-label="商品和最近订单">
               <Link

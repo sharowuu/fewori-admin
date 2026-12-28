@@ -159,7 +159,7 @@ export default async function OpsKycDetailPage({
 
   return (
     <>
-      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+      <div className="mui-breadcrumbs mui-breadcrumbs--spaced">
         <Link href="/ops/kyc">支付资质审核</Link>
         <span>/</span>
         <span>{merchantName}</span>

@@ -14,7 +14,7 @@ export default async function BuyerRegisterPage() {
     <FeworiUi as="div">
     <main className="auth-page mui-auth-shell">
       <div className="auth-layout">
-        <section className="auth-brand-panel register-panel">
+        <section className="auth-brand-panel register-panel mui-auth-brand">
           <Link className="brand auth-brand" href="/buyer/login"><span className="brand-mark">m</span><span>fewori</span></Link>
           <div className="auth-brand-copy">
                         <h1>留下来，<br /><em>下次更快。</em></h1>

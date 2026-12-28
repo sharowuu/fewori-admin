@@ -58,7 +58,7 @@ export default async function WithdrawalDetailPage({
       active="finance"
       notificationCount={notificationCount}
     >
-      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+      <div className="mui-breadcrumbs mui-breadcrumbs--spaced">
         <Link href="/merchant/finance">资金</Link>
         <span>/</span>
         <span>{withdrawal.withdrawalNumber}</span>

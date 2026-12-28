@@ -464,7 +464,7 @@ export function ProductForm({
   return (
     <div className="product-editor-layout">
       <section className="product-editor-form-panel">
-        <div style={{ marginBottom: 12 }}>
+        <div style={{ marginBottom: 16 }}>
           <StatusBadge tone={
             displayedStatusTone === 'rejected' || displayedStatusTone === 'blocked'
               ? 'error'
@@ -1058,7 +1058,7 @@ export function ProductForm({
             </div>
           </div>
 
-          <p className="mui-tiny" style={{ marginBottom: 12 }}>
+          <p className="mui-tiny" style={{ marginBottom: 16 }}>
             {sandboxUsd
               ? (editing
                 ? '不选新图则保留封面。沙箱保存草稿也需填写 USD 售价和运费；提交审核需已通过支付资质。'

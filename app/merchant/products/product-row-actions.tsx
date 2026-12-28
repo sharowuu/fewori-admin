@@ -123,7 +123,7 @@ export function ProductRowActions({
             </div>
           }
         >
-          <div className="mui-stack" style={{ gap: 12 }}>
+          <div className="mui-stack">
             <p className="mui-muted" style={{ margin: 0 }}>
               下架后买家将无法继续访问商品页。再次发布前必须修改并重新提交平台审核。
             </p>
@@ -155,7 +155,7 @@ export function ProductRowActions({
             </div>
           }
         >
-          <div className="mui-stack" style={{ gap: 12 }}>
+          <div className="mui-stack">
             <p className="mui-muted" style={{ margin: 0 }}>
               删除后商品资料和审核记录将无法恢复。已有订单或曾经发布过的商品不能删除。
             </p>

@@ -80,7 +80,7 @@ export function ConfirmSubmitButton({
           </div>
         }
       >
-        <div className="mui-stack" style={{ gap: 12 }}>
+        <div className="mui-stack">
           {eyebrow ? <p className="mui-tiny" style={{ margin: 0 }}>{eyebrow}</p> : null}
           <p className="mui-muted" style={{ margin: 0 }}>{description}</p>
           {warning ? (

@@ -66,7 +66,7 @@ export default async function MerchantOrderDetailPage({
       active="orders"
       notificationCount={notificationCount}
     >
-      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+      <div className="mui-breadcrumbs mui-breadcrumbs--spaced">
         <Link href="/merchant/orders">订单</Link>
         <span>/</span>
         <span>{order.orderNumber}</span>
@@ -100,7 +100,7 @@ export default async function MerchantOrderDetailPage({
       ) : null}
 
       {direct ? (
-        <section className="mui-panel" style={{ marginBottom: 24 }}>
+        <section className="mui-panel" style={{ marginBottom: 16 }}>
           <div className="mui-panel__head"><h2 className="mui-identity__title">Stripe 沙箱 · 商家直收</h2></div>
           <div className="mui-panel__body mui-stack">
             <p className="mui-muted">{paid || order.status === 'refunded' ? '已核验 Stripe 付款。' : '尚未核验到付款。'} 测试货款归属你的 Stripe 子账户，不进入 Fewori 结算或模拟余额。</p>

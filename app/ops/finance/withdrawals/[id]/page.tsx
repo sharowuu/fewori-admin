@@ -59,7 +59,7 @@ export default async function OpsWithdrawalDetailPage({
 
   return (
     <>
-      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+      <div className="mui-breadcrumbs mui-breadcrumbs--spaced">
         <Link href="/ops/finance/withdrawals">提现审核</Link>
         <span>/</span>
         <span>{withdrawal.withdrawalNumber}</span>
@@ -127,7 +127,7 @@ export default async function OpsWithdrawalDetailPage({
             <div className="mui-panel__body mui-stack mui-scroll-list--md">
               {withdrawal.events.map(event => (
                 <div key={event.id} className="mui-stack" style={{ borderBottom: '1px solid var(--border-default)', paddingBottom: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
                     <strong>{withdrawalTimelineStatusLabel(event.status)}</strong>
                     <time className="mui-tiny">{formatFinanceDate(event.createdAt, true)}</time>
                   </div>
@@ -146,7 +146,7 @@ export default async function OpsWithdrawalDetailPage({
             <div className="mui-panel__body mui-stack mui-scroll-list--md">
               {auditLogs.map(log => (
                 <article key={log.id} className="mui-stack" style={{ borderBottom: '1px solid var(--border-default)', paddingBottom: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
                     <strong>{auditActionLabels[log.action] || log.action}</strong>
                     <time className="mui-tiny">{formatFinanceDate(log.createdAt, true)}</time>
                   </div>

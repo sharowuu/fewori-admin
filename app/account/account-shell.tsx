@@ -62,7 +62,7 @@ export function AccountShell({ buyerName, buyerEmail, orderCount, children }: Ac
             }
             groups={groups}
             footer={
-              <div className="mui-stack" style={{ gap: 12 }}>
+              <div className="mui-stack">
                 <div className="mui-sidebar__account">
                   <div className="mui-sidebar__avatar">{buyerName.slice(0, 1).toUpperCase()}</div>
                   <div className="mui-sidebar__account-text">

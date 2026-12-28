@@ -140,7 +140,7 @@ export default async function EditProductPage({
 
   return (
     <MerchantShell merchantName={merchant.name} merchantEmail={merchant.email} active="products" notificationCount={notificationCount}>
-      <div className="mui-breadcrumbs" style={{ marginBottom: 12 }}>
+      <div className="mui-breadcrumbs mui-breadcrumbs--spaced">
         <Link href="/merchant/products">商品</Link>
         <span>/</span>
         <span>{editable ? '编辑商品' : '商品状态'}</span>

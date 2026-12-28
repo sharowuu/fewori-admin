@@ -32,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-4);
   height: 32px;
   padding: 0 16px;
   border: none;
@@ -119,7 +119,7 @@
 .mui-icon > svg { display: block; }
 
 /* ---------- Field / Input / Textarea / Select §7.3 ---------- */
-.mui-field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.mui-field { display: flex; flex-direction: column; gap: var(--space-8); width: 100%; }
 .mui-field__label {
   margin: 0;
   color: var(--text-default);
@@ -251,7 +251,7 @@
 .mui-checkbox {
   display: inline-flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--space-4);
   color: var(--text-default);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
@@ -303,7 +303,7 @@
 .mui-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-4);
   height: 20px;
   padding: 0 8px;
   border-radius: var(--radius-badge);
@@ -332,9 +332,9 @@
 .mui-metric {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-8);
   min-height: 104px;
-  padding: 20px 24px;
+  padding: var(--space-16) var(--space-20);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
   background: var(--bg-surface);
@@ -440,7 +440,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
   height: 40px;
   padding: 0;
   border: none;
@@ -470,7 +470,7 @@
   justify-content: center;
   min-width: 18px;
   height: 18px;
-  padding: 0 6px;
+  padding: 0 var(--space-4);
   border-radius: var(--radius-badge);
   background: var(--neutral-bg);
   color: var(--text-tertiary);
@@ -482,7 +482,7 @@
 .mui-filter {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
   height: 32px;
   padding: 0 12px;
   border: 1px solid var(--border-input);
@@ -598,8 +598,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
 }
 .mui-page-header__text { min-width: 0; }
 .mui-page-header__title {
@@ -611,7 +611,7 @@
   letter-spacing: 0;
 }
 .mui-page-header__subtitle {
-  margin: 8px 0 0;
+  margin: var(--space-8) 0 0;
   color: var(--text-secondary);
   font-size: var(--font-size-secondary);
   line-height: var(--line-height-secondary);
@@ -620,7 +620,7 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
 /* ---------- Sidebar §6 / §7.1 ---------- */
@@ -645,7 +645,7 @@
 .mui-sidebar__brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
   padding: 8px 16px 16px;
   color: var(--text-title);
   font-size: var(--font-size-body);
@@ -663,7 +663,7 @@
 .mui-sidebar__group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 .mui-sidebar__group-title {
   margin: 12px 8px 4px;
@@ -681,7 +681,7 @@
 .mui-sidebar__item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
   min-height: 30px;
   padding: 2px 8px;
   border-radius: var(--radius-control);
@@ -718,7 +718,7 @@
 .mui-sidebar__account {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-8);
   min-width: 0;
 }
 .mui-sidebar__avatar {
@@ -753,7 +753,7 @@
 }
 .mui-shell__main {
   min-width: 0;
-  padding: 24px;
+  padding: var(--space-24);
 }
 .mui-shell__content {
   width: 100%;
@@ -984,6 +984,7 @@
     padding: 0 var(--space-8);
   }
   .mui-shell__main { padding: var(--space-16); }
+  .mui-public-top { padding: var(--space-16); }
   .mui-page-header {
     flex-direction: column;
     align-items: stretch;
@@ -998,8 +999,8 @@
 .mui-notice {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-12);
-  margin: 0 0 var(--space-24);
+  gap: var(--space-4);
+  margin: 0 0 var(--space-16);
   padding: var(--space-12) var(--space-16);
   border: none;
   border-radius: var(--radius-card);
@@ -1071,15 +1072,15 @@
 .mui-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--space-12);
-  margin: 0 0 var(--space-24);
+  gap: var(--space-16);
+  margin: 0 0 var(--space-16);
   align-items: stretch;
 }
 .mui-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  margin: 0 0 var(--space-16);
+  gap: var(--space-8);
+  margin: 0;
 }
 .mui-field > span,
 .mui-field > label {
@@ -1196,7 +1197,7 @@
 }
 .mui-row:hover { background: var(--bg-hover); }
 .mui-row:last-child { border-bottom: none; }
-.mui-muted { color: var(--text-secondary); }
+.mui-muted { color: var(--text-secondary); margin-bottom: 0; }
 .mui-tiny { color: var(--text-tertiary); font-size: var(--font-size-tiny); line-height: var(--line-height-tiny); }
 .mui-sidebar-account-menu {
   display: flex;
@@ -1208,7 +1209,7 @@
 .mui-sidebar-account-trigger {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-8);
   width: 100%;
   padding: var(--space-8);
   border: none;
@@ -1246,7 +1247,7 @@
   object-fit: cover;
 }
 .mui-storefront__title {
-  margin: 0 0 var(--space-12);
+  margin: 0 0 var(--space-8);
   color: var(--text-title);
   font-size: clamp(28px, 4vw, 34px);
   font-weight: var(--font-weight-title);
@@ -1458,7 +1459,7 @@ a.mui-tabs__tab {
 .mui-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
-  gap: var(--space-24);
+  gap: var(--space-16);
   align-items: stretch;
 }
 .mui-split > * { min-width: 0; }
@@ -1474,9 +1475,6 @@ a.mui-tabs__tab {
 }
 .mui-stack > .mui-collapse {
   margin-bottom: 0;
-}
-.mui-stack > .mui-collapse + .mui-collapse {
-  margin-top: calc(var(--space-12) - var(--space-16));
 }
 .mui-collapse > summary {
   cursor: pointer;
@@ -1530,7 +1528,7 @@ a.mui-tabs__tab {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
   border: 0;
   background: transparent;
   text-align: left;
@@ -1799,7 +1797,7 @@ a.mui-tabs__tab {
 .mui-sales-region-trigger__content {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-4);
   flex: 1;
   min-width: 0;
   text-align: left;
@@ -1871,8 +1869,8 @@ a.mui-tabs__tab {
 .mui-kyc-records {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 24px;
+  gap: 16px;
+  margin-top: 16px;
 }
 .mui-kyc-records > .mui-panel { margin: 0; }
 @media (max-width: 960px) {
@@ -2000,8 +1998,8 @@ a.mui-tabs__tab {
 /* ---------- Compact metric cards (KYC overview) ---------- */
 .mui-metric--sm {
   min-height: 0;
-  gap: 4px;
-  padding: 12px 14px;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-20);
 }
 .mui-metric--sm .mui-metric__title {
   font-size: var(--font-size-tiny);
@@ -2018,9 +2016,8 @@ a.mui-tabs__tab {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  gap: var(--space-12);
-  /* Round4 #6: two major modules — metrics vs steps use 32px */
-  margin: 0 0 var(--space-32);
+  gap: var(--space-16);
+  margin: 0 0 var(--space-16);
 }
 .mui-kyc-metrics-row > .mui-metric {
   flex: 1 1 0;
@@ -2295,3 +2292,49 @@ a.mui-tabs__tab {
 /* Design system layout modifiers (replacing inline styles) */
 .mui-row-actions--start { justify-content: flex-start; }
 .mui-breadcrumbs--spaced { margin-bottom: var(--space-12); }
+
+/* DESIGN 4.1.1: page title and its description are one group (8px); description to the first content block is 24px. */
+.fewori-ui .mui-page-header:has(+ p.mui-muted) {
+  margin-bottom: var(--space-8);
+}
+.fewori-ui .mui-page-header + p.mui-muted {
+  margin-bottom: var(--space-24) !important;
+}
+
+/* Mobile page margin is 16px. The base public top bar rule is declared later, so repeat the mobile padding here. */
+@media (max-width: 800px) {
+  .mui-public-top { padding: var(--space-16); }
+  .fewori-ui main.mui-order-page {
+    padding-left: var(--space-16);
+    padding-right: var(--space-16);
+  }
+}
+
+/* The order page already owns the page margin, so its top bar must not add a second horizontal inset. */
+.fewori-ui .mui-order-page > .mui-public-top {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Between 801px and 900px the intro layout still uses the mobile 16px inset. Desktop page margin is 24px above 800px. */
+@media (min-width: 801px) and (max-width: 900px) {
+  .fewori-ui div.mui-intro-layout {
+    padding-left: var(--space-24);
+    padding-right: var(--space-24);
+  }
+}
+
+/* DESIGN typography: one font stack, including identifiers rendered as code. */
+.fewori-ui code {
+  font-family: inherit;
+}
+
+/* DESIGN typography: panel titles use the section size. */
+.fewori-ui .mui-panel__head > h2,
+.fewori-ui .mui-panel__head > h3,
+.fewori-ui .mui-panel__head .mui-identity__title {
+  font-size: var(--font-size-section);
+  line-height: var(--line-height-section);
+  font-weight: var(--font-weight-emphasis);
+}
+

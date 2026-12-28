@@ -214,7 +214,7 @@ export default async function StripeSettingsPage({
         {searchParams?.synced ? <Notice tone="success"><p>已同步沙箱账户状态。</p></Notice> : null}
         {searchParams?.refresh ? <Notice tone="warning"><p>开户链接已过期，请点击下方按钮继续完成 Stripe 开户。</p></Notice> : null}
 
-        <section className="mui-panel stripe-progress-panel" style={{ marginBottom: 24 }}>
+        <section className="mui-panel stripe-progress-panel" style={{ marginBottom: 16 }}>
           <div className="mui-panel__head">
             <h2 className="mui-identity__title">开通进度</h2>
             <StatusBadge tone={paymentsReady ? 'success' : currentStep.state === 'failed' ? 'error' : 'warning'}>
@@ -239,7 +239,7 @@ export default async function StripeSettingsPage({
           </div>
         </section>
 
-        <section className="mui-panel" style={{ marginBottom: 24 }}>
+        <section className="mui-panel" style={{ marginBottom: 16 }}>
           <div className="mui-panel__head">
             <h2 className="mui-identity__title">下一步</h2>
           </div>

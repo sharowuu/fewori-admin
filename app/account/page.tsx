@@ -26,7 +26,7 @@ export default async function AccountPage() {
     <AccountShell buyerName={buyer.name} buyerEmail={buyer.email} orderCount={orders.length}>
       <PageHeader title={`你好，${buyer.name}`} subtitle="查看你的订单和物流进度。" />
       {notices.length > 0 ? (
-        <div className="mui-panel" style={{ marginBottom: 24 }}>
+        <div className="mui-panel" style={{ marginBottom: 16 }}>
           <div className="mui-panel__head"><h2 className="mui-identity__title">站内通知</h2></div>
           <div className="mui-row-list">
             {notices.map(notice => (

@@ -129,7 +129,7 @@ export default async function OpsFinancePage() {
         <MetricCard title="商家可提现余额" value={formatFinanceMoney(summary.availableToMerchantsCents)} />
         <MetricCard title="待审核提现" value={pendingCount} />
       </section>
-      <p className="mui-muted" style={{ marginTop: -8, marginBottom: 16 }}>
+      <p className="mui-muted" style={{ marginTop: 0, marginBottom: 16 }}>
         提现队列：待审核 {queue.requested} · 已通过 {queue.approved} · 处理中 {queue.processing} · 已到账 {queue.paid} · 冻结中 {formatFinanceMoney(summary.heldWithdrawalCents)}
       </p>
 
